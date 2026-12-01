@@ -10,10 +10,13 @@
 <meta property="og:description" content="Sillon est un compagnon de potager : tâches de la quinzaine, plan des parcelles, fiches de plantes et diagnostic des maladies. Gratuit, libre, sans compte, sans réseau.">
 <meta property="og:url" content="https://pilmil-studio.github.io/sillon/confidentialite.html">
 <meta property="og:image" content="https://pilmil-studio.github.io/sillon/marketing/out/fr/social.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F6B4F'/%3E%3Cpath d='M18 46c0-16 10-26 28-28 0 18-10 28-26 28z' fill='%23F7F5EF'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="pilmil.css">
+<link rel="stylesheet" href="sillon.css">
 <style>
 :root { --bg:#F7F5EF; --fg:#1B2A22; --muted:#55645B; --line:#DAD8CC; --accent:#2F6B4F; --accent-solid:#2F6B4F; --warm:#C8742A; --on-accent:#fff;
-  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light;
+  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Fraunces',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light;
   --card: color-mix(in srgb,var(--accent-solid) 9%,var(--bg)); --border:1px solid var(--line);
   --step--1:clamp(.875rem,.85rem + .12vw,.9375rem); --step-0:clamp(1.0625rem,1.03rem + .15vw,1.125rem); --step-1:clamp(1.125rem,1.07rem + .25vw,1.25rem);
   --step-2:clamp(1.25rem,1.15rem + .5vw,1.5rem); --step-3:clamp(1.6rem,1.3rem + 1.4vw,2.3rem); --step-4:clamp(2.3rem,1.6rem + 3.5vw,4rem);
@@ -33,12 +36,12 @@ a { color:inherit; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .wrap { max-width:1060px; margin:0 auto; padding-inline:var(--space-3); }
 .top { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding-block:var(--space-2); flex-wrap:wrap; }
-.brand { font-family:var(--serif); font-weight:700; font-size:var(--step-2); text-decoration:none; }
+.brand { font-family:var(--serif); font-weight:600; font-size:var(--step-2); text-decoration:none; }
 .nav { display:flex; gap:var(--space-3) var(--space-4); flex-wrap:wrap; font-size:var(--step--1); color:var(--muted); }
 .nav a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; } .nav a:hover { color:var(--fg); text-decoration:underline; }
 .hero { display:grid; gap:var(--space-5); padding-block:var(--space-4) var(--space-5); align-items:center; }
 .kicker { font-size:var(--step--1); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 var(--space-2); }
-h1,h2,h3 { font-family:var(--serif); text-wrap:balance; }
+h1,h2,h3 { font-family:var(--serif); font-weight:600; text-wrap:balance; }
 h1 { font-size:var(--step-4); line-height:1.04; letter-spacing:-.02em; margin:0; }
 .lead { color:var(--muted); font-size:var(--step-1); max-width:36em; margin:var(--space-4) 0 0; }
 .cta { display:flex; gap:var(--space-2); flex-wrap:wrap; margin-top:var(--space-4); }
@@ -76,7 +79,7 @@ h2 { font-size:var(--step-3); line-height:1.1; margin:0 0 var(--space-1); }
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="wrap top">
-  <a class="brand" href="./">Sillon</a>
+  <a class="brand" href="./"><img src="assets/icone-128.png" alt="" width="36" height="36">Sillon</a>
   <nav class="nav" aria-label="Navigation">
     <a href="sources.html">Sources</a>
     <a href="guides.html">Guides</a>
@@ -86,7 +89,7 @@ h2 { font-size:var(--step-3); line-height:1.1; margin:0 0 var(--space-1); }
 </header>
 <main class="wrap doc" id="contenu">
 <h1>Confidentialité</h1>
-<p>Dernière mise à jour : 10 novembre 2026.</p>
+<p>Dernière mise à jour : 1er décembre 2026.</p>
 <h2>En bref</h2>
 <p><strong>Sillon ne collecte aucune donnée personnelle.</strong> Il n'y a ni compte, ni serveur, ni traceur, ni publicité, ni mesure d'audience. Votre potager, vos parcelles et vos réglages restent sur votre téléphone.</p>
 <h2>Internet</h2>
@@ -98,13 +101,13 @@ h2 { font-size:var(--step-3); line-height:1.1; margin:0 0 var(--space-1); }
 <h2>Données conservées sur le téléphone</h2>
 <p>Le plan de votre potager et vos réglages sont enregistrés dans l'espace privé de l'application. Ils sont supprimés si vous désinstallez l'application ou effacez ses données.</p>
 <h2>Sauvegarde</h2>
-<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. Une copie dans votre compte Google est possible, mais désactivée par défaut : vous pouvez l'activer dans les réglages. C'est alors Android qui la fait, chiffrée de bout en bout avec le code de verrouillage de votre téléphone, de sorte que ni Google ni Sillon ne peuvent la lire. Elle n'est proposée qu'à partir d'Android 12, sur un téléphone verrouillé. Pour la restaurer sur un autre téléphone, Android demandera le code de l'ancien. Le transfert direct d'un téléphone à l'autre reste possible dans tous les cas.</p>
+<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. À partir d'Android 12, les réglages proposent aussi une copie dans votre compte Google. <strong>Dans les versions publiées à ce jour, ce réglage n'a aucun effet</strong> : la sauvegarde Android est désactivée pour Sillon et aucune copie n'est faite dans votre compte Google. Pour conserver votre potager ou changer de téléphone, enregistrez un fichier de sauvegarde et gardez-le ailleurs que sur le téléphone.</p>
 <h2>Contact</h2>
 <p>Une question sur la vie privée : <strong>pilmil.studio@proton.me</strong>. Le code source est public et peut être relu sur GitHub.</p>
 </main>
 <footer class="wrap foot">
-  <p><img src="assets/pilmil-logo.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px">Sillon fait partie des applis de <a href="https://pilmil-studio.github.io/">Pilmil Studio</a> (France).</p>
   <p>Contact : pilmil.studio@proton.me · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
+  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil-studio.github.io/">Découvrir toutes nos applications hors ligne →</a></div>
 </footer>
 </body>
 </html>

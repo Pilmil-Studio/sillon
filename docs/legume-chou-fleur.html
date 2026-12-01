@@ -11,10 +11,13 @@
 <meta property="og:description" content="Chou-fleur : quand semer et planter selon les gelées, espacement (55 cm sur le rang), germination, récolte et bons voisins avec le niveau de preuve.">
 <meta property="og:url" content="https://pilmil-studio.github.io/sillon/legume-chou-fleur.html">
 <meta property="og:image" content="https://pilmil-studio.github.io/sillon/marketing/out/fr/social.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F6B4F'/%3E%3Cpath d='M18 46c0-16 10-26 28-28 0 18-10 28-26 28z' fill='%23F7F5EF'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="pilmil.css">
+<link rel="stylesheet" href="sillon.css">
 <style>
 :root { --bg:#F7F5EF; --fg:#1B2A22; --muted:#55645B; --line:#DAD8CC; --accent:#2F6B4F; --accent-solid:#2F6B4F; --warm:#C8742A; --on-accent:#fff;
-  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light; }
+  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Fraunces',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light; }
 @media (prefers-color-scheme: dark) { :root { --bg:#111815; --fg:#EEF2EC; --muted:#A5B3A9; --line:#2B3831; --accent:#7FC29C; --accent-solid:#2F6B4F; --warm:#E39A55; --panel:color-mix(in srgb,#fff 5%,transparent); color-scheme:dark; } }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
@@ -28,12 +31,12 @@ a { color:inherit; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:6px; }
 .wrap { max-width:1060px; margin:0 auto; padding-inline:20px; }
 .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:18px; flex-wrap:wrap; }
-.brand { font-family:var(--serif); font-weight:700; font-size:1.5rem; text-decoration:none; }
+.brand { font-family:var(--serif); font-weight:600; font-size:1.5rem; text-decoration:none; }
 .nav { display:flex; gap:18px; flex-wrap:wrap; font-size:.95rem; color:var(--muted); }
 .nav a { text-decoration:none; } .nav a:hover { color:var(--fg); text-decoration:underline; }
 .hero { display:grid; gap:32px; padding-block:28px 44px; align-items:center; }
 .kicker { font-size:.8rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 14px; }
-h1,h2,h3 { font-family:var(--serif); }
+h1,h2,h3 { font-family:var(--serif); font-weight:600; }
 h1 { font-size:clamp(2.3rem,7vw,4rem); line-height:1.04; letter-spacing:-.02em; margin:0; text-wrap:balance; }
 .lead { color:var(--muted); font-size:1.15rem; max-width:34em; margin:20px 0 0; }
 .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
@@ -109,7 +112,7 @@ table.dates th { color:var(--fg); }
 </head>
 <body>
 <header class="wrap top">
-  <a class="brand" href="./">Sillon</a>
+  <a class="brand" href="./"><img src="assets/icone-128.png" alt="" width="36" height="36">Sillon</a>
   <nav class="nav" aria-label="Navigation">
     <a href="./">L'appli</a>
     <a href="guides.html">Guides</a>
@@ -130,14 +133,14 @@ table.dates th { color:var(--fg); }
 <aside class="callout">
   <h2>Les dates de votre jardin, au jour près</h2>
   <p>Sillon calcule ces dates pour votre commune, vous rappelle chaque quinzaine quoi semer, planter ou récolter, et garde la mémoire de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
-  <div class="cta" style="margin-top:0"><a class="btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon&amp;referrer=utm_source%3Dsite%26utm_content%3Dlegume-chou-fleur">Google Play</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
+  <div class="cta" style="margin-top:0"><a class="btn" href="testeur.html">Installer Sillon</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
 </aside>
 <p>Données issues du catalogue de Sillon. D'où elles viennent et ce qu'elles ne disent pas : <a href="sources.html">Sources et limites</a>.</p>
 </article>
 </main>
 <footer class="wrap foot">
-  <p><img src="assets/pilmil-logo.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px">Sillon fait partie des applis de <a href="https://pilmil-studio.github.io/">Pilmil Studio</a> (France).</p>
   <p>Contact : pilmil.studio@proton.me · <a href="sources.html">Sources</a> · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
+  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil-studio.github.io/">Découvrir toutes nos applications hors ligne →</a></div>
 </footer>
 </body>
 </html>

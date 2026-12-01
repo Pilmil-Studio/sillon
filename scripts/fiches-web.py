@@ -195,11 +195,11 @@ table.dates th { color:var(--fg); }
 @media (max-width:520px) { .veg dl, .task { grid-template-columns:1fr; } }
 """
 
-def callout(utm, title="Les dates de votre jardin, au jour près"):
+def callout(title="Les dates de votre jardin, au jour près"):
     return f'''<aside class="callout">
   <h2>{title}</h2>
   <p>Sillon calcule ces dates pour votre commune, vous rappelle chaque quinzaine quoi semer, planter ou récolter, et garde la mémoire de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
-  <div class="cta" style="margin-top:0"><a class="btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon&amp;referrer=utm_source%3Dsite%26utm_content%3D{utm}">Google Play</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
+  <div class="cta" style="margin-top:0"><a class="btn" href="testeur.html">Installer Sillon</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
 </aside>'''
 
 REF_DEPS = ["13", "33", "44", "75", "69", "67", "73"]
@@ -231,7 +231,7 @@ def veg_page(v, names, fam, water, sun, ev, deps, all_veg):
 {card.replace('<article class="veg"', '<article').replace("</article>", "")}
 {table}
 {sib}
-{callout(page_name(v)[:-5])}
+{callout()}
 <p>Données issues du catalogue de Sillon. D'où elles viennent et ce qu'elles ne disent pas : <a href="sources.html">Sources et limites</a>.</p>
 </article>
 </main>
@@ -253,12 +253,16 @@ def dep_html(d, all_veg):
     months = {}
     for x in sorted(by):
         months.setdefault((x.year, x.month), []).append(x)
+    def link(v):
+        # Seules les plantes de climat tempéré ont leur fiche.
+        label = e(v["name"].lower())
+        return f'<a href="{page_name(v)}">{label}</a>' if v["temperate"] else label
     parts = []
     for (y, mo), xs in months.items():
         items = []
         for x in xs:
             s0, s1 = x - datetime.timedelta(days=7), x + datetime.timedelta(days=7)
-            lines = "".join(f"<span><b>{lbl}</b>&nbsp;: " + ", ".join(f'<a href="{page_name(v)}">{e(v["name"].lower())}</a>' for v in by[x][lbl]) + ".</span><br>" for lbl in order if lbl in by[x])
+            lines = "".join(f"<span><b>{lbl}</b>&nbsp;: " + ", ".join(link(v) for v in by[x][lbl]) + ".</span><br>" for lbl in order if lbl in by[x])
             items.append(f'<div class="task"><span class="when">{fmt(s0)} → {fmt(s1)}</span><span>{lines}</span></div>')
         parts.append(f'<section class="month"><h3>{MOIS[mo - 1]}</h3>{"".join(items)}</section>')
     name = d["n"]; code = d["k"]
@@ -274,7 +278,7 @@ def dep_html(d, all_veg):
 <p class="lead">{lead}</p>
 <p>Un jardin en altitude, en fond de vallée ou loin de la mer gèle souvent plus tard : décalez d'une ou deux semaines. Pour une date au jour près, <a href="quand-semer.html?dep={code}">ouvrez le calendrier interactif</a>.</p>
 {"".join(parts)}
-{callout("semis-" + code.lower())}
+{callout()}
 <h2>Les autres départements</h2>
 <p><a href="quand-semer.html#departements">Tous les départements</a></p>
 </main>
@@ -371,7 +375,7 @@ details { margin:8px 0; } summary { cursor:pointer; font-weight:700; color:var(-
 <aside class="callout">
   <h2>Le potager qui se souvient pour vous</h2>
   <p>Sillon reprend ces fiches, calcule les dates pour votre commune, vous rappelle quoi faire chaque quinzaine et garde la mémoire de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
-  <div class="cta" style="margin-top:0"><a class="btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon&amp;referrer=utm_source%3Dsite%26utm_content%3Dlegumes">Google Play</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
+  <div class="cta" style="margin-top:0"><a class="btn" href="testeur.html">Installer Sillon</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
 </aside>
 <p>Données issues du catalogue de Sillon. D'où elles viennent et ce qu'elles ne disent pas : <a href="sources.html">Sources et limites</a>.</p>
 </main>

@@ -4,7 +4,7 @@ import os, re, sys
 OUT = sys.argv[1]
 CSS = """
 :root { --bg:#F7F5EF; --fg:#1B2A22; --muted:#55645B; --line:#DAD8CC; --accent:#2F6B4F; --accent-solid:#2F6B4F; --warm:#C8742A; --on-accent:#fff;
-  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light; }
+  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Fraunces',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light; }
 @media (prefers-color-scheme: dark) { :root { --bg:#111815; --fg:#EEF2EC; --muted:#A5B3A9; --line:#2B3831; --accent:#7FC29C; --accent-solid:#2F6B4F; --warm:#E39A55; --panel:color-mix(in srgb,#fff 5%,transparent); color-scheme:dark; } }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
@@ -18,12 +18,12 @@ a { color:inherit; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:6px; }
 .wrap { max-width:1060px; margin:0 auto; padding-inline:20px; }
 .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:18px; flex-wrap:wrap; }
-.brand { font-family:var(--serif); font-weight:700; font-size:1.5rem; text-decoration:none; }
+.brand { font-family:var(--serif); font-weight:600; font-size:1.5rem; text-decoration:none; }
 .nav { display:flex; gap:18px; flex-wrap:wrap; font-size:.95rem; color:var(--muted); }
 .nav a { text-decoration:none; } .nav a:hover { color:var(--fg); text-decoration:underline; }
 .hero { display:grid; gap:32px; padding-block:28px 44px; align-items:center; }
 .kicker { font-size:.8rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 14px; }
-h1,h2,h3 { font-family:var(--serif); }
+h1,h2,h3 { font-family:var(--serif); font-weight:600; }
 h1 { font-size:clamp(2.3rem,7vw,4rem); line-height:1.04; letter-spacing:-.02em; margin:0; text-wrap:balance; }
 .lead { color:var(--muted); font-size:1.15rem; max-width:34em; margin:20px 0 0; }
 .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
@@ -48,7 +48,7 @@ h2 { font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.1; margin:0 0 8px; text-w
 .foot { border-top:1px solid var(--line); padding-block:30px 46px; color:var(--muted); font-size:.95rem; display:grid; gap:10px; } .foot p { margin:0; } .foot a { color:var(--fg); }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 """
-ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F6B4F'/%3E%3Cpath d='M18 46c0-16 10-26 28-28 0 18-10 28-26 28z' fill='%23F7F5EF'/%3E%3C/svg%3E"
+ICON = "assets/favicon-48.png"
 SHOTS = ["Travaux de la quinzaine", "Plan du potager", "Encyclopédie des plantes", "Fiche d'une plante", "Docteur du potager", "Réglages"]
 DESC = "Sillon est un compagnon de potager : tâches de la quinzaine, plan des parcelles, fiches de plantes et diagnostic des maladies. Gratuit, libre, sans compte, sans réseau."
 
@@ -63,12 +63,15 @@ def page(title, desc, body):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<link rel="icon" href="{ICON}">
+<link rel="icon" href="{ICON}" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="pilmil.css">
+<link rel="stylesheet" href="sillon.css">
 <style>{CSS}</style>
 </head>
 <body>
 <header class="wrap top">
-  <a class="brand" href="./">Sillon</a>
+  <a class="brand" href="./"><img src="assets/icone-128.png" alt="" width="36" height="36">Sillon</a>
   <nav class="nav" aria-label="Navigation">
     <a href="confidentialite.html">Confidentialité</a>
     <a href="https://github.com/Pilmil-Studio/sillon">Code source</a>
@@ -76,8 +79,8 @@ def page(title, desc, body):
 </header>
 {body}
 <footer class="wrap foot">
-  <p>Sillon fait partie des applis de <a href="https://pilmil-studio.github.io/">Pilmil Studio</a>.</p>
   <p>Contact : pilmil.studio@proton.me · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
+  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil-studio.github.io/">Découvrir toutes nos applications hors ligne →</a></div>
 </footer>
 </body>
 </html>
@@ -125,7 +128,7 @@ body = f"""<main>
 
 priv = """<main class="wrap doc">
 <h1>Confidentialité</h1>
-<p>Dernière mise à jour : 10 novembre 2026.</p>
+<p>Dernière mise à jour : 1er décembre 2026.</p>
 <h2>En bref</h2>
 <p><strong>Sillon ne collecte aucune donnée personnelle.</strong> Il n'y a ni compte, ni serveur, ni traceur, ni publicité, ni mesure d'audience. Votre potager, vos parcelles et vos réglages restent sur votre téléphone.</p>
 <h2>Internet</h2>
@@ -137,7 +140,7 @@ priv = """<main class="wrap doc">
 <h2>Données conservées sur le téléphone</h2>
 <p>Le plan de votre potager et vos réglages sont enregistrés dans l'espace privé de l'application. Ils sont supprimés si vous désinstallez l'application ou effacez ses données.</p>
 <h2>Sauvegarde</h2>
-<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. Une copie dans votre compte Google est possible, mais désactivée par défaut : vous pouvez l'activer dans les réglages. C'est alors Android qui la fait, chiffrée de bout en bout avec le code de verrouillage de votre téléphone, de sorte que ni Google ni Sillon ne peuvent la lire. Elle n'est proposée qu'à partir d'Android 12, sur un téléphone verrouillé. Pour la restaurer sur un autre téléphone, Android demandera le code de l'ancien. Le transfert direct d'un téléphone à l'autre reste possible dans tous les cas.</p>
+<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. À partir d'Android 12, les réglages proposent aussi une copie dans votre compte Google. <strong>Dans les versions publiées à ce jour, ce réglage n'a aucun effet</strong> : la sauvegarde Android est désactivée pour Sillon et aucune copie n'est faite dans votre compte Google. Pour conserver votre potager ou changer de téléphone, enregistrez un fichier de sauvegarde et gardez-le ailleurs que sur le téléphone.</p>
 <h2>Contact</h2>
 <p>Une question sur la vie privée : <strong>pilmil.studio@proton.me</strong>. Le code source est public et peut être relu sur GitHub.</p>
 </main>"""
