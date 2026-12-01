@@ -1,0 +1,20 @@
+/* Identité de Sillon, commune à toutes les pages. Chargée après pilmil.css et avant la feuille de la page. */
+@font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+:root{--pm-accent:#2F6B4F;--pm-on-accent:#fff;--pm-bg:#F7F5EF;--pm-surface:#fff;--pm-fg:#1B2A22;--pm-muted:#55645B;--pm-line:#DAD8CC;--pm-display:'Fraunces',Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--pm-accent:#7FC29C;--pm-on-accent:#0E1A13;--pm-bg:#111815;--pm-surface:#19221D;--pm-fg:#EEF2EC;--pm-muted:#A5B3A9;--pm-line:#2B3831}}
+
+/* En-tête : icône de l'appli à côté du nom */
+.top .brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;font-weight:600}
+.top .brand img{width:36px;height:36px;border-radius:9px;display:block}
+
+/* Pied de page */
+.foot .pm-brand{border-bottom:0;padding-bottom:0}
+.foot .pm-brand p{line-height:1.4}
+.foot .pm-brand a{color:var(--pm-fg);padding-block:0;margin-block:0}
+
+/* Contraste des guides en thème sombre */
+@media (prefers-color-scheme:dark){
+  html .hub-eyebrow,html .g-more-head a,html .g-card:not(.feat) .g-tag{color:var(--pm-accent)}
+  html .g-app li::before{color:var(--pm-accent)}
+}

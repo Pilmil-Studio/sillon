@@ -4,244 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sillon : que faire au potager cette quinzaine ? Gratuit, sans compte, sans Internet</title>
-<meta name="description" content="Sillon est un compagnon de potager pour Android : il dit quoi semer, planter et récolter cette quinzaine, aide à organiser les parcelles et à repérer les maladies. Gratuit, sans publicité, sans compte, sans Internet.">
+<meta name="description" content="Sillon est un compagnon de potager pour Android : il dit quoi semer, planter et récolter cette quinzaine, aide à organiser les parcelles et à repérer les maladies. Sur ce site : calendrier de semis par département et fiches légumes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sillon : que faire au potager cette quinzaine ? Gratuit, sans compte, sans Internet">
-<meta property="og:description" content="Quoi semer, planter, récolter, où placer chaque plante, que faire d'une feuille malade : un compagnon de potager gratuit et hors ligne.">
+<meta property="og:description" content="Calendrier de semis par département, fiches légumes, et une appli de potager gratuite et hors ligne.">
 <meta property="og:url" content="https://pilmil-studio.github.io/sillon/">
 <meta property="og:image" content="https://pilmil-studio.github.io/sillon/marketing/out/fr/social.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F6B4F'/%3E%3Cpath d='M18 46c0-16 10-26 28-28 0 18-10 28-26 28z' fill='%23F7F5EF'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="pilmil.css">
+<link rel="stylesheet" href="sillon.css">
+<link rel="stylesheet" href="accueil.css">
 <style>
-:root { --bg:#F7F5EF; --fg:#1B2A22; --muted:#55645B; --line:#DAD8CC; --accent:#2F6B4F; --accent-solid:#2F6B4F; --warm:#C8742A; --on-accent:#fff;
-  --panel: color-mix(in srgb,#000 3%,transparent); --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light;
-  --card: color-mix(in srgb,var(--accent-solid) 9%,var(--bg)); --border:1px solid var(--line);
-  --step--1:clamp(.875rem,.85rem + .12vw,.9375rem); --step-0:clamp(1.0625rem,1.03rem + .15vw,1.125rem); --step-1:clamp(1.125rem,1.07rem + .25vw,1.25rem);
-  --step-2:clamp(1.25rem,1.15rem + .5vw,1.5rem); --step-3:clamp(1.6rem,1.3rem + 1.4vw,2.3rem); --step-4:clamp(2.3rem,1.6rem + 3.5vw,4rem);
-  --space-1:.5rem; --space-2:.75rem; --space-3:1rem; --space-4:1.5rem; --space-5:2.5rem; --space-6:4rem;
-  --radius-s:8px; --radius-m:20px; --radius-l:28px; --radius-pill:999px;
-  --shadow-s:0 1px 2px rgb(0 0 0 / .08),0 4px 14px rgb(0 0 0 / .08); --shadow-m:0 30px 70px -20px rgb(0 0 0 / .45); }
-@media (prefers-color-scheme: dark) { :root { --bg:#111815; --fg:#EEF2EC; --muted:#A5B3A9; --line:#2B3831; --accent:#7FC29C; --accent-solid:#2F6B4F; --warm:#E39A55; --panel:color-mix(in srgb,#fff 5%,transparent); color-scheme:dark; } }
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body { margin:0; background-color:var(--bg);
-  background-image: radial-gradient(48rem 34rem at 92% -6%, color-mix(in srgb,var(--accent-solid) 26%,transparent), transparent 62%),
-    radial-gradient(44rem 32rem at -8% 24%, color-mix(in srgb,var(--warm) 16%,transparent), transparent 62%),
-    radial-gradient(46rem 34rem at 100% 64%, color-mix(in srgb,var(--accent-solid) 14%,transparent), transparent 62%),
-    radial-gradient(44rem 30rem at 0% 96%, color-mix(in srgb,var(--warm) 12%,transparent), transparent 62%);
-  background-repeat:no-repeat; color:var(--fg); font-family:var(--sans); font-size:var(--step-0); line-height:1.6; }
-a { color:inherit; }
-:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
-.wrap { max-width:1060px; margin:0 auto; padding-inline:var(--space-3); }
-.top { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding-block:var(--space-2); flex-wrap:wrap; }
-.brand { font-family:var(--serif); font-weight:700; font-size:var(--step-2); text-decoration:none; }
-.nav { display:flex; gap:var(--space-3) var(--space-4); flex-wrap:wrap; font-size:var(--step--1); color:var(--muted); }
-.nav a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; } .nav a:hover { color:var(--fg); text-decoration:underline; }
-.hero { display:grid; gap:var(--space-5); padding-block:var(--space-4) var(--space-5); align-items:center; }
-.kicker { font-size:var(--step--1); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 var(--space-2); }
-h1,h2,h3 { font-family:var(--serif); text-wrap:balance; }
-h1 { font-size:var(--step-4); line-height:1.04; letter-spacing:-.02em; margin:0; }
-.lead { color:var(--muted); font-size:var(--step-1); max-width:36em; margin:var(--space-4) 0 0; }
-.cta { display:flex; gap:var(--space-2); flex-wrap:wrap; margin-top:var(--space-4); }
-.btn { display:inline-flex; align-items:center; min-height:3rem; padding:0 var(--space-4); border-radius:var(--radius-pill); font-weight:700; text-decoration:none; border:1px solid var(--muted); }
-.btn.primary { background:var(--accent-solid); border-color:var(--accent-solid); color:var(--on-accent); }
-.btn:hover { border-color:var(--fg); } .btn.primary:hover { filter:brightness(1.1); }
-.shot { justify-self:center; } .shot img { display:block; width:min(300px,70vw); height:auto; border-radius:var(--radius-l); box-shadow:var(--shadow-m); }
-@media (min-width:860px) { .hero { grid-template-columns:1.15fr .85fr; } .shot { justify-self:end; } }
-section { padding-block:var(--space-4); }
-h2 { font-size:var(--step-3); line-height:1.1; margin:0 0 var(--space-1); }
-.sub { color:var(--muted); margin:0 0 var(--space-4); max-width:60ch; }
-.cards { display:grid; gap:var(--space-3); grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
-.card { padding:var(--space-4); border-radius:var(--radius-m); border:var(--border); background:var(--card); min-width:0; }
-.card h3 { margin:0 0 var(--space-1); font-size:var(--step-1); } .card p { margin:0; color:var(--muted); font-size:var(--step-0); line-height:1.5; }
-.gallery { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--space-3); align-items:start; margin-top:var(--space-4); }
-.gallery img { width:100%; height:auto; border-radius:var(--radius-m); border:var(--border); display:block; }
-@media (max-width:639px) {
-  .gallery { display:flex; overflow-x:auto; padding:4px var(--space-3) var(--space-3); margin-inline:calc(-1 * var(--space-3)); scroll-snap-type:x mandatory; scroll-padding-inline:var(--space-3); scrollbar-width:thin; }
-  .gallery img { flex:none; width:min(62vw,220px); scroll-snap-align:start; }
-}
-.rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); border-top:var(--border); list-style:none; padding:0; margin:0; }
-.rules li { padding:var(--space-3) var(--space-3) var(--space-3) 0; border-bottom:var(--border); min-width:0; }
-.rules strong { display:block; font-size:var(--step-1); } .rules span { color:var(--muted); font-size:var(--step--1); }
-.doc { max-width:40em; padding-block:var(--space-4) var(--space-5); } .doc h1 { font-size:var(--step-3); margin-bottom:var(--space-1); }
-.doc h2 { font-size:var(--step-2); margin:var(--space-5) 0 var(--space-1); } .doc p,.doc li { color:var(--muted); } .doc strong { color:var(--fg); } .doc li { margin-bottom:6px; }
-.foot { border-top:var(--border); padding-block:var(--space-4) var(--space-5); color:var(--muted); font-size:var(--step--1); display:grid; gap:var(--space-2); } .foot p { margin:0; line-height:2.6; } .foot a { color:var(--fg); display:inline-block; line-height:1.2; padding-block:14px; margin-block:-14px; }
-.skip { position:absolute; left:var(--space-3); top:-4rem; z-index:10; display:inline-flex; align-items:center; min-height:44px; padding:0 var(--space-3); border-radius:var(--radius-s); background:var(--accent-solid); color:var(--on-accent); font-weight:700; text-decoration:none; }
-.skip:focus { top:var(--space-1); }
-#simulateur button:focus-visible, #simulateur input:focus-visible { outline-offset:-3px; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
-@media print { body { background:#fff; color:#000; } .nav, .skip, .cta, #simulateur { display:none; } a, .sub, .lead, .card p, .rules span, .doc p, .doc li, .foot, .need .body ul, .steps span, .soon, details p { color:#000; } .card { background:#fff; } }
-
-.meta-note { margin:var(--space-3) 0 0; color:var(--muted); font-size:var(--step--1); }
-.need { display:grid; gap:var(--space-3) var(--space-5); padding-block:var(--space-5); border-top:var(--border); align-items:start; }
-@media (min-width:760px) { .need { grid-template-columns:1fr 1.25fr; } }
-.need .num { font-family:var(--serif); color:var(--warm); font-weight:700; letter-spacing:.08em; font-size:var(--step--1); text-transform:uppercase; margin:0 0 var(--space-1); }
-.need h3 { font-size:var(--step-3); line-height:1.12; margin:0; }
-.need .body p { margin:0 0 var(--space-3); }
-.need .body ul { margin:0; padding-left:1.2em; color:var(--muted); }
-.need .body li { margin-bottom:.4rem; } .need .body li strong { color:var(--fg); }
-.steps { counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:var(--space-3); grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
-.steps li { counter-increment:s; padding:var(--space-4); border-radius:var(--radius-m); border:var(--border); background:var(--card); }
-.steps li::before { content:counter(s); display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:50%; background:var(--accent-solid); color:var(--on-accent); font-weight:700; margin-bottom:var(--space-2); }
-.steps strong { display:block; font-family:var(--serif); font-size:var(--step-1); } .steps span { color:var(--muted); font-size:var(--step--1); }
-.soon { margin:0; padding-left:1.2em; color:var(--muted); max-width:60ch; } .soon li { margin-bottom:.5rem; }
-details { border-top:var(--border); padding-block:var(--space-2); max-width:70ch; } details:last-of-type { border-bottom:var(--border); }
-summary { cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; }
-details p { margin:0 0 var(--space-2); color:var(--muted); }
-.doc-link { color:var(--muted); font-size:var(--step--1); }
-.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.hero{display:grid;gap:2rem;align-items:center;padding-block:1.5rem 2.5rem}
+@media (min-width:800px){.hero{grid-template-columns:1.15fr .85fr}}
+.hero>*{min-width:0}
+.hero .pm-daynight{justify-self:center}
+.kicker{font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pm-accent);margin:0 0 .75rem}
+h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-.02em;margin:0 0 1rem}
+.lead{color:var(--pm-muted);font-size:1.2rem;max-width:36em;margin:0 0 1rem}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:0 1rem;list-style:none;margin:0;padding:.5rem 0;border-block:1px solid var(--pm-line)}
+.rules li{padding-block:.5rem;min-width:0}
+.rules strong{display:block}.rules span{color:var(--pm-muted);font-size:.9rem}
+.doors{display:grid;gap:var(--pm-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.door{display:block;padding:1.75rem;border-radius:var(--pm-radius);background:var(--accent-solid);color:#fff;border:2px solid var(--pm-accent);text-decoration:none}
+.door.alt{background:var(--pm-surface);color:var(--pm-fg)}
+.door strong{display:block;font-family:var(--pm-display);font-size:1.5rem;font-weight:600;line-height:1.2;margin-bottom:.5rem}
+.door span{display:block}.door .go{font-weight:700;margin-top:1rem}
+.door.alt .desc{color:var(--pm-muted)}
+.door:hover{filter:brightness(1.08)}
+.also{padding-left:1.15em;color:var(--pm-muted);max-width:70ch;margin:0}
+.also li{margin-bottom:.5rem}.also strong{color:var(--pm-fg)}
 </style>
 <link rel="canonical" href="https://pilmil-studio.github.io/sillon/">
-<script type="application/ld+json" data-ref="app">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Sillon", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "description": "Sillon est un compagnon de potager pour Android : il dit quoi semer, planter et récolter cette quinzaine, aide à organiser les parcelles et à repérer les maladies. Gratuit, sans publicité, sans compte, sans Internet.", "url": "https://pilmil-studio.github.io/sillon/", "inLanguage": "fr", "installUrl": "https://play.google.com/store/apps/details?id=fr.pilmil.sillon", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "isAccessibleForFree": true, "license": "https://www.mozilla.org/MPL/2.0/", "author": {"@type": "Organization", "name": "Pilmil Studio", "url": "https://pilmil-studio.github.io/"}}</script>
+<script type="application/ld+json" data-ref="app">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Sillon", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "description": "Sillon est un compagnon de potager pour Android : il dit quoi semer, planter et récolter cette quinzaine, aide à organiser les parcelles et à repérer les maladies. Sur ce site : calendrier de semis par département et fiches légumes.", "url": "https://pilmil-studio.github.io/sillon/", "inLanguage": "fr", "installUrl": "https://pilmil-studio.github.io/sillon/testeur.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "isAccessibleForFree": true, "license": "https://www.mozilla.org/MPL/2.0/", "author": {"@type": "Organization", "name": "Pilmil Studio", "url": "https://pilmil-studio.github.io/"}}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<header class="wrap top">
-  <a class="brand" href="./">Sillon</a>
+<header class="pm-wrap top">
+  <a class="brand" href="./"><img src="assets/icone-128.png" alt="" width="36" height="36">Sillon</a>
   <nav class="nav" aria-label="Navigation">
-    <a href="#besoins">Ce que vous y trouvez</a>
     <a href="quand-semer.html">Quand semer</a>
-    <a href="legumes.html">Légumes</a>
+    <a href="legumes.html">Fiches légumes</a>
     <a href="guides.html">Guides</a>
-    <a href="sources.html">Sources</a>
-    <a href="confidentialite.html">Confidentialité</a>
-    <a href="https://github.com/Pilmil-Studio/sillon">Code source</a>
+    <a href="#installer">Installer</a>
   </nav>
 </header>
 <main id="contenu">
-<div class="wrap hero">
+<div class="pm-wrap hero">
   <div>
     <p class="kicker">Compagnon de potager pour Android</p>
     <h1>Le bon geste au bon moment, au jardin.</h1>
-    <p class="lead">Sillon vous dit ce qu'il y a à semer, planter ou récolter ces quinze prochains jours, vous aide à organiser vos parcelles ou vos pots, et à chercher d'où vient un mal sur une feuille. Il est gratuit, sans publicité, sans compte et sans Internet.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/Pilmil-Studio/sillon/releases">Télécharger sur GitHub</a>
-      <a class="btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon">Google Play</a>
-      <a class="btn" href="#simulateur">Essayer dans la page</a>
+    <p class="lead">Sillon vous dit quoi semer, planter ou récolter ces quinze prochains jours, et vous aide à organiser vos parcelles ou vos pots.</p>
+    <p><span class="pm-status">En test sur Google Play · Android 8 ou plus</span></p>
+    <div class="pm-actions">
+      <a class="pm-btn" href="#installer">Installer Sillon</a>
+      <a class="pm-btn pm-ghost" href="quand-semer.html">Quand semer chez vous ?</a>
     </div>
-    <p class="meta-note">Android 8 ou plus · Libre et gratuit · Version iPhone en développement · Sur Google Play, l'appli est en test : <a href="https://groups.google.com/g/testeurs-pilmil">rejoignez le groupe de testeurs</a> puis <a href="https://play.google.com/apps/testing/fr.pilmil.sillon">acceptez le test</a>.</p>
   </div>
-  <div class="shot"><img src="captures/s1.webp" alt="Écran des travaux de la quinzaine" width="540" height="960"></div>
+  <div class="pm-daynight">
+      <input type="radio" name="hero" id="hero-j" checked><label for="hero-j">Jour</label>
+      <input type="radio" name="hero" id="hero-n"><label for="hero-n">Nuit</label>
+      <figure class="pm-phone"><img class="pm-day" src="captures/web/parcelles_perspective.webp" alt="Plan d'un carré potager vu en perspective dans Sillon, avec la liste des voisinages entre plantes" width="540" height="1170"><img class="pm-night" src="captures/web/parcelles_perspective_sombre.webp" alt="Le même carré potager dans le thème sombre de l'appli, de nuit" width="540" height="1170"></figure>
+    </div>
 </div>
 
-<section class="wrap" aria-labelledby="promesses">
-  <h2 id="promesses" class="sr">En bref</h2>
+<section class="pm-wrap" aria-label="En bref" id="promesses">
   <ul class="rules">
     <li><strong>Gratuit</strong><span>Ni abonnement, ni achat dans l'appli.</span></li>
     <li><strong>Sans publicité</strong><span>Rien ne vient interrompre le jardinage.</span></li>
     <li><strong>Sans compte</strong><span>Vous ouvrez, ça sert.</span></li>
-    <li><strong>Sans Internet</strong><span>Tout reste sur votre téléphone.</span></li>
+    <li><strong>Sans Internet</strong><span>L'appli fonctionne sans réseau.</span></li>
   </ul>
 </section>
 
-<section class="wrap" id="besoins">
-  <h2>Ce dont vous avez besoin, Sillon s'en occupe</h2>
-  <p class="sub">Les questions qu'on se pose au potager, et ce que fait Sillon pour y répondre.</p>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 1</p><h3>Je ne sais jamais quoi faire au potager en ce moment.</h3></div>
-      <div class="body">
-        <p>Sillon affiche les semis, repiquages et récoltes des quinze prochains jours. Il se base sur la date des dernières gelées de chez vous, pas sur un calendrier du même mois pour toute la France.</p>
-        <ul>
-          <li><strong>Votre département</strong> : l'appli connaît une date médiane de dernière gelée pour chaque département, et pour l'outre-mer en climat tropical. Vous pouvez la corriger au jour près si votre jardin est plus froid ou plus doux.</li>
-          <li><strong>Des dates à prendre comme des repères</strong> : ce sont des médianes, une année donnée peut s'en écarter.</li>
-          <li><strong>Des rappels de semis</strong>, si vous le souhaitez, sous forme de notification sur le téléphone.</li>
-          <li><strong>Un conseil d'arrosage</strong> qui tient compte du paillage et de la météo que vous saisissez vous-même.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 2</p><h3>Je ne sais pas où mettre chaque plante, ni qui s'entend avec qui.</h3></div>
-      <div class="body">
-        <p>Vous dessinez votre potager dans l'appli, avec la forme qui ressemble au vôtre.</p>
-        <ul>
-          <li><strong>Carrés, planches, jardinières de balcon ou pots d'intérieur</strong>, en vue à plat ou en perspective.</li>
-          <li><strong>Les voisins qui s'entraident ou se gênent</strong> : l'appli signale les associations utiles et les mauvais voisinages, et indique si l'avis repose sur des essais ou sur la tradition.</li>
-          <li><strong>Combien de plants par case</strong>, ou quel écartement en centimètres.</li>
-          <li><strong>Pour un balcon ou une pièce</strong> : une estimation de la lumière reçue, à partir de l'orientation que vous indiquez.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 3</p><h3>Je veux voir où en sont mes plants, et savoir ce que j'ai planté l'an dernier.</h3></div>
-      <div class="body">
-        <p>Chaque case montre où en est sa culture, et l'appli garde la trace de ce qui a poussé à chaque endroit.</p>
-        <ul>
-          <li><strong>Le stade de chaque culture</strong> : installation, jeune plant, en croissance, bientôt prête, à récolter, avec le délai avant la récolte. Il est toujours écrit, pas seulement dessiné.</li>
-          <li><strong>Un historique par emplacement</strong>, pour ne pas remettre la même famille de légumes au même endroit trop vite.</li>
-          <li><strong>Un cycle de rotation sur quatre ans</strong> proposé comme repère : cultures gourmandes, puis moyennes, puis légumineuses, puis repos du sol.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 4</p><h3>Il y a des taches sur une feuille. Qu'est-ce que c'est ?</h3></div>
-      <div class="body">
-        <p>Sillon vous aide à chercher la cause. Ce n'est pas un diagnostic certain : en cas de doute, demandez conseil à un jardinier, une pépinière ou un conseiller de votre région.</p>
-        <ul>
-          <li><strong>Des questions simples</strong> selon l'endroit touché (feuille, tige, collet, fruit, racine), parmi 21 maladies et ravageurs courants.</li>
-          <li><strong>Une photo analysée sur le téléphone</strong> : elle n'est envoyée nulle part. Si l'appli n'est pas assez sûre, elle le dit au lieu de deviner.</li>
-          <li><strong>Partir de la plante concernée</strong> : le bouton « Il a un problème » reprend la plante, sa date de plantation et la saison pour mettre les causes les plus probables en premier, sans cacher les autres.</li>
-          <li><strong>Des pistes de traitement doux</strong>, dans l'esprit du jardinage biologique.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 5</p><h3>Je voudrais en savoir plus sur une plante avant de la semer.</h3></div>
-      <div class="body">
-        <p>L'encyclopédie de l'appli rassemble des légumes, des herbes aromatiques et des fleurs compagnes.</p>
-        <ul>
-          <li><strong>Pour chaque plante</strong> : conseils de culture, besoin en eau, exposition, température de germination.</li>
-          <li><strong>Ses bons et mauvais voisins</strong>, et sa famille, utile pour la rotation.</li>
-          <li><strong>Sur ce site aussi</strong> : les <a href="legumes.html">fiches légumes</a>, le <a href="quand-semer.html">calendrier des semis par département</a> et les <a href="guides.html">guides du potager</a>.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="need">
-      <div><p class="num">Besoin n° 6</p><h3>Je ne veux pas perdre mon potager si je change de téléphone.</h3></div>
-      <div class="body">
-        <p>Votre potager est un fichier sur votre téléphone. Vous décidez de ce qu'il devient.</p>
-        <ul>
-          <li><strong>Une sauvegarde chiffrée</strong> dans un fichier, pour la ranger où vous voulez.</li>
-          <li><strong>Un export en tableur</strong> (CSV, lisible dans LibreOffice ou Excel) ou dans un fichier de données ouvert (JSON).</li>
-          <li><strong>Une copie dans votre compte Google, seulement si vous l'activez</strong> dans les réglages : elle est désactivée par défaut, et Sillon lui-même n'envoie rien.</li>
-        </ul>
-      </div>
-    </article>
-
-</section>
-
-<section class="wrap" id="demarrer">
-  <h2>Comment ça se passe</h2>
-  <p class="sub">Rien à créer ni à configurer avant de commencer.</p>
-  <ol class="steps">
-    <li><strong>Indiquez où vous êtes</strong><span>Choisissez votre département, ou une date de dernière gelée si vous la connaissez.</span></li>
-    <li><strong>Dessinez votre potager</strong><span>Carrés, planches, pots : placez vos plantes.</span></li>
-    <li><strong>Suivez la quinzaine</strong><span>L'écran du jour liste ce qu'il y a à faire.</span></li>
-    <li><strong>Notez et gardez</strong><span>Les problèmes, les récoltes, et une sauvegarde quand vous le décidez.</span></li>
-  </ol>
-</section>
-
-<section class="wrap" id="images">
-  <h2>L'application en images</h2>
-  <div class="gallery" role="list">
-    <img role="listitem" src="captures/s1.webp" alt="Travaux de la quinzaine" width="540" height="960" loading="lazy">
-    <img role="listitem" src="captures/s2.webp" alt="Plan du potager" width="540" height="960" loading="lazy">
-    <img role="listitem" src="captures/parcelles_perspective.png" alt="Plan du potager en perspective" width="1080" height="2340" loading="lazy">
-    <img role="listitem" src="captures/s3.webp" alt="Encyclopédie des plantes" width="540" height="960" loading="lazy">
-    <img role="listitem" src="captures/s4.webp" alt="Fiche d'une plante" width="540" height="960" loading="lazy">
-    <img role="listitem" src="captures/s5.webp" alt="Docteur du potager" width="540" height="960" loading="lazy">
-    <img role="listitem" src="captures/diagnostic.png" alt="Diagnostic photo hors-ligne" width="1080" height="2340" loading="lazy">
-    <img role="listitem" src="captures/s6.webp" alt="Réglages" width="540" height="960" loading="lazy">
+<section class="pm-wrap pm-section" id="consulter">
+  <h2>Sur ce site, sans rien installer</h2>
+  <p class="pm-sub">Le calendrier de semis et les fiches se consultent directement dans votre navigateur.</p>
+  <div class="doors">
+    <a class="door" href="quand-semer.html"><strong>Quand semer dans votre département ?</strong><span class="desc">Un calendrier calé sur la date médiane des dernières gelées de chez vous. En outre-mer, des repères indicatifs.</span><span class="go">Ouvrir le calendrier →</span></a>
+    <a class="door alt" href="legumes.html"><strong>Les fiches légumes</strong><span class="desc">Semis, espacements, germination, récolte et bons voisins, avec le niveau de preuve de chaque association.</span><span class="go">Parcourir les fiches →</span></a>
   </div>
-  <p class="sub">Captures réalisées avec des données d'exemple.</p>
 </section>
-<section class="wrap" id="simulateur">
-  <h2>Essayer l'application en direct</h2>
-  <p class="sub">Un petit aperçu à manipuler dans votre navigateur. Les données sont des exemples.</p>
+
+<section class="pm-wrap" id="besoins">
+  <span id="images"></span>
+  <article class="pm-seq">
+    <div>
+      <h3>« Je ne sais jamais quoi faire au potager en ce moment. »</h3>
+      <p>L'écran du jour liste les semis, repiquages et récoltes des quinze prochains jours, à partir de la date des dernières gelées de chez vous.</p>
+      <ul>
+        <li><strong>Votre département</strong> : une date médiane de dernière gelée, que vous pouvez corriger au jour près. En outre-mer, un début de saison en climat tropical.</li>
+        <li><strong>Des repères, pas des promesses</strong> : une année donnée peut s'en écarter.</li>
+        <li><strong>Si vous le souhaitez</strong> : des rappels de semis en notification. L'appli donne aussi un conseil d'arrosage selon le paillage et la météo que vous saisissez.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><div class="pm-daynight">
+      <input type="radio" name="jour" id="jour-j" checked><label for="jour-j">Jour</label>
+      <input type="radio" name="jour" id="jour-n"><label for="jour-n">Nuit</label>
+      <figure class="pm-phone"><img class="pm-day" src="captures/web/accueil.webp" alt="Écran « Au potager aujourd'hui » : date repère des dernières gelées et travaux de la quinzaine" width="540" height="1170" loading="lazy"><img class="pm-night" src="captures/web/accueil_sombre.webp" alt="Le même écran des travaux de la quinzaine dans le thème sombre" width="540" height="1170" loading="lazy"></figure>
+    </div></div>
+  </article>
+
+  <article class="pm-seq">
+    <div>
+      <h3>« Je ne sais pas où mettre chaque plante, ni qui s'entend avec qui. »</h3>
+      <p>Vous dessinez votre potager dans l'appli : carrés, planches, jardinières de balcon ou pots d'intérieur, à plat ou en perspective.</p>
+      <ul>
+        <li><strong>Les voisinages</strong> : l'appli signale les associations utiles et les mauvais voisins, et indique si l'avis repose sur des essais ou sur la tradition.</li>
+        <li><strong>La densité</strong> : combien de plants par case, ou quel écartement en centimètres.</li>
+        <li><strong>Balcon et intérieur</strong> : une estimation de la lumière reçue, à partir de l'orientation indiquée.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="captures/web/parcelles_plat.webp" alt="Plan à plat d'un carré potager de seize cases, avec les affinités et les alertes de voisinage" width="540" height="1170" loading="lazy"></figure></div>
+  </article>
+
+  <article class="pm-seq">
+    <div>
+      <h3>« Il y a des taches sur une feuille. Qu'est-ce que c'est ? »</h3>
+      <p>Sillon vous aide à chercher la cause. Ce n'est pas un diagnostic certain : en cas de doute, demandez conseil à un jardinier, une pépinière ou un conseiller de votre région.</p>
+      <ul>
+        <li><strong>Des questions simples</strong> selon l'endroit touché, parmi 21 maladies et ravageurs courants, avec des pistes de traitement doux.</li>
+        <li><strong>Depuis la plante concernée</strong> : le bouton « Il a un problème » met les causes les plus probables en premier, sans cacher les autres.</li>
+        <li><strong>Une photo analysée sur le téléphone</strong> : elle n'est envoyée nulle part, et si l'appli n'est pas assez sûre, elle le dit.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="captures/web/diagnostic.webp" alt="Écran « Docteur du potager » : choix de l'organe touché et liste de diagnostics possibles" width="540" height="1170" loading="lazy"></figure></div>
+  </article>
+
+  <article class="pm-seq">
+    <div>
+      <h3>« Je voudrais connaître une plante avant de la semer. »</h3>
+      <p>L'encyclopédie de l'appli rassemble des légumes, des herbes aromatiques et des fleurs compagnes.</p>
+      <ul>
+        <li><strong>Pour chaque plante</strong> : conseils de culture, eau, exposition, température de germination.</li>
+        <li><strong>Voisins et famille</strong> : utile pour la rotation des cultures.</li>
+        <li><strong>Aussi en ligne</strong> : les <a href="legumes.html">fiches légumes</a> de ce site.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="captures/web/plantes.webp" alt="Écran « Encyclopédie vivante » : recherche d'une variété et liste de plantes avec leur famille" width="540" height="1170" loading="lazy"></figure></div>
+  </article>
+</section>
+
+<section class="pm-wrap pm-section" aria-labelledby="et-aussi">
+  <h2 id="et-aussi">Et aussi</h2>
+  <ul class="also">
+    <li id="demarrer"><strong>Pour commencer</strong> : indiquez votre département ou votre date de dernière gelée, placez vos plantes, puis suivez la quinzaine.</li>
+    <li><strong>Le suivi des cultures</strong> : le stade de chaque culture, toujours écrit, avec le délai avant la récolte.</li>
+    <li><strong>La rotation</strong> : un historique par emplacement et un cycle sur quatre ans proposé comme repère.</li>
+    <li><strong>Vos sauvegardes</strong> : un fichier chiffré (.pilmil), un export tableur (CSV) ou un fichier de données ouvert (JSON), à ranger où vous voulez.</li>
+    <li><strong>Une copie facultative par Android</strong> dans votre compte Google : le réglage est désactivé par défaut et Sillon n'envoie rien lui-même. Ne comptez pas sur elle seule : exportez aussi un fichier.</li>
+  </ul>
+</section>
+
+<section class="pm-wrap pm-section" id="simulateur">
+  <h2>Essayer dans la page</h2>
+  <p class="pm-sub">Un petit aperçu à manipuler dans votre navigateur. Les données sont des exemples.</p>
   <div style="display:flex;justify-content:center">
     <div style="width:min(340px,100%);border:8px solid #1e1d1a;border-radius:32px;background:#faf8f4;color:#1c1b18;overflow:hidden;box-shadow:var(--shadow-m);font-size:14px">
       <div style="background:var(--accent-solid);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700">
@@ -331,44 +249,77 @@ details p { margin:0 0 var(--space-2); color:var(--muted); }
 })();
 </script>
 
-<section class="wrap" id="vie-privee">
-  <h2>Ce que Sillon ne fait jamais</h2>
-  <ul class="rules">
-    <li><strong>Pas de compte</strong><span>Aucune inscription, aucun mot de passe.</span></li>
-    <li><strong>Pas de publicité</strong><span>Ni bannière, ni achat intégré.</span></li>
-    <li><strong>Pas de suivi</strong><span>Aucune mesure de ce que vous faites.</span></li>
-    <li><strong>Pas de connexion</strong><span>L'appli n'a même pas l'autorisation d'accéder à Internet.</span></li>
-    <li><strong>Pas de boîte noire</strong><span>Code ouvert, licence MPL-2.0.</span></li>
-  </ul>
-  <p class="meta-note"><a href="confidentialite.html">Lire la page de confidentialité</a></p>
+<section class="pm-wrap pm-section" id="installer">
+  <h2>Installer Sillon</h2>
+  <p class="pm-sub">Pour Android 8 ou plus. Une version pour iPhone est en développement.</p>
+  <div class="pm-install pm-with-qr">
+    <div class="pm-way">
+      <h3>Essai Google Play</h3>
+      <p>L'appli est en test sur Google Play : il faut d'abord rejoindre le groupe de testeurs. La page suivante vous guide en trois étapes.</p>
+      <div class="pm-actions"><a class="pm-btn" href="testeur.html">Suivre les trois étapes</a></div>
+    </div>
+    <div class="pm-way">
+      <h3>Installation directe (APK)</h3>
+      <p>Téléchargez le fichier APK depuis GitHub Releases ; Android vous demandera d'autoriser l'installation d'applications provenant de cette source.</p>
+      <div class="pm-actions"><a class="pm-btn pm-ghost" href="https://github.com/Pilmil-Studio/sillon/releases/latest">Télécharger sur GitHub</a></div>
+    </div>
+    <figure class="pm-qr"><img src="qr-installer.svg" alt="QR code vers la page d'installation de Sillon" width="150" height="150" loading="lazy"><figcaption>Sur ordinateur : scannez pour installer depuis votre téléphone</figcaption></figure>
+  </div>
 </section>
 
-<section class="wrap" id="bientot">
-  <h2>Bientôt</h2>
-  <p class="sub">Voici ce qui se prépare, sans date annoncée.</p>
-  <ul class="soon">
-    <li>Une version pour iPhone.</li>
-    <li>L'appli en d'autres langues que le français.</li>
-    <li>Un diagnostic par photo plus fiable, notamment pour le mildiou et l'alternariose, que l'appli confond encore facilement.</li>
-    <li>Des variétés anciennes dans l'encyclopédie.</li>
-  </ul>
+<section class="pm-wrap pm-section" id="aller-plus-loin">
+  <h2>Pour aller plus loin</h2>
+  <div class="pm-deeper">
+    <div class="pm-card">
+      <h3>Ce que disent les études, et les limites</h3>
+      <p>D'où viennent les dates de gelée, les voisinages et les photos d'entraînement, et ce qu'ils ne permettent pas d'affirmer.</p>
+      <ul>
+        <li><a href="sources.html">Sources et limites</a></li>
+        <li><a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/sources-compagnonnage.md">Le détail du compagnonnage</a></li>
+      </ul>
+    </div>
+    <div class="pm-card">
+      <h3>Guides pratiques</h3>
+      <p>Des pages à consulter ou à partager, tirées des mêmes données que l'appli.</p>
+      <ul>
+        <li><a href="quand-semer.html">Quand semer, par département</a></li>
+        <li><a href="legumes.html">Fiches légumes</a></li>
+        <li><a href="guides.html">Tous les guides</a></li>
+      </ul>
+    </div>
+    <div class="pm-card" id="vie-privee">
+      <h3>Sous le capot</h3>
+      <p>Pas de compte, pas de publicité, aucune mesure de ce que vous faites. L'appli n'a pas l'autorisation d'accéder à Internet et n'utilise pas la localisation.</p>
+      <p><strong>Notifications</strong> : pour les rappels de semis, si vous les activez. <strong>Appareil photo</strong> : pour le viseur d'aide au cadrage, facultatif ; refusé ou désactivé, Sillon passe par l'appareil photo du téléphone.</p>
+      <details><summary>Noms techniques des permissions</summary>
+        <p>Déclarées par l'appli : <code>android.permission.POST_NOTIFICATIONS</code> et <code>android.permission.CAMERA</code>.</p>
+        <p>Des bibliothèques en ajoutent à la compilation : <code>ACCESS_NETWORK_STATE</code> (consulter l'état du réseau), <code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code>, <code>FOREGROUND_SERVICE</code> et <code>VIBRATE</code>. <code>INTERNET</code> n'y figure pas.</p>
+      </details>
+      <details><summary>Format des sauvegardes</summary>
+        <p>Le fichier <code>.pilmil</code> est chiffré avec une phrase secrète que vous choisissez (AES-256-GCM, clé dérivée par PBKDF2). L'export JSON est réimportable ; l'export CSV liste les parcelles, leurs cases, les plantes et les dates de plantation.</p>
+      </details>
+      <ul>
+        <li><a href="https://github.com/Pilmil-Studio/sillon">Code source (licence MPL-2.0)</a></li>
+        <li><a href="confidentialite.html">Confidentialité</a></li>
+      </ul>
+    </div>
+  </div>
 </section>
 
-<section class="wrap" id="questions">
+<section class="pm-wrap pm-section" id="questions">
   <h2>Questions fréquentes</h2>
-  <p class="sub">Les réponses courtes.</p>
-  <details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Il n'y a ni abonnement, ni achat dans l'appli, ni publicité.</p></details>
   <details><summary>Les dates de semis sont-elles exactes ?</summary><p>Ce sont des repères, calculés à partir d'une date médiane de dernière gelée pour votre département. Une année donnée peut s'en écarter : vous pouvez corriger la date selon votre jardin et votre expérience.</p></details>
-  <details><summary>Le diagnostic par photo est-il fiable ?</summary><p>C'est une aide, pas un avis certain. La photo est analysée sur le téléphone et si l'appli n'est pas assez sûre, elle le dit. Certaines maladies se ressemblent, comme le mildiou et l'alternariose : recoupez avec les questions de l'écran, et demandez conseil à un professionnel en cas de doute.</p></details>
-  <details><summary>Ma photo est-elle envoyée quelque part ?</summary><p>Non. L'appli n'a pas accès à Internet, et la photo n'est pas conservée après l'analyse.</p></details>
+  <details><summary>Le diagnostic par photo est-il fiable ?</summary><p>C'est une aide, pas un avis certain. Certaines maladies se ressemblent, comme le mildiou et l'alternariose : recoupez avec les questions de l'écran, et demandez conseil à un professionnel en cas de doute.</p></details>
+  <details><summary>Ma photo est-elle conservée ?</summary><p>Non. Elle est analysée sur le téléphone et n'est pas conservée après l'analyse.</p></details>
   <details><summary>Puis-je l'utiliser sur un balcon ou en appartement ?</summary><p>Oui. Sillon sait gérer des jardinières de balcon et des pots d'intérieur, avec une estimation de la lumière.</p></details>
+  <details id="bientot"><summary>Qu'est-ce qui se prépare ?</summary><p>Sans date annoncée : une version pour iPhone, l'appli en d'autres langues que le français, un diagnostic par photo plus fiable (notamment pour le mildiou et l'alternariose, encore facilement confondus) et des variétés anciennes dans l'encyclopédie.</p></details>
   <details><summary>Qui est derrière Sillon ?</summary><p>Sillon est conçue par Pilmil Studio, une association en France qui publie des applis libres, hors ligne. Le code est écrit avec l'aide d'un assistant d'intelligence artificielle, puis relu et maintenu par l'équipe.</p></details>
-  <p class="doc-link" style="margin-top:var(--space-3)">Pour les curieux : <a href="sources.html">les sources et les limites des données</a> (dates de gelée, voisinages, photos d'entraînement) et <a href="https://github.com/Pilmil-Studio/sillon">le code source</a>.</p>
 </section>
 </main>
-<footer class="wrap foot">
-  <p><img src="assets/pilmil-logo.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px">Sillon fait partie des 6 applis de <a href="https://pilmil-studio.github.io/">Pilmil Studio</a> (France) : <a href="https://pilmil-studio.github.io/sommelle/">Sommelle</a>, <a href="https://pilmil-studio.github.io/lunaison/">Lunaison</a>, <a href="https://pilmil-studio.github.io/respire/">Respire</a>, <a href="https://pilmil-studio.github.io/sauve/">Sauve</a>, Sillon et <a href="https://pilmil-studio.github.io/fredonne/">Fredonne</a>.</p>
+<footer class="pm-wrap foot">
+  <p><a href="quand-semer.html">Quand semer</a> · <a href="legumes.html">Fiches légumes</a> · <a href="guides.html">Guides</a> · <a href="sources.html">Sources</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="https://github.com/Pilmil-Studio/sillon">Code source</a></p>
   <p>Contact : pilmil.studio@proton.me · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
+  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil-studio.github.io/">Découvrir toutes nos applications hors ligne →</a></div>
 </footer>
 </body>
 </html>
