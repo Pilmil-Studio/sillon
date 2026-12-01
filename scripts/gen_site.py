@@ -128,7 +128,7 @@ body = f"""<main>
 
 priv = """<main class="wrap doc">
 <h1>Confidentialité</h1>
-<p>Dernière mise à jour : 10 novembre 2026.</p>
+<p>Dernière mise à jour : 1er décembre 2026.</p>
 <h2>En bref</h2>
 <p><strong>Sillon ne collecte aucune donnée personnelle.</strong> Il n'y a ni compte, ni serveur, ni traceur, ni publicité, ni mesure d'audience. Votre potager, vos parcelles et vos réglages restent sur votre téléphone.</p>
 <h2>Internet</h2>
@@ -140,7 +140,7 @@ priv = """<main class="wrap doc">
 <h2>Données conservées sur le téléphone</h2>
 <p>Le plan de votre potager et vos réglages sont enregistrés dans l'espace privé de l'application. Ils sont supprimés si vous désinstallez l'application ou effacez ses données.</p>
 <h2>Sauvegarde</h2>
-<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. Une copie dans votre compte Google est possible, mais désactivée par défaut : vous pouvez l'activer dans les réglages. C'est alors Android qui la fait, chiffrée de bout en bout avec le code de verrouillage de votre téléphone, de sorte que ni Google ni Sillon ne peuvent la lire. Elle n'est proposée qu'à partir d'Android 12, sur un téléphone verrouillé. Pour la restaurer sur un autre téléphone, Android demandera le code de l'ancien. Le transfert direct d'un téléphone à l'autre reste possible dans tous les cas.</p>
+<p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. À partir d'Android 12, les réglages proposent aussi une copie dans votre compte Google. <strong>Dans les versions publiées à ce jour, ce réglage n'a aucun effet</strong> : la sauvegarde Android est désactivée pour Sillon et aucune copie n'est faite dans votre compte Google. Pour conserver votre potager ou changer de téléphone, enregistrez un fichier de sauvegarde et gardez-le ailleurs que sur le téléphone.</p>
 <h2>Contact</h2>
 <p>Une question sur la vie privée : <strong>pilmil.studio@proton.me</strong>. Le code source est public et peut être relu sur GitHub.</p>
 </main>"""
