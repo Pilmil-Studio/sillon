@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.ui.theme.SillonTheme
@@ -192,6 +193,7 @@ fun SillonBadge(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     textColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     icon: ImageVector? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Surface(
         modifier = modifier,
@@ -216,6 +218,8 @@ fun SillonBadge(
                 color = textColor,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -272,7 +276,6 @@ fun SillonStepper(
                     text = "−",
                     style = MaterialTheme.typography.titleLarge,
                     color = if (value > min) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                    fontWeight = FontWeight.Bold,
                 )
             }
 
@@ -302,7 +305,6 @@ fun SillonStepper(
                     text = "+",
                     style = MaterialTheme.typography.titleLarge,
                     color = if (value < max) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                    fontWeight = FontWeight.Bold,
                 )
             }
         }

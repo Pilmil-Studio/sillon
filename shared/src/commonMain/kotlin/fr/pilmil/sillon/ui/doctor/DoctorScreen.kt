@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -129,7 +130,6 @@ fun DoctorScreen(
                     text = stringResource(Res.string.doctor_title),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -411,8 +411,11 @@ private fun DiseaseCard(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 SillonBadge(
-                    text = disease.pathogenType.frenchLabel.take(15) + "...",
+                    text = disease.pathogenType.frenchLabel,
+                    modifier = Modifier.widthIn(max = 132.dp), // laisse la place au nom de la maladie
+                    maxLines = 1,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

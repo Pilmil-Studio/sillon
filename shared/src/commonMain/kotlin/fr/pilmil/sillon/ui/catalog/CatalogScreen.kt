@@ -106,7 +106,6 @@ fun CatalogScreen(
                     text = stringResource(Res.string.catalog_title),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

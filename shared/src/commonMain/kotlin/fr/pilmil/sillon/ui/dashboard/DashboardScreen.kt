@@ -135,7 +135,6 @@ fun DashboardScreen(
                     text = stringResource(Res.string.dashboard_title),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -257,7 +256,6 @@ fun DashboardScreen(
                         text = stringResource(Res.string.dashboard_forecasts),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
-                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

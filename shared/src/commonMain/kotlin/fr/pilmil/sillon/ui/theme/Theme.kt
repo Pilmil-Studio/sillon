@@ -40,7 +40,8 @@ object SillonPalette {
     val TerracottaContainer = Color(0xFFFFDDD2)
     val SproutGreen = Color(0xFF5FA843)
     val FurrowLine = Color(0xFFE2CFA0)
-    val AlertAmber = Color(0xFFC2560F)
+    val AlertAmber = Color(0xFFC2560F) // décor de la scène ; pour du texte ou une alerte d'interface, voir AlertAmberInk
+    val AlertAmberInk = Color(0xFFA84808) // >= 4,5:1 sur AlertContainer, LinSurface et LinGround
     val AlertContainer = Color(0xFFFFE9C7)
     val SynergyBlue = Color(0xFF1F6A96)
     val SynergyContainer = Color(0xFFD3ECFA)
@@ -73,7 +74,7 @@ private fun rememberNunitoFontFamily(): FontFamily = FontFamily(
     Font(Res.font.nunito_bold, FontWeight.Bold),
 )
 
-private fun frauncesStyle(fontFamily: FontFamily, size: Int, weight: FontWeight = FontWeight.Bold, lineHeight: Int = (size * 1.25).toInt()) =
+private fun frauncesStyle(fontFamily: FontFamily, size: Int, weight: FontWeight = FontWeight.SemiBold, lineHeight: Int = (size * 1.25).toInt()) =
     TextStyle(
         fontFamily = fontFamily,
         fontWeight = weight,
@@ -91,15 +92,16 @@ private fun nunitoStyle(fontFamily: FontFamily, size: Int, weight: FontWeight = 
 
 @Composable
 private fun rememberSillonTypography(): Typography {
+    val fraunces = rememberFrauncesFontFamily()
     val nunito = rememberNunitoFontFamily()
     return Typography(
-        displayLarge = frauncesStyle(nunito, 36),
-        displayMedium = frauncesStyle(nunito, 30),
-        displaySmall = frauncesStyle(nunito, 26),
-        headlineLarge = frauncesStyle(nunito, 24),
-        headlineMedium = frauncesStyle(nunito, 21),
-        headlineSmall = frauncesStyle(nunito, 19),
-        titleLarge = frauncesStyle(nunito, 18),
+        displayLarge = frauncesStyle(fraunces, 36),
+        displayMedium = frauncesStyle(fraunces, 30),
+        displaySmall = frauncesStyle(fraunces, 26),
+        headlineLarge = frauncesStyle(fraunces, 24),
+        headlineMedium = frauncesStyle(fraunces, 21),
+        headlineSmall = frauncesStyle(fraunces, 19),
+        titleLarge = frauncesStyle(fraunces, 18),
         titleMedium = nunitoStyle(nunito, 17, FontWeight.Bold),
         titleSmall = nunitoStyle(nunito, 15, FontWeight.Bold),
         bodyLarge = nunitoStyle(nunito, 18, FontWeight.Normal, 26),
@@ -175,9 +177,9 @@ data class SillonExtendedColors(
 )
 
 private val LightExtendedColors = SillonExtendedColors(
-    alert = SillonPalette.AlertAmber,
+    alert = SillonPalette.AlertAmberInk,
     alertContainer = SillonPalette.AlertContainer,
-    onAlertContainer = SillonPalette.AlertAmber,
+    onAlertContainer = SillonPalette.AlertAmberInk,
     synergy = SillonPalette.SynergyBlue,
     synergyContainer = SillonPalette.SynergyContainer,
     onSynergyContainer = SillonPalette.SynergyBlue,

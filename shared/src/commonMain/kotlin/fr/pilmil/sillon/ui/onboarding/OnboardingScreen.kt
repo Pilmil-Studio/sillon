@@ -201,7 +201,6 @@ private fun Title(text: String) {
         text,
         style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onBackground,
-        fontWeight = FontWeight.Bold,
         modifier = Modifier.semantics { heading() },
     )
 }

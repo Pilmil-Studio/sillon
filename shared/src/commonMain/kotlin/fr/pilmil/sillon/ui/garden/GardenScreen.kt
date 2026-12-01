@@ -104,7 +104,6 @@ import fr.pilmil.sillon.ui.components.SillonButton
 import fr.pilmil.sillon.ui.components.SillonCard
 import fr.pilmil.sillon.ui.components.SillonStepper
 import fr.pilmil.sillon.ui.components.VegetableIcon
-import fr.pilmil.sillon.ui.theme.SillonPalette
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import fr.pilmil.sillon.model.daysBetween
 import fr.pilmil.sillon.model.epochMillisToLocalDate
@@ -372,193 +371,193 @@ fun GardenScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .padding(bottom = 32.dp),
+            val slotHistory = remember(garden.history, activeParcel.id, row, col) {
+                garden.history.filter { it.parcelId == activeParcel.id && it.row == row && it.col == col }
+                    .sortedByDescending { it.year }
+            }
+            val rotationEngine = remember { RotationEngine() }
+
+            // Un seul conteneur défilant : sur petit écran, tout reste atteignable, liste des cultures comprise.
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 44.dp),
             ) {
-                Text(
-                    text = stringResource(Res.string.garden_slot_title, row + 1, col + 1),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (currentVeg != null) {
-                        stringResource(Res.string.garden_slot_current, currentVeg.name)
-                    } else {
-                        stringResource(Res.string.garden_slot_empty)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = stringResource(Res.string.garden_slot_title, row + 1, col + 1),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = if (currentVeg != null) {
+                                stringResource(Res.string.garden_slot_current, currentVeg.name)
+                            } else {
+                                stringResource(Res.string.garden_slot_empty)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
 
-                if (currentVeg != null && currentGrowth != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        StageVegetableVisual(currentVeg, currentGrowth, iconSize = 32.dp, emojiSize = 28.sp)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = currentGrowth.summary(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            GrowthBar(growth = currentGrowth, height = 8)
-                        }
-                    }
-                }
-
-                if (currentVeg != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SillonOutlinedButton(
-                        text = stringResource(Res.string.garden_slot_problem_button),
-                        icon = Icons.Filled.Healing,
-                        onClick = {
-                            onReportProblem(activeParcel.id, row, col)
-                            selectedSlotCoord = null
-                        },
-                    )
-                }
-
-                SlotJournal(
-                    garden = garden,
-                    parcelId = activeParcel.id,
-                    row = row,
-                    col = col,
-                    today = today,
-                    onAnswer = onAnswerFollowUp,
-                )
-
-                if (currentVeg != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SillonOutlinedButton(
-                        text = stringResource(Res.string.garden_slot_clear),
-                        icon = Icons.Filled.Clear,
-                        onClick = {
-                            onUpdateSlot(activeParcel.id, row, col, null)
-                            selectedSlotCoord = null
-                        },
-                        borderColor = SillonTheme.colors.alert,
-                        textColor = SillonTheme.colors.alert,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                val slotHistory = remember(garden.history, activeParcel.id, row, col) {
-                    garden.history.filter { it.parcelId == activeParcel.id && it.row == row && it.col == col }
-                        .sortedByDescending { it.year }
-                }
-                if (slotHistory.isNotEmpty()) {
-                    val historyText = slotHistory.take(3).joinToString(", ") {
-                        val label = vegetables.find { v -> v.id == it.vegetableId }?.name ?: it.vegetableId
-                        "$label (${it.year})"
-                    }
-                    Text(
-                        text = stringResource(Res.string.garden_slot_history, historyText),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-                val rotationEngine = remember { RotationEngine() }
-                Text(
-                    text = stringResource(Res.string.garden_slot_plant),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LazyColumn(
-                    modifier = Modifier.height(300.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(vegetables) { veg ->
-                        val rotationIssues = remember(veg.id, slotHistory, today.year, garden.diagnosticJournal) {
-                            rotationEngine.checkRotation(veg, activeParcel.id, row, col, today.year, slotHistory, garden.diagnosticJournal)
-                                .sortedBy { if (it.severity == RotationSeverity.SOIL_DISEASE) 0 else 1 }
-                        }
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onUpdateSlot(activeParcel.id, row, col, veg.id)
-                                    selectedSlotCoord = null
-                                },
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.background,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                VegetableIcon(
-                                    vegetable = veg,
-                                    modifier = Modifier.size(28.dp),
-                                )
+                        if (currentVeg != null && currentGrowth != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                StageVegetableVisual(currentVeg, currentGrowth, iconSize = 32.dp, emojiSize = 28.sp)
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = veg.name,
+                                        text = currentGrowth.summary(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onBackground,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    GrowthBar(growth = currentGrowth, height = 8)
+                                }
+                            }
+                        }
+
+                        if (currentVeg != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            SillonOutlinedButton(
+                                text = stringResource(Res.string.garden_slot_problem_button),
+                                icon = Icons.Filled.Healing,
+                                onClick = {
+                                    onReportProblem(activeParcel.id, row, col)
+                                    selectedSlotCoord = null
+                                },
+                            )
+                        }
+
+                        SlotJournal(
+                            garden = garden,
+                            parcelId = activeParcel.id,
+                            row = row,
+                            col = col,
+                            today = today,
+                            onAnswer = onAnswerFollowUp,
+                        )
+
+                        if (currentVeg != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            SillonOutlinedButton(
+                                text = stringResource(Res.string.garden_slot_clear),
+                                icon = Icons.Filled.Clear,
+                                onClick = {
+                                    onUpdateSlot(activeParcel.id, row, col, null)
+                                    selectedSlotCoord = null
+                                },
+                                borderColor = SillonTheme.colors.alert,
+                                textColor = SillonTheme.colors.alert,
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        if (slotHistory.isNotEmpty()) {
+                            val historyText = slotHistory.take(3).joinToString(", ") {
+                                val label = vegetables.find { v -> v.id == it.vegetableId }?.name ?: it.vegetableId
+                                "$label (${it.year})"
+                            }
+                            Text(
+                                text = stringResource(Res.string.garden_slot_history, historyText),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                        }
+                        Text(
+                            text = stringResource(Res.string.garden_slot_plant),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+
+                items(vegetables) { veg ->
+                    val rotationIssues = remember(veg.id, slotHistory, today.year, garden.diagnosticJournal) {
+                        rotationEngine.checkRotation(veg, activeParcel.id, row, col, today.year, slotHistory, garden.diagnosticJournal)
+                            .sortedBy { if (it.severity == RotationSeverity.SOIL_DISEASE) 0 else 1 }
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .clickable {
+                                onUpdateSlot(activeParcel.id, row, col, veg.id)
+                                selectedSlotCoord = null
+                            },
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.background,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            VegetableIcon(
+                                vegetable = veg,
+                                modifier = Modifier.size(28.dp),
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = veg.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                                Text(
+                                    text = "${veg.family.frenchLabel} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (veg.needsMoreSpace) {
                                     Text(
-                                        text = "${veg.family.frenchLabel} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
+                                        text = stringResource(Res.string.garden_needs_space),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SillonTheme.colors.alert,
+                                    )
+                                }
+                                if (veg.indicative) {
+                                    Text(
+                                        text = stringResource(Res.string.garden_indicative),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    if (veg.needsMoreSpace) {
-                                        Text(
-                                            text = stringResource(Res.string.garden_needs_space),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = SillonPalette.AlertAmber,
-                                        )
-                                    }
-                                    if (veg.indicative) {
-                                        Text(
-                                            text = stringResource(Res.string.garden_indicative),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontStyle = FontStyle.Italic,
-                                        )
-                                    }
-                                    rotationIssues.firstOrNull()?.let { issue ->
-                                        val issueColor = when (issue.severity) {
-                                            RotationSeverity.CONFLICT_ERROR -> SillonPalette.AlertAmber
-                                            RotationSeverity.EXHAUSTION_WARNING -> MaterialTheme.colorScheme.secondary
-                                            RotationSeverity.BENEFICIAL -> MaterialTheme.colorScheme.primary
-                                            RotationSeverity.SOIL_DISEASE -> SillonPalette.AlertAmber
-                                        }
-                                        Text(
-                                            text = if (issue.severity == RotationSeverity.SOIL_DISEASE) {
-                                                stringResource(Res.string.rotation_soil_label)
-                                            } else {
-                                                issue.severity.frenchLabel
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = issueColor,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                    }
-                                }
-                                if (currentSlot?.vegetableId == veg.id) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        fontStyle = FontStyle.Italic,
                                     )
                                 }
+                                rotationIssues.firstOrNull()?.let { issue ->
+                                    val issueColor = when (issue.severity) {
+                                        RotationSeverity.CONFLICT_ERROR -> SillonTheme.colors.alert
+                                        RotationSeverity.EXHAUSTION_WARNING -> MaterialTheme.colorScheme.secondary
+                                        RotationSeverity.BENEFICIAL -> MaterialTheme.colorScheme.primary
+                                        RotationSeverity.SOIL_DISEASE -> SillonTheme.colors.alert
+                                    }
+                                    Text(
+                                        text = if (issue.severity == RotationSeverity.SOIL_DISEASE) {
+                                            stringResource(Res.string.rotation_soil_label)
+                                        } else {
+                                            issue.severity.frenchLabel
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = issueColor,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
+                            if (currentSlot?.vegetableId == veg.id) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
                             }
                         }
                     }
@@ -996,14 +995,14 @@ private fun ViewChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(50),
-        color = if (selected) SillonPalette.SageContainer else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (selected) SillonPalette.Sage else MaterialTheme.colorScheme.outline),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
     ) {
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelSmall,
-            color = if (selected) SillonPalette.SageDark else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
         )
     }
@@ -1038,7 +1037,7 @@ private fun NeighborhoodCard(parcel: Parcel, vegetables: List<Vegetable>) {
                         modifier = Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(if (link.positive) SillonPalette.Sage else SillonPalette.AlertAmber),
+                            .background(if (link.positive) MaterialTheme.colorScheme.primary else SillonTheme.colors.alert),
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
@@ -1134,7 +1133,7 @@ private fun SlotJournal(
                 warning.untilYear,
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = SillonPalette.AlertAmber,
+            color = SillonTheme.colors.alert,
             fontWeight = FontWeight.SemiBold,
         )
     }
