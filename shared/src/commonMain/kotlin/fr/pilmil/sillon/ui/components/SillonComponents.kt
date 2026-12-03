@@ -262,7 +262,7 @@ fun SillonStepper(
             // Bouton Moins
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(
                         if (value > min) MaterialTheme.colorScheme.surface else Color.Transparent,
@@ -291,7 +291,7 @@ fun SillonStepper(
             // Bouton Plus
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(
                         if (value < max) MaterialTheme.colorScheme.surface else Color.Transparent,

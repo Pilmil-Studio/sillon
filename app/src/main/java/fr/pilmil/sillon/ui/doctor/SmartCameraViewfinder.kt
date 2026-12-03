@@ -212,7 +212,7 @@ fun SmartCameraViewfinder(
             IconButton(
                 onClick = onDismiss,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape),
             ) {
                 Icon(
