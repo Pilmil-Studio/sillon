@@ -232,7 +232,7 @@ fun GardenScreen(
                     modifier = Modifier
                         .padding(start = 8.dp)
                         .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                        .size(38.dp),
+                        .size(48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Add,
