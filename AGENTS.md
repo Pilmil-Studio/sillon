@@ -10,7 +10,7 @@ app/         appli Android ; tests src/test
 iosApp/      appli iOS
 specs/       spécifications (vision, modèle de diagnostic)
 docs/        site ; pages legume-*.html et semis-NN-*.html générées
-scripts/     gen_site.py, fiches-web.py, calendrier-web.py
+scripts/     gen_site.py (docs/index.html, docs/confidentialite.html), fiches-web.py, calendrier-web.py
 tools/ml/    outils Python du modèle de diagnostic (.venv local : ne pas le lire ni le committer)
 ```
 
@@ -25,7 +25,8 @@ Publication : étiquette `vX.Y.Z`, uniquement sur demande.
 
 ## Pièges
 
-- Pages de légumes et de départements : régénérer par les scripts, ne pas éditer le HTML à la main.
+- Pages d'accueil, de confidentialité, de légumes et de départements : régénérer par les scripts, ne pas éditer le HTML à la main.
+- Chaînes en six jeux (défaut, de, en, es, it, nl) à deux endroits : `app/src/main/res` et `shared/src/commonMain/composeResources`.
 - Changement du format de jardin : incrémenter `schemaVersion` et garder la lecture des anciennes versions.
 - `app/sillon-debug.keystore` est suivi volontairement (clé de debug) ; aucune autre clé dans git.
 - La sauvegarde dans le compte Google n'est pas effective dans les versions publiées : ne pas la présenter comme une fonction.
