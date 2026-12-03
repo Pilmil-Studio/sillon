@@ -343,7 +343,7 @@
     <string name="journal_save">Note it</string>
     <string name="journal_saved_title">Noted</string>
     <string name="journal_close">Close</string>
-    <string name="followup_hint">Suggested delay based on the kind of problem. You can change it.</string>
+    <string name="followup_hint">Suggested delay based on the kind of problem. You can change it. Reminders are scheduled for 9:00 AM.</string>
     <string name="followup_set">Remind me</string>
     <string name="followup_none">No reminder</string>
     <string name="followup_notifications_off">Notifications are denied: the follow-up will still show in the app.</string>
@@ -354,7 +354,7 @@
     <string name="journal_status_lost">Plant lost</string>
     <string name="journal_status_ended">Spot emptied or replanted</string>
     <string name="journal_action_line">Action: %1$s</string>
-    <string name="journal_followup_on">Check planned on %1$s</string>
+    <string name="journal_followup_on">Check planned on %1$s at 9:00 AM</string>
     <string name="journal_followup_due">Time to check again</string>
     <string name="journal_ask">Is it getting better?</string>
     <string name="journal_yes">Yes</string>

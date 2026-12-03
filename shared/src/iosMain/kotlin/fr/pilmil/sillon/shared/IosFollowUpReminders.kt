@@ -2,7 +2,14 @@ package fr.pilmil.sillon.shared
 
 import fr.pilmil.sillon.engine.DiagnosticJournal
 import fr.pilmil.sillon.data.DiseaseCatalog
+import fr.pilmil.sillon.engine.FollowUpSchedule
+import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.Garden
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSLocale
 import platform.Foundation.preferredLanguages
@@ -10,9 +17,12 @@ import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 /**
  * Rappels « Revérifier » d'un problème noté au potager, sur iOS (UNUserNotificationCenter, hors-ligne).
@@ -21,44 +31,76 @@ import platform.UserNotifications.UNUserNotificationCenter
  */
 object IosFollowUpReminders {
     private const val PREFIX = "fr.pilmil.sillon.followup."
-    private const val HOUR = 9
+    private var generation = 0
 
     fun requestAuthorization(onResult: (Boolean) -> Unit) {
         UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
             UNAuthorizationOptionAlert or UNAuthorizationOptionSound,
-        ) { granted, _ -> onResult(granted) }
+        ) { granted, _ -> dispatch_async(dispatch_get_main_queue()) { onResult(granted) } }
     }
 
-    fun sync(garden: Garden, today: kotlinx.datetime.LocalDate) {
+    // Appelée sur le fil principal par Compose.
+    fun sync(garden: Garden) {
         val center = UNUserNotificationCenter.currentNotificationCenter()
+        val version = ++generation
+        val entries = DiagnosticJournal.reminderEntries(garden).associateBy { PREFIX + it.id }
         center.getPendingNotificationRequestsWithCompletionHandler { requests ->
-            val old = requests.orEmpty().mapNotNull { (it as? UNNotificationRequest)?.identifier }.filter { it.startsWith(PREFIX) }
-            center.removePendingNotificationRequestsWithIdentifiers(old)
-            garden.diagnosticJournal
-                .filter { it.isOpen }
-                .forEach { entry ->
-                    val due = entry.followUpOn ?: return@forEach
-                    if (due > today) schedule(center, entry.id, due, DiagnosticJournal.vegetableName(entry), entry.diseaseId)
+            center.getDeliveredNotificationsWithCompletionHandler { notifications ->
+                dispatch_async(dispatch_get_main_queue()) {
+                    if (version == generation) {
+                        val pending = requests.orEmpty().filterIsInstance<UNNotificationRequest>()
+                            .filter { it.identifier.startsWith(PREFIX) }.associateBy { it.identifier }
+                        val delivered = notifications.orEmpty().filterIsInstance<UNNotification>()
+                            .map { it.request }.associateBy { it.identifier }
+                        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+                        val kept = mutableSetOf<String>()
+                        entries.forEach { (id, entry) ->
+                            val due = entry.followUpOn ?: return@forEach
+                            if (matches(delivered[id], due)) return@forEach
+                            val existing = pending[id]
+                            val sameTime = matches(existing, due)
+                            val at = FollowUpSchedule.triggerAt(due, now, alreadyScheduled = sameTime) ?: return@forEach
+                            kept += id
+                            if (!sameTime || (at > now && existing?.content?.userInfo?.get("followUpEntryId") == null)) {
+                                schedule(center, entry, at)
+                            }
+                        }
+                        val obsolete = pending.keys - kept
+                        if (obsolete.isNotEmpty()) center.removePendingNotificationRequestsWithIdentifiers(obsolete.toList())
+                    }
                 }
+            }
         }
     }
 
-    private fun schedule(center: UNUserNotificationCenter, id: String, on: kotlinx.datetime.LocalDate, plant: String, diseaseId: String?) {
+    private fun matches(request: UNNotificationRequest?, day: LocalDate): Boolean {
+        val date = (request?.trigger as? UNCalendarNotificationTrigger)?.dateComponents ?: return false
+        return date.year == day.year.toLong() && date.month == day.monthNumber.toLong() &&
+            date.day == day.dayOfMonth.toLong() && date.hour == FollowUpSchedule.time.hour.toLong() &&
+            date.minute == FollowUpSchedule.time.minute.toLong()
+    }
+
+    private fun schedule(center: UNUserNotificationCenter, entry: DiagnosticJournalEntry, at: LocalDateTime) {
         val strings = textFor(NSLocale.preferredLanguages.firstOrNull() as? String)
+        val plant = DiagnosticJournal.vegetableName(entry)
+        val disease = entry.diseaseId?.let(DiseaseCatalog::getById)?.name
         val content = UNMutableNotificationContent().apply {
             setTitle(strings.first)
-            setBody(strings.second.replace("%s", plant + (diseaseId?.let { DiseaseCatalog.getById(it)?.name }?.let { " ($it)" } ?: "")))
+            setBody(strings.second.replace("%s", plant + (disease?.let { " ($it)" } ?: "")))
             setSound(UNNotificationSound.defaultSound())
+            setUserInfo(mapOf("followUpEntryId" to entry.id))
+            setThreadIdentifier("$PREFIX${entry.parcelId}.${entry.row}.${entry.col}")
         }
         val components = NSDateComponents().apply {
-            year = on.year.toLong()
-            month = on.monthNumber.toLong()
-            day = on.dayOfMonth.toLong()
-            hour = HOUR.toLong()
-            minute = 0
+            year = at.year.toLong()
+            month = at.monthNumber.toLong()
+            day = at.dayOfMonth.toLong()
+            hour = at.hour.toLong()
+            minute = at.minute.toLong()
+            second = 0
         }
         val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
-        center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(PREFIX + id, content, trigger), withCompletionHandler = null)
+        center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(PREFIX + entry.id, content, trigger), withCompletionHandler = null)
     }
 
     /** Titre et corps (avec %s pour la plante) dans la langue du téléphone, anglais par défaut. */

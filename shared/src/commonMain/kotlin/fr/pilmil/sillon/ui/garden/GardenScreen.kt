@@ -83,6 +83,7 @@ import fr.pilmil.sillon.engine.GrowthStage
 import fr.pilmil.sillon.engine.RotationEngine
 import fr.pilmil.sillon.engine.RotationSeverity
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.FollowUpSchedule
 import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.FollowUpAnswer
@@ -108,7 +109,11 @@ import fr.pilmil.sillon.ui.theme.SillonTheme
 import fr.pilmil.sillon.model.daysBetween
 import fr.pilmil.sillon.model.epochMillisToLocalDate
 import fr.pilmil.sillon.model.todayLocalDate
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -135,6 +140,7 @@ fun GardenScreen(
 ) {
     var selectedParcelIndex by remember { mutableStateOf(0) }
     var selectedSlotCoord by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var focusedJournalEntry by remember { mutableStateOf<GardenFocus?>(null) }
     var highlightedCell by remember { mutableStateOf(initialSelectedCell) }
     var perspectiveView by remember { mutableStateOf(initialPerspective) }
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -150,6 +156,7 @@ fun GardenScreen(
         val index = garden.parcels.indexOfFirst { it.id == target.parcelId }
         if (index >= 0) {
             selectedParcelIndex = index
+            focusedJournalEntry = target
             highlightedCell = target.row to target.col
             selectedSlotCoord = target.row to target.col
         }
@@ -437,6 +444,9 @@ fun GardenScreen(
                             row = row,
                             col = col,
                             today = today,
+                            focusedEntryId = focusedJournalEntry?.takeIf {
+                                it.parcelId == activeParcel.id && it.row == row && it.col == col
+                            }?.entryId,
                             onAnswer = onAnswerFollowUp,
                         )
 
@@ -1095,7 +1105,7 @@ private fun AnimatedContentTransitionScope<GardenViewKey>.gardenViewTransition(r
 }
 
 /** Case à ouvrir en arrivant sur le potager (depuis l'accueil ou un rappel). */
-data class GardenFocus(val parcelId: String, val row: Int, val col: Int)
+data class GardenFocus(val parcelId: String, val row: Int, val col: Int, val entryId: String? = null)
 
 /**
  * Journal d'un emplacement : avertissement de rotation lié aux maladies persistantes, puis les problèmes notés,
@@ -1109,6 +1119,7 @@ private fun SlotJournal(
     row: Int,
     col: Int,
     today: LocalDate,
+    focusedEntryId: String?,
     onAnswer: (entryId: String, answer: FollowUpAnswer) -> Unit,
 ) {
     val warnings = remember(garden.diagnosticJournal, parcelId, row, col, today.year) {
@@ -1145,9 +1156,10 @@ private fun SlotJournal(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
     )
-    entries.take(MAX_JOURNAL_SHOWN).forEach { entry ->
+    val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+    entries.sortedBy { it.id != focusedEntryId }.take(MAX_JOURNAL_SHOWN).forEach { entry ->
         Spacer(modifier = Modifier.height(8.dp))
-        JournalEntryCard(entry = entry, today = today, onAnswer = onAnswer)
+        JournalEntryCard(entry = entry, now = now, onAnswer = onAnswer)
     }
 }
 
@@ -1156,7 +1168,7 @@ private const val MAX_JOURNAL_SHOWN = 5
 @Composable
 private fun JournalEntryCard(
     entry: DiagnosticJournalEntry,
-    today: LocalDate,
+    now: LocalDateTime,
     onAnswer: (entryId: String, answer: FollowUpAnswer) -> Unit,
 ) {
     val cause = entry.diseaseId?.let { DiseaseCatalog.getById(it)?.name } ?: stringResource(Res.string.journal_cause_uncertain)
@@ -1197,7 +1209,7 @@ private fun JournalEntryCard(
             if (entry.isOpen) {
                 entry.followUpOn?.let { due ->
                     Text(
-                        text = if (due <= today) {
+                        text = if (FollowUpSchedule.triggerAt(due, now) == null) {
                             stringResource(Res.string.journal_followup_due)
                         } else {
                             stringResource(Res.string.journal_followup_on, formatDayMonth(due))

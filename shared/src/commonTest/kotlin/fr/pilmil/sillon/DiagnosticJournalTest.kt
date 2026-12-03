@@ -5,6 +5,7 @@ import fr.pilmil.sillon.data.GardenStore
 import fr.pilmil.sillon.data.GardenLoad
 import fr.pilmil.sillon.data.PlatformGardenStorage
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.FollowUpSchedule
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.FollowUpAnswer
 import fr.pilmil.sillon.model.FrostDate
@@ -16,6 +17,9 @@ import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
 import fr.pilmil.sillon.model.todayLocalDate
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -97,6 +101,36 @@ class DiagnosticJournalTest {
         val removed = DiagnosticJournal.setFollowUp(listOf(changed), "d1", null, today).single()
         assertNull(removed.followUpOn)
         assertNull(removed.followUpDays)
+    }
+
+    @Test
+    fun openingBeforeNineKeepsTodaysReminderAtNine() {
+        val at = LocalDateTime(2026, 6, 1, 9, 0)
+        assertEquals(at, FollowUpSchedule.triggerAt(today, LocalDateTime(2026, 6, 1, 8, 59)))
+        assertEquals(at, FollowUpSchedule.triggerAt(today, at, alreadyScheduled = true))
+        assertNull(FollowUpSchedule.triggerAt(today, at))
+        assertNull(FollowUpSchedule.triggerAt(today, LocalDateTime(2026, 6, 2, 8, 30), alreadyScheduled = true))
+    }
+
+    @Test
+    fun nineIsLocalAcrossTheClockChange() {
+        val now = LocalDateTime(2026, 3, 28, 8, 0)
+        val zone = TimeZone.of("Europe/Paris")
+        val before = FollowUpSchedule.triggerAt(LocalDate(2026, 3, 28), now)!!.toInstant(zone)
+        val after = FollowUpSchedule.triggerAt(LocalDate(2026, 3, 29), now)!!.toInstant(zone)
+        assertEquals(23 * 60 * 60L, after.epochSeconds - before.epochSeconds)
+    }
+
+    @Test
+    fun reminderTargetsTheExactEntryAndSkipsOtherDatesAndReplacedPlants() {
+        val first = DiagnosticJournal.add(garden(), draft(), today).diagnosticJournal.single().copy(followUpOn = today)
+        val second = first.copy(id = "d2")
+        val replaced = first.copy(id = "old-plant", plantedDate = planted - 1)
+        val later = first.copy(id = "later", followUpOn = LocalDate(2026, 6, 2))
+        val garden = garden(journal = listOf(first, second, replaced, later))
+        assertEquals(listOf("d1", "d2"), DiagnosticJournal.reminderEntries(garden).filter { it.followUpOn == today }.map { it.id })
+        assertEquals(second, DiagnosticJournal.reminderTarget(garden, "d2"))
+        assertNull(DiagnosticJournal.reminderTarget(garden, "unknown"))
     }
 
     @Test

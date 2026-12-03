@@ -28,4 +28,6 @@
     <string name="followup_channel_desc">Un rappel pour revérifier une plante, à la date que vous avez choisie.</string>
     <string name="followup_title">Revérifier au potager</string>
     <string name="followup_text">%1$s : ça va mieux ?</string>
+    <string name="followup_exact_explanation">Autorisez les alarmes et rappels pour recevoir le suivi à 9 h. Sinon, Android peut le livrer plus tard.</string>
+    <string name="followup_exact_settings">Ouvrir les réglages</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="followup_channel_desc">Un recordatorio para revisar una planta de nuevo, en la fecha que eligió.</string>
     <string name="followup_title">Revisar en el huerto</string>
     <string name="followup_text">%1$s: ¿va mejor?</string>
+    <string name="followup_exact_explanation">Permite alarmas y recordatorios para recibir las revisiones a las 9:00. De lo contrario, Android podría enviarlas más tarde.</string>
+    <string name="followup_exact_settings">Abrir ajustes</string>
 </resources>

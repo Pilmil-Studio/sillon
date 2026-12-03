@@ -26,4 +26,6 @@
     <string name="followup_channel_desc">A reminder to check a plant again, on the date you chose.</string>
     <string name="followup_title">Time for a second look</string>
     <string name="followup_text">%1$s: is it getting better?</string>
+    <string name="followup_exact_explanation">Allow alarms and reminders to get follow-ups at 9:00 AM. Otherwise, Android may deliver them later.</string>
+    <string name="followup_exact_settings">Open settings</string>
 </resources>

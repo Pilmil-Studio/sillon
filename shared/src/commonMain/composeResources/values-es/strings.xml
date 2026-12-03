@@ -345,7 +345,7 @@
     <string name="journal_save">Anotar</string>
     <string name="journal_saved_title">Anotado</string>
     <string name="journal_close">Cerrar</string>
-    <string name="followup_hint">Plazo sugerido según el tipo de problema. Puede cambiarlo.</string>
+    <string name="followup_hint">Plazo sugerido según el tipo de problema. Puede cambiarlo. Los recordatorios se programan a las 9:00.</string>
     <string name="followup_set">Recordármelo</string>
     <string name="followup_none">Sin recordatorio</string>
     <string name="followup_notifications_off">Las notificaciones están denegadas: el seguimiento seguirá visible en la aplicación.</string>
@@ -356,7 +356,7 @@
     <string name="journal_status_lost">Planta perdida</string>
     <string name="journal_status_ended">Lugar vaciado o replantado</string>
     <string name="journal_action_line">Acción: %1$s</string>
-    <string name="journal_followup_on">Revisión prevista el %1$s</string>
+    <string name="journal_followup_on">Revisión prevista el %1$s a las 9:00</string>
     <string name="journal_followup_due">Toca revisar</string>
     <string name="journal_ask">¿Va mejor?</string>
     <string name="journal_yes">Sí</string>

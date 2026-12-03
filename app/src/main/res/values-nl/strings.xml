@@ -26,4 +26,6 @@
     <string name="followup_channel_desc">Een herinnering om een plant opnieuw te bekijken, op de gekozen datum.</string>
     <string name="followup_title">Nog eens kijken in de moestuin</string>
     <string name="followup_text">%1$s: gaat het beter?</string>
+    <string name="followup_exact_explanation">Sta alarmen en herinneringen toe om controles om 9.00 uur te ontvangen. Anders kan Android ze later tonen.</string>
+    <string name="followup_exact_settings">Instellingen openen</string>
 </resources>

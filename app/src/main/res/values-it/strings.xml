@@ -27,4 +27,6 @@
     <string name="followup_channel_desc">Un promemoria per ricontrollare una pianta, nella data che hai scelto.</string>
     <string name="followup_title">Ricontrollare nell’orto</string>
     <string name="followup_text">%1$s: va meglio?</string>
+    <string name="followup_exact_explanation">Consenti sveglie e promemoria per ricevere i controlli alle 9:00. In caso contrario, Android potrebbe mostrarli più tardi.</string>
+    <string name="followup_exact_settings">Apri impostazioni</string>
 </resources>

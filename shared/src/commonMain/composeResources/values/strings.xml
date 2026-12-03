@@ -345,7 +345,7 @@
     <string name="journal_save">Noter</string>
     <string name="journal_saved_title">C’est noté</string>
     <string name="journal_close">Fermer</string>
-    <string name="followup_hint">Durée proposée d’après le type de problème. Vous pouvez la changer.</string>
+    <string name="followup_hint">Durée proposée d’après le type de problème. Vous pouvez la changer. Les rappels sont programmés à 9 h.</string>
     <string name="followup_set">Me le rappeler</string>
     <string name="followup_none">Pas de rappel</string>
     <string name="followup_notifications_off">Les notifications sont refusées : le suivi restera visible dans l’appli.</string>
@@ -356,7 +356,7 @@
     <string name="journal_status_lost">Plant perdu</string>
     <string name="journal_status_ended">Emplacement vidé ou replanté</string>
     <string name="journal_action_line">Action : %1$s</string>
-    <string name="journal_followup_on">Revérification prévue le %1$s</string>
+    <string name="journal_followup_on">Revérification prévue le %1$s à 9 h</string>
     <string name="journal_followup_due">À revérifier</string>
     <string name="journal_ask">Ça va mieux ?</string>
     <string name="journal_yes">Oui</string>

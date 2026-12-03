@@ -345,7 +345,7 @@
     <string name="journal_save">Annota</string>
     <string name="journal_saved_title">Annotato</string>
     <string name="journal_close">Chiudi</string>
-    <string name="followup_hint">Intervallo suggerito in base al tipo di problema. Puoi cambiarlo.</string>
+    <string name="followup_hint">Intervallo suggerito in base al tipo di problema. Puoi cambiarlo. I promemoria sono programmati alle 9:00.</string>
     <string name="followup_set">Ricordamelo</string>
     <string name="followup_none">Nessun promemoria</string>
     <string name="followup_notifications_off">Le notifiche sono negate: il controllo resterà visibile nell’app.</string>
@@ -356,7 +356,7 @@
     <string name="journal_status_lost">Pianta persa</string>
     <string name="journal_status_ended">Posto svuotato o ripiantato</string>
     <string name="journal_action_line">Azione: %1$s</string>
-    <string name="journal_followup_on">Controllo previsto il %1$s</string>
+    <string name="journal_followup_on">Controllo previsto il %1$s alle 9:00</string>
     <string name="journal_followup_due">Da ricontrollare</string>
     <string name="journal_ask">Va meglio?</string>
     <string name="journal_yes">Sì</string>

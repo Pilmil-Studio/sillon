@@ -343,7 +343,7 @@
     <string name="journal_save">Noteren</string>
     <string name="journal_saved_title">Genoteerd</string>
     <string name="journal_close">Sluiten</string>
-    <string name="followup_hint">Voorgestelde termijn op basis van het soort probleem. U kunt hem aanpassen.</string>
+    <string name="followup_hint">Voorgestelde termijn op basis van het soort probleem. U kunt hem aanpassen. Herinneringen worden om 9.00 uur gepland.</string>
     <string name="followup_set">Herinner me eraan</string>
     <string name="followup_none">Geen herinnering</string>
     <string name="followup_notifications_off">Meldingen zijn geweigerd: de controle blijft zichtbaar in de app.</string>
@@ -354,7 +354,7 @@
     <string name="journal_status_lost">Plant verloren</string>
     <string name="journal_status_ended">Plek leeggemaakt of opnieuw beplant</string>
     <string name="journal_action_line">Actie: %1$s</string>
-    <string name="journal_followup_on">Controle gepland op %1$s</string>
+    <string name="journal_followup_on">Controle gepland op %1$s om 9.00 uur</string>
     <string name="journal_followup_due">Opnieuw bekijken</string>
     <string name="journal_ask">Gaat het beter?</string>
     <string name="journal_yes">Ja</string>

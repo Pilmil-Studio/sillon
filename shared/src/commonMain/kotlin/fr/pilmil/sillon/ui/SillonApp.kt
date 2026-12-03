@@ -92,6 +92,9 @@ fun SillonApp(
     onApplyReminders: (enabled: Boolean, garden: Garden) -> Unit = { _, _ -> },
     /** Recale les rappels « Revérifier » sur les entrées ouvertes du journal (appelée à chaque changement du journal). */
     onSyncFollowUps: (Garden) -> Unit = {},
+    onFollowUpNotificationsEnabled: () -> Unit = {},
+    followUpEntryId: String? = null,
+    onFollowUpOpened: (String) -> Unit = {},
     cloudBackupAvailable: Boolean = false,
     cloudBackupPossible: Boolean = false,
     cloudBackupOn: Boolean = false,
@@ -173,12 +176,15 @@ fun SillonApp(
     }
 
     // Les rappels suivent le journal : au chargement, après chaque modification et après une importation.
-    LaunchedEffect(loadedGarden?.diagnosticJournal) {
+    LaunchedEffect(loadedGarden?.diagnosticJournal, loadedGarden?.parcels) {
         loadedGarden?.let(onSyncFollowUps)
     }
 
     val followUpPermissionRequester = rememberNotificationPermissionRequester { granted ->
-        if (!granted) {
+        if (granted) {
+            loadedGarden?.let(onSyncFollowUps)
+            onFollowUpNotificationsEnabled()
+        } else {
             scope.launch { snackbarHostState.showSnackbar(getString(Res.string.followup_notifications_off)) }
         }
     }
@@ -187,6 +193,17 @@ fun SillonApp(
         // Un changement d'onglet quitte le diagnostic d'une plante : l'onglet Docteur redevient l'outil autonome.
         if (screen != currentScreen) doctorContext = null
         currentScreen = screen
+    }
+
+    LaunchedEffect(followUpEntryId, loadedGarden, onboarded) {
+        val entryId = followUpEntryId ?: return@LaunchedEffect
+        val garden = loadedGarden ?: return@LaunchedEffect
+        if (!onboarded) return@LaunchedEffect
+        DiagnosticJournal.reminderTarget(garden, entryId)?.let { entry ->
+            gardenFocus = GardenFocus(entry.parcelId, entry.row, entry.col, entry.id)
+            navigate(SillonScreen.GARDEN)
+        }
+        onFollowUpOpened(entryId)
     }
 
     fun chooseDepartment(code: String?) {
@@ -347,7 +364,7 @@ fun SillonApp(
                         activeGardenMarker = activeGardenMarker,
                         followUps = followUps,
                         onOpenFollowUp = { entry ->
-                            gardenFocus = GardenFocus(entry.parcelId, entry.row, entry.col)
+                            gardenFocus = GardenFocus(entry.parcelId, entry.row, entry.col, entry.id)
                             navigate(SillonScreen.GARDEN)
                         },
                         onNavigateToGarden = { navigate(SillonScreen.GARDEN) },

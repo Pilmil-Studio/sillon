@@ -129,12 +129,19 @@ object DiagnosticJournal {
         entries.filter { it.parcelId == parcelId && it.row == row && it.col == col }
             .sortedByDescending { it.noticedOn }
 
+    /** Rappels encore valides pour la culture qui occupe la case. */
+    fun reminderEntries(garden: Garden): List<DiagnosticJournalEntry> =
+        garden.diagnosticJournal.filter { it.isOpen && it.followUpOn != null && isCurrentPlant(garden, it) }
+
+    fun reminderTarget(garden: Garden, entryId: String): DiagnosticJournalEntry? =
+        garden.diagnosticJournal.firstOrNull { it.id == entryId && isCurrentPlant(garden, it) }
+
+    private fun isCurrentPlant(garden: Garden, entry: DiagnosticJournalEntry): Boolean =
+        entry.concerns(garden.parcels.firstOrNull { it.id == entry.parcelId }?.getSlot(entry.row, entry.col))
+
     /** Entrées ouvertes dont la revérification est arrivée à échéance, en excluant les plantes déjà remplacées. */
     fun due(garden: Garden, today: LocalDate): List<DiagnosticJournalEntry> =
-        garden.diagnosticJournal.filter { entry ->
-            entry.isDue(today) &&
-                entry.concerns(garden.parcels.firstOrNull { it.id == entry.parcelId }?.getSlot(entry.row, entry.col))
-        }.sortedBy { it.followUpOn }
+        reminderEntries(garden).filter { it.isDue(today) }.sortedBy { it.followUpOn }
 
     /**
      * Cases de [parcel] dont la plante a un problème ouvert : c'est l'état « abîmé » de la scène.

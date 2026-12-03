@@ -26,4 +26,6 @@
     <string name="followup_channel_desc">Eine Erinnerung, eine Pflanze am gewählten Tag erneut zu prüfen.</string>
     <string name="followup_title">Noch einmal nachsehen</string>
     <string name="followup_text">%1$s: geht es besser?</string>
+    <string name="followup_exact_explanation">Erlauben Sie Wecker und Erinnerungen, damit die Nachkontrolle um 9 Uhr erscheint. Sonst kann Android sie später anzeigen.</string>
+    <string name="followup_exact_settings">Einstellungen öffnen</string>
 </resources>

@@ -343,7 +343,7 @@
     <string name="journal_save">Notieren</string>
     <string name="journal_saved_title">Notiert</string>
     <string name="journal_close">Schließen</string>
-    <string name="followup_hint">Vorgeschlagene Frist je nach Art des Problems. Sie können sie ändern.</string>
+    <string name="followup_hint">Vorgeschlagene Frist je nach Art des Problems. Sie können sie ändern. Erinnerungen sind für 9 Uhr geplant.</string>
     <string name="followup_set">Erinnern</string>
     <string name="followup_none">Keine Erinnerung</string>
     <string name="followup_notifications_off">Benachrichtigungen sind abgelehnt: Die Nachkontrolle bleibt in der App sichtbar.</string>
@@ -354,7 +354,7 @@
     <string name="journal_status_lost">Pflanze verloren</string>
     <string name="journal_status_ended">Platz geleert oder neu bepflanzt</string>
     <string name="journal_action_line">Maßnahme: %1$s</string>
-    <string name="journal_followup_on">Nachkontrolle geplant am %1$s</string>
+    <string name="journal_followup_on">Nachkontrolle geplant am %1$s um 9 Uhr</string>
     <string name="journal_followup_due">Erneut prüfen</string>
     <string name="journal_ask">Geht es besser?</string>
     <string name="journal_yes">Ja</string>

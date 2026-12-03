@@ -1,9 +1,14 @@
 package fr.pilmil.sillon
 
+import android.app.AlertDialog
 import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import fr.pilmil.sillon.backup.BackupPolicy
 import fr.pilmil.sillon.backup.CloudBackupConsent
 import fr.pilmil.sillon.data.GardenRepository
@@ -28,6 +34,7 @@ import fr.pilmil.sillon.ui.doctor.PhotoDiagnosisCard
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import fr.pilmil.sillon.vision.PhotoClassifier
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,6 +48,46 @@ class MainActivity : ComponentActivity() {
     private val diskExecutor = Executors.newSingleThreadExecutor()
     private val disk: CoroutineDispatcher = diskExecutor.asCoroutineDispatcher()
 
+    private var followUpEntryId by mutableStateOf<String?>(null)
+
+    private companion object {
+        const val STATE_FOLLOW_UP = "follow_up_entry"
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        FollowUpReminders.entryToOpen(intent)?.let { followUpEntryId = it }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_FOLLOW_UP, followUpEntryId)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncFollowUps()
+    }
+
+    private fun syncFollowUps() {
+        lifecycleScope.launch(Dispatchers.IO) { FollowUpReminders.sync(applicationContext) }
+    }
+
+    private fun offerExactFollowUps() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || FollowUpReminders.canScheduleExact(this)) return
+        AlertDialog.Builder(this)
+            .setMessage(R.string.followup_exact_explanation)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.followup_exact_settings) { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", packageName, null)))
+                } catch (_: ActivityNotFoundException) {
+                    // Certains appareils n’exposent pas cet écran. Le rappel reste approximatif.
+                }
+            }
+            .show()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         diskExecutor.shutdown()
@@ -50,6 +97,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         repository = GardenRepository(this)
+        followUpEntryId = if (savedInstanceState == null) {
+            FollowUpReminders.entryToOpen(intent)
+        } else {
+            savedInstanceState.getString(STATE_FOLLOW_UP)
+        }
 
         setContent {
             SillonTheme(darkTheme = isSystemInDarkTheme()) {
@@ -206,7 +258,10 @@ class MainActivity : ComponentActivity() {
                     onApplyReminders = { enabled, _ ->
                         SowingReminders.apply(this@MainActivity, enabled)
                     },
-                    onSyncFollowUps = { garden -> FollowUpReminders.sync(this@MainActivity, garden) },
+                    onSyncFollowUps = { syncFollowUps() },
+                    onFollowUpNotificationsEnabled = ::offerExactFollowUps,
+                    followUpEntryId = followUpEntryId,
+                    onFollowUpOpened = { if (followUpEntryId == it) followUpEntryId = null },
                     cloudBackupAvailable = BackupPolicy.settingAvailable(Build.VERSION.SDK_INT),
                     cloudBackupPossible = deviceSecure,
                     cloudBackupOn = cloudBackupOn,
