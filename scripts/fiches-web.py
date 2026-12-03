@@ -195,10 +195,10 @@ table.dates th { color:var(--fg); }
 @media (max-width:520px) { .veg dl, .task { grid-template-columns:1fr; } }
 """
 
-def callout(title="Les dates de votre jardin, au jour près"):
+def callout(title="Un rappel chaque quinzaine"):
     return f'''<aside class="callout">
   <h2>{title}</h2>
-  <p>Sillon calcule ces dates pour votre commune, vous rappelle chaque quinzaine quoi semer, planter ou récolter, et garde la mémoire de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
+  <p>Sillon calcule ces dates pour votre commune, rappelle chaque quinzaine quoi semer, planter ou récolter, et garde l'historique de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
   <div class="cta" style="margin-top:0"><a class="btn" href="testeur.html">Installer Sillon</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
 </aside>'''
 
@@ -373,8 +373,8 @@ details { margin:8px 0; } summary { cursor:pointer; font-weight:700; color:var(-
 <nav class="index" aria-label="Liste des légumes">{index}</nav>
 {cards}
 <aside class="callout">
-  <h2>Le potager qui se souvient pour vous</h2>
-  <p>Sillon reprend ces fiches, calcule les dates pour votre commune, vous rappelle quoi faire chaque quinzaine et garde la mémoire de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
+  <h2>Sillon, l'appli du potager</h2>
+  <p>Sillon reprend ces fiches, calcule les dates pour votre commune, rappelle quoi faire chaque quinzaine et garde l'historique de vos parcelles pour la rotation. Gratuit, sans compte, sans réseau.</p>
   <div class="cta" style="margin-top:0"><a class="btn" href="testeur.html">Installer Sillon</a><a class="btn ghost" href="./">Découvrir Sillon</a></div>
 </aside>
 <p>Données issues du catalogue de Sillon. D'où elles viennent et ce qu'elles ne disent pas : <a href="sources.html">Sources et limites</a>.</p>
