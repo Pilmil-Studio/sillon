@@ -1,6 +1,6 @@
 # Sillon
 
-[Français](README.md) · **English**
+[Français](README.fr.md) · **English**
 
 [![Build](https://github.com/Pilmil-Studio/sillon/actions/workflows/android.yml/badge.svg)](https://github.com/Pilmil-Studio/sillon/actions/workflows/android.yml)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
@@ -11,7 +11,7 @@ A **living vegetable garden & agronomic planning** application (Android & iOS vi
 
 Sillon is a vegetable-garden companion that works without a network. It tells you what to sow, transplant or harvest over the next two weeks, based on the last frost date where you live. It draws your beds (garden, balcony or indoors), flags plants that help or hinder each other, reminds you to rotate vegetable families from one year to the next, and helps you recognise a problem on a leaf from a photo, without the photo ever leaving your phone.
 
-Free, no account, no ads, and it does not even ask for permission to use the internet. The interface is currently available in French only.
+Free, no account, no ads, and it does not even ask for permission to use the internet.
 
 **For the curious (technical part).** Growing windows are computed from the median last-frost date ($J_{\text{frost}}$) instead of fixed months, neighbour checks rely on companion-planting relations whose level of evidence is shown (backed by trials, plausible, or plain tradition), rotation follows a 4-year cycle, and leaf recognition relies on bundled on-device models. Details below.
 
@@ -21,8 +21,6 @@ Free, no account, no ads, and it does not even ask for permission to use the int
 - **No account.** No sign-up or login. The garden is saved in a file on the phone.
 - **Calendar set to the last frost.** Sowing and planting dates are calculated from the median last-frost date of your department, not from fixed months. These are medians: a given year may differ. Limits are detailed in [`docs/limites-des-donnees.md`](docs/limites-des-donnees.md).
 - **On-device photo diagnosis.** The photo of a leaf is analyzed on the phone, then deleted. If the model is not sure enough, it says so. The result remains an aid, not a certain diagnosis.
-
-Google account backup is an option, disabled by default. It is described in "Ethical & Technical Commitments (Pilmil Studio)" below.
 
 ---
 
@@ -79,7 +77,7 @@ Like all applications created by **Pilmil Studio**, Sillon follows a strict ethi
 - **0 trackers, 0 telemetry, 0 ads:** Completely free of tracking SDKs (no Firebase, no Google Analytics, no third-party ad libraries).
 - **Sovereign, open data:** Your garden data belongs exclusively to you. Stored locally in human-readable JSON (`sillon_garden.json`).
 - **Backup & restore:** Export and import as an **encrypted `.pilmil` vault** (AES-256-GCM via `pilmil-core`), JSON, and CSV spreadsheet format via Android's native Storage Access Framework (SAF).
-- **Copy to your Google account, your choice:** off by default. Sillon sends nothing and has no server. If you turn it on in settings (Android 12 or later, with a screen lock), Android copies the garden to your Google account, end-to-end encrypted with your phone's lock code: Google cannot read it, and the old phone's code is needed to restore. Direct transfer to a new phone and a JSON and CSV export saved wherever you want always remain possible. Those files are not encrypted.
+- **Transfer and export:** you can transfer the garden directly to a new phone or export it to JSON or CSV. The exported files are unencrypted.
 - **Free & Open Source:** Published under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0).
 
 ---
