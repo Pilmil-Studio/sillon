@@ -7,17 +7,18 @@ FONCTIONNALITÉS CLÉS
 • Planificateur de parcelles et carrés potagers : organisez vos planches, pots et jardinières, avec un plan à plat ou en perspective.
 • Balcon et intérieur : calendrier sans gelée pour les pots et les étagères, orientation, vent et estimation de la lumière. Climat tropical pris en charge pour l'outre-mer.
 • Rotation raisonnée des cultures : préservez la fertilité de votre sol et limitez les maladies telluriques grâce au moteur de rotation des familles botaniques sur 4 ans, qui aide à limiter les maladies du sol.
-• Diagnostic des plantes et soins naturels : observez les symptômes sur vos feuilles ou tiges, identifiez les maladies courantes (mildiou, oïdium, cul noir, ravageurs) et appliquez des remèdes biologiques (purins, décoctions, savon noir).
+• Diagnostic des plantes et soins naturels : observez les symptômes sur vos feuilles ou tiges, identifiez les maladies courantes (mildiou, oïdium, cul noir, ravageurs), suivez l'évolution par carré avec rappels de suivi et alertes de rotation, et appliquez des remèdes biologiques (purins, décoctions, savon noir).
+• Compagnonnage et fiches documentées : niveaux de preuve explicites sur les associations de plantes et limites affichées.
 • Diagnostic photo sur l'appareil : la photo d'une feuille est analysée sur votre téléphone, sans être envoyée. L'appli répond « je ne sais pas » quand elle n'est pas assez sûre. C'est une aide en amélioration continue, pas un diagnostic certain.
 • Encyclopédie potagère complète : fiches détaillées pour chaque légume (températures de germination, espacements, besoins en eau, exposition au soleil et conseils de culture).
 
 VOS DONNÉES RESTENT CHEZ VOUS
 
 • Aucun compte requis, aucune publicité, aucun traceur.
-• L'application ne demande pas la permission Internet et n'envoie aucune donnée. La seule copie hors du téléphone est la sauvegarde Android dans votre compte Google, facultative et désactivée par défaut.
+• L'application ne demande pas la permission Internet et n'envoie aucune donnée. Tout reste sur votre téléphone.
 • Données de votre potager sauvegardées localement, avec export chiffré (.pilmil), JSON et CSV.
 • Gratuite et libre (MPL-2.0) : le code est transparent, auditable et respectueux de ses utilisateurs.
 
-Interface disponible en français uniquement pour l'instant.
+Interface disponible en 6 langues (français, anglais, allemand, espagnol, italien, néerlandais).
 
 Code source : https://github.com/Pilmil-Studio/sillon
