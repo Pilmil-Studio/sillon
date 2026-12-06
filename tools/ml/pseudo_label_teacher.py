@@ -206,8 +206,8 @@ def main() -> None:
                 "height": im.height,
             })
             kept = filter_and_nms(
-                res["boxes"].cpu(),
-                res["scores"].cpu(),
+                res["boxes"].detach().float().cpu(),
+                res["scores"].detach().float().cpu(),
                 im.width,
                 im.height,
                 args.score_thresh,
