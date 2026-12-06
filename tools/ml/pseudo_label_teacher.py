@@ -23,8 +23,8 @@ MODEL_ID = "google/owlv2-base-patch16-ensemble"
 # Prompts ciblés selon la catégorie connue de l'image
 PROMPT_BY_GROUP = {
     "pest": ["insect pest on plant leaf", "caterpillar on leaf", "aphid or beetle on leaf"],
-    "healthy": ["healthy green plant leaf"],
-    "disease": ["diseased plant leaf", "leaf spot lesion", "leaf blight or mildew", "plant leaf"],
+    "healthy": ["healthy green plant leaf", "plant leaf", "green leaf"],
+    "disease": ["diseased plant leaf", "leaf spot lesion", "leaf blight or mildew"],
 }
 
 
