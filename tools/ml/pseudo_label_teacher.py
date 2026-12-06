@@ -179,7 +179,14 @@ def main() -> None:
         if not imgs:
             continue
 
-        inputs = processor(text=prompts, images=imgs, return_tensors="pt", padding=True).to(device)
+        inputs = processor(
+            text=prompts,
+            images=imgs,
+            return_tensors="pt",
+            padding="max_length",
+            max_length=16,
+            truncation=True,
+        ).to(device)
         if dtype == torch.float16:
             inputs["pixel_values"] = inputs["pixel_values"].to(dtype)
 
