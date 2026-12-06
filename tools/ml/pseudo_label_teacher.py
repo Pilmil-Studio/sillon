@@ -187,7 +187,8 @@ def main() -> None:
             outputs = model(**inputs)
 
         target_sizes = torch.tensor([(im.height, im.width) for im in imgs], device=device)
-        results = processor.post_process_object_detection(
+        post_fn = getattr(processor, "post_process_grounded_object_detection", None) or processor.post_process_object_detection
+        results = post_fn(
             outputs=outputs, target_sizes=target_sizes, threshold=args.score_thresh
         )
 
