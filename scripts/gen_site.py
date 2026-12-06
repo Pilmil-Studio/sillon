@@ -99,7 +99,7 @@ body = f"""<main>
   <div>
     <p class="kicker">Compagnon de potager</p>
     <h1>Le bon geste au bon moment, au jardin.</h1>
-    <p class="lead">Sillon dit ce qu'il y a à faire cette quinzaine, aide à organiser les parcelles et repère les maladies. Tout reste sur votre téléphone, sans réseau.</p>
+    <p class="lead">Vos sachets de graines sont prêts, mais les nuits sont encore fraîches. Avec Sillon, vous voyez quoi semer, planter ou récolter cette quinzaine selon les gelées locales. Vous pouvez aussi préparer le plan de vos parcelles ou de vos pots.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/Pilmil-Studio/sillon/releases">Télécharger l'APK</a>
       <a class="btn" href="https://github.com/Pilmil-Studio/sillon">Voir le code</a>
@@ -145,7 +145,7 @@ priv = """<main class="wrap doc">
 <p>Une question sur la vie privée : <strong>pilmil.studio@proton.me</strong>. Le code source est public et peut être relu sur GitHub.</p>
 </main>"""
 
-for name, html in {"index.html": page("Sillon, compagnon de potager", DESC, body),
+for name, html in {"index.html": page("Calendrier de semis et plan du potager | Sillon", "Voyez quoi semer, planter ou récolter selon les gelées locales. Sillon vous aide à organiser votre potager et fonctionne hors ligne, sans compte.", body),
                    "confidentialite.html": page("Confidentialité de Sillon", DESC, priv)}.items():
     assert "—" not in html, name
     open(os.path.join(OUT, name), "w").write(html); print(name, len(html))
