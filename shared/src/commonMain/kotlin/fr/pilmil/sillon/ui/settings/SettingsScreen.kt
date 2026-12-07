@@ -1,5 +1,6 @@
 package fr.pilmil.sillon.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
@@ -45,10 +48,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -450,12 +456,25 @@ fun SettingsScreen(
         // Section Climat & Gelées
         if (environment != GrowingEnvironment.INDOOR) {
         item {
+            var frostOpen by rememberSaveable { mutableStateOf(false) }
+            val monthName = monthNames.getOrElse((frostMonth - 1).coerceIn(0, 11)) { "" }
+            val frostSummary = listOfNotNull(
+                departmentLabel,
+                "$frostDay $monthName".trim(),
+                if (altitudeMeters > 0) "${altitudeMeters}m" else null,
+            ).joinToString(" · ")
             SillonCard(
                 backgroundColor = MaterialTheme.colorScheme.surface,
                 borderColor = MaterialTheme.colorScheme.outline,
             ) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { frostOpen = !frostOpen },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(
                             imageVector = if (climate == Climate.TROPICAL) Icons.Filled.WbSunny else Icons.Filled.AcUnit,
                             contentDescription = null,
@@ -463,13 +482,28 @@ fun SettingsScreen(
                             modifier = Modifier.size(24.dp),
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(if (climate == Climate.TROPICAL) Res.string.season_start else Res.string.frost_ref_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Bold,
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(if (climate == Climate.TROPICAL) Res.string.season_start else Res.string.frost_ref_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = frostSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.rotate(if (frostOpen) 180f else 0f),
                         )
                     }
+                    AnimatedVisibility(visible = frostOpen) {
+                    Column {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(
@@ -593,7 +627,9 @@ fun SettingsScreen(
                         }
                     }
                 }
+                }
             }
+        }
         }
         }
 
@@ -631,13 +667,17 @@ fun SettingsScreen(
 
         // Section Diagnostic Photo & Viseur Intelligent
         item {
+            var viewfinderOpen by rememberSaveable { mutableStateOf(false) }
             SillonCard(
                 backgroundColor = MaterialTheme.colorScheme.surface,
                 borderColor = MaterialTheme.colorScheme.outline,
             ) {
                 Column {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { viewfinderOpen = !viewfinderOpen },
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -658,31 +698,42 @@ fun SettingsScreen(
                         }
                         Switch(checked = smartViewfinderOn, onCheckedChange = onSmartViewfinderChange)
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.viewfinder_text),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 18.sp,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(Res.string.viewfinder_off),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    AnimatedVisibility(visible = viewfinderOpen) {
+                        Column {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(Res.string.viewfinder_text),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 18.sp,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(Res.string.viewfinder_off),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }
 
         // Section Sauvegarde & Transfert
         item {
+            var backupOpen by rememberSaveable { mutableStateOf(false) }
             SillonCard(
                 backgroundColor = MaterialTheme.colorScheme.surface,
                 borderColor = MaterialTheme.colorScheme.outline,
             ) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { backupOpen = !backupOpen },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.CloudOff,
                             contentDescription = null,
@@ -695,8 +746,17 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.rotate(if (backupOpen) 180f else 0f),
                         )
                     }
+                    AnimatedVisibility(visible = backupOpen) {
+                    Column {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(Res.string.backup_text),
@@ -742,8 +802,10 @@ fun SettingsScreen(
                             onClick = { pilmilDialogMode = "import" },
                         )
                     }
+                    }
                 }
             }
+        }
         }
 
         // Sauvegarde dans le compte Google : désactivée par défaut, choisie par la personne
