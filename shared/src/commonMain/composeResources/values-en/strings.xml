@@ -154,7 +154,7 @@
     <string name="cloud_unavailable">Unavailable: first set a lock code, pattern or password for your screen. Without it, Android does not encrypt the copy and Sillon does not send it.</string>
     <string name="legal_title">Pilmil Studio · Legal notice</string>
     <string name="legal_country">France</string>
-    <string name="legal_text">• Publisher: Pilmil Studio (France).\n• No Internet permission in the Android manifest.\n• No trackers, no advertising SDKs, no account.\n• Calendar, companion planting and diagnosis are 100% computed on your phone.\n• Free software under the Mozilla Public License 2.0 (MPL-2.0).\n• Contact: pilmil.studio@proton.me · https://pilmil-studio.github.io\n• Need an offline tool with no ads or tracking? Write to us at pilmil.studio@proton.me.</string>
+    <string name="legal_text">• Publisher: Pilmil Studio (France).\n• No Internet permission in the Android manifest.\n• No trackers, no advertising SDKs, no account.\n• Calendar, companion planting and diagnosis are 100% computed on your phone.\n• Free software under the Mozilla Public License 2.0 (MPL-2.0).\n• Contact: contact@pilmil.org · pilmil.org</string>
     <string name="onboarding_env_title">Where do you grow?</string>
     <string name="onboarding_env_text">Sillon adapts the calendar and the advice depending on whether you grow in open ground, in pots on a balcony or indoors.</string>
     <string name="onboarding_outdoor_title">Open ground / Garden</string>

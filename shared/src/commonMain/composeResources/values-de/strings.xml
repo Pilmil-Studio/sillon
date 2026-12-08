@@ -154,7 +154,7 @@
     <string name="cloud_unavailable">Nicht verfügbar: Richten Sie zuerst eine Bildschirmsperre mit Code, Muster oder Passwort ein. Ohne sie verschlüsselt Android die Kopie nicht und Sillon sendet sie nicht.</string>
     <string name="legal_title">Pilmil Studio · Impressum</string>
     <string name="legal_country">Frankreich</string>
-    <string name="legal_text">• Herausgeber: Pilmil Studio (Frankreich).\n• Keine Internet-Berechtigung im Android-Manifest.\n• Keine Tracker, keine Werbe-SDKs, kein Konto.\n• Kalender, Pflanzennachbarschaften und Diagnose werden zu 100 % auf Ihrem Telefon berechnet.\n• Freie Software unter der Mozilla Public License 2.0 (MPL-2.0).\n• Kontakt: pilmil.studio@proton.me · https://pilmil-studio.github.io\n• Sie brauchen ein Offline-Werkzeug ohne Werbung und Tracking? Schreiben Sie uns an pilmil.studio@proton.me.</string>
+    <string name="legal_text">• Herausgeber: Pilmil Studio (Frankreich).\n• Keine Internet-Berechtigung im Android-Manifest.\n• Keine Tracker, keine Werbe-SDKs, kein Konto.\n• Kalender, Pflanzennachbarschaften und Diagnose werden zu 100 % auf Ihrem Telefon berechnet.\n• Freie Software unter der Mozilla Public License 2.0 (MPL-2.0).\n• Kontakt: contact@pilmil.org · pilmil.org</string>
     <string name="onboarding_env_title">Wo bauen Sie an?</string>
     <string name="onboarding_env_text">Sillon passt Kalender und Tipps an, je nachdem, ob Sie im Freiland, in Töpfen auf dem Balkon oder drinnen anbauen.</string>
     <string name="onboarding_outdoor_title">Freiland / Garten</string>
