@@ -173,4 +173,4 @@ Sillon is free software distributed under the **[Mozilla Public License 2.0](LIC
 ## Contact & Feedback
 
 Agronomic questions, field feedback, and code contributions:  
-**Pilmil Studio**: [pilmil.studio@proton.me](mailto:pilmil.studio@proton.me)
+**Pilmil Studio**: [contact@pilmil.org](mailto:contact@pilmil.org)

@@ -79,8 +79,8 @@ def page(title, desc, body):
 </header>
 {body}
 <footer class="wrap foot">
-  <p>Contact : pilmil.studio@proton.me · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
-  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil-studio.github.io/">Découvrir toutes nos applications hors ligne →</a></div>
+  <p>Contact : contact@pilmil.org · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>
+  <div class="pm-brand"><p><img src="assets/pilmil-logo.svg" alt="" width="22" height="22">Une application Pilmil Studio (France)</p><a href="https://pilmil.org/">Découvrir toutes nos applications hors ligne →</a></div>
 </footer>
 </body>
 </html>
@@ -142,7 +142,7 @@ priv = """<main class="wrap doc">
 <h2>Sauvegarde</h2>
 <p>La sauvegarde est un fichier que vous enregistrez vous-même à l'endroit de votre choix. Sillon ne l'envoie nulle part. À partir d'Android 12, les réglages proposent aussi une copie dans votre compte Google. <strong>Dans les versions publiées à ce jour, ce réglage n'a aucun effet</strong> : la sauvegarde Android est désactivée pour Sillon et aucune copie n'est faite dans votre compte Google. Pour conserver votre potager ou changer de téléphone, enregistrez un fichier de sauvegarde et gardez-le ailleurs que sur le téléphone.</p>
 <h2>Contact</h2>
-<p>Une question sur la vie privée : <strong>pilmil.studio@proton.me</strong>. Le code source est public et peut être relu sur GitHub.</p>
+<p>Une question sur la vie privée : <strong>contact@pilmil.org</strong>. Le code source est public et peut être relu sur GitHub.</p>
 </main>"""
 
 for name, html in {"index.html": page("Sillon, compagnon de potager", DESC, body),
