@@ -11,6 +11,8 @@ distribution/
 *.jks
 !app/sillon-debug.keystore
 
-# Environnement virtuel ML local
+# Environnement virtuel ML local et artefacts d'entraînement lourds
 tools/ml/.venv/
+tools/ml/out_kaggle/
+tools/ml/out_pseudo/
 __pycache__/
