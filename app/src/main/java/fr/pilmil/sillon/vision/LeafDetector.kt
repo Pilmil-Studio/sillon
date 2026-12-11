@@ -12,7 +12,7 @@ import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 import kotlin.math.roundToInt
 
-/** Boîte normalisée [0..1] issue du détecteur YOLO embarqué. */
+/** Boîte normalisée [0..1] issue du détecteur embarqué. */
 data class DetectedBox(
     val left: Float,
     val top: Float,
@@ -27,7 +27,7 @@ data class DetectedBox(
 }
 
 /**
- * Pré-localiseur YOLO11n hors-ligne (`models/sillon_detector.tflite`).
+ * Pré-localiseur hors-ligne facultatif (`models/sillon_detector.tflite`, produit par tools/ml/train_detector.py).
  * Repère la feuille ou la zone symptomatique principale pour recentrer le classifieur 288 px
  * lorsque la photo a été prise avec du recul.
  */
@@ -102,11 +102,23 @@ class LeafDetector private constructor(
         private const val DEFAULT_MIN_SCORE = 0.25f
 
         fun isAvailable(context: Context): Boolean =
-            runCatching { context.assets.list("models")?.contains("sillon_detector.tflite") == true }.getOrDefault(false)
+            isModelAssetPresent { path -> context.assets.list(path) }
 
-        fun load(context: Context): LeafDetector? = runCatching {
-            if (!isAvailable(context)) return null
-            LeafDetector(Interpreter(mapModel(context), Interpreter.Options().setNumThreads(2)))
+        fun load(context: Context): LeafDetector? =
+            loadOrNull(
+                listAssets = { path -> context.assets.list(path) },
+                createInterpreter = { Interpreter(mapModel(context), Interpreter.Options().setNumThreads(2)) },
+            )
+
+        internal fun isModelAssetPresent(listAssets: (String) -> Array<String>?): Boolean =
+            runCatching { listAssets("models")?.contains("sillon_detector.tflite") == true }.getOrDefault(false)
+
+        internal fun loadOrNull(
+            listAssets: (String) -> Array<String>?,
+            createInterpreter: () -> Interpreter,
+        ): LeafDetector? = runCatching {
+            if (!isModelAssetPresent(listAssets)) return null
+            LeafDetector(createInterpreter())
         }.getOrNull()
 
         private fun mapModel(context: Context): MappedByteBuffer =
@@ -155,7 +167,7 @@ class LeafDetector private constructor(
         }
 
         /**
-         * Décode le tenseur YOLO11 ([1, C, N] ou [1, N, C]) et retourne la boîte la plus confiante
+         * Décode le tenseur du détecteur ([1, C, N] ou [1, N, C] : cx, cy, w, h puis scores) et retourne la boîte la plus confiante
          * au-dessus de [minScore] avec une surface exploitable.
          */
         fun parseBestBox(

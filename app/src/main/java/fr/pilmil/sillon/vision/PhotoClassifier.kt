@@ -60,7 +60,7 @@ class PhotoClassifier private constructor(
         }
     }
 
-    /** Verdict du modèle (avec pré-cadrage YOLO optionnel si une zone suspecte est repérée), ou null si fermé. */
+    /** Verdict du modèle (avec pré-cadrage optionnel par le détecteur si une zone suspecte est repérée), ou null si fermé. */
     fun classify(bitmap: Bitmap, plantFamily: BotanicalFamily? = null): PhotoVerdict? {
         val full = classifySingle(bitmap, plantFamily) ?: return null
         val box = leafDetector?.detectBestBox(bitmap) ?: return full

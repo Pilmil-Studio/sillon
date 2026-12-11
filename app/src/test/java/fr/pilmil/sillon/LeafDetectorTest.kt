@@ -4,9 +4,11 @@ import fr.pilmil.sillon.engine.PhotoVerdict
 import fr.pilmil.sillon.vision.LeafDetector
 import fr.pilmil.sillon.vision.PhotoClassifier
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.io.IOException
 
 class LeafDetectorTest {
 
@@ -64,5 +66,33 @@ class LeafDetectorTest {
         val unsure = PhotoVerdict.Unsure(leads = listOf("mildiou" to 0.42f))
         val croppedDisease = PhotoVerdict.Disease(catalogId = "mildiou", confidence = 0.78f)
         assertEquals(croppedDisease, PhotoClassifier.selectBestVerdict(unsure, croppedDisease))
+    }
+
+    @Test
+    fun missingDetectorAsset_fallsBackToNullWithoutOpeningInterpreter() {
+        assertFalse(LeafDetector.isModelAssetPresent { arrayOf("sillon_disease.tflite", "sillon_disease.json") })
+        assertFalse(LeafDetector.isModelAssetPresent { emptyArray() })
+        assertFalse(LeafDetector.isModelAssetPresent { null })
+        assertFalse(LeafDetector.isModelAssetPresent { throw IOException("assets unavailable") })
+
+        var interpreterCalled = false
+        val detector = LeafDetector.loadOrNull(
+            listAssets = { arrayOf("sillon_disease.tflite", "sillon_disease.json") },
+            createInterpreter = {
+                interpreterCalled = true
+                error("Ne doit pas être appelé quand l'asset détecteur est absent")
+            },
+        )
+        assertNull(detector)
+        assertFalse(interpreterCalled)
+    }
+
+    @Test
+    fun failingDetectorInterpreter_fallsBackToNull() {
+        val detector = LeafDetector.loadOrNull(
+            listAssets = { arrayOf("sillon_detector.tflite") },
+            createInterpreter = { throw IllegalStateException("modèle illisible") },
+        )
+        assertNull(detector)
     }
 }

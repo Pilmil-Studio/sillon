@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Extension A — Détection en direct dans le viseur (*Sillon YOLO v2.0*)
+## 1. Extension A — Détection en direct dans le viseur (*Sillon v2.0*)
 
 ### 1.1 Problème résolu
 Un classifieur d'image entière (`224×224` ou `288×288`) souffre dès que la feuille malade n'occupe qu'une petite fraction du cadre ou que le fond (terre, paillis, tuteurs, autres plantes) domine. Une détection par boîtes englobantes en direct résout ce problème à la source :
@@ -15,7 +15,7 @@ Un classifieur d'image entière (`224×224` ou `288×288`) souffre dès que la f
 - La capture ou l'analyse détaillée est recadrée automatiquement sur la boîte détectée.
 
 ### 1.2 Architecture cible
-- **Modèle** : détecteur temps réel léger quantifié INT8 (`YOLOv8n` / `YOLO11n` ou `EfficientDet-Lite0` en TFLite, cible < 4 Mo, ≥ 10–15 FPS sur smartphone milieu de gamme via LiteRT + délégué GPU/NNAPI optionnel).
+- **Modèle** : détecteur léger écrit pour Sillon (`tools/ml/train_detector.py`, MobileNetV3-Small et tête maison, TFLite ; aucun code sous AGPL), cible < 4 Mo, ≥ 10–15 FPS sur smartphone milieu de gamme via LiteRT (non mesuré). Aucun détecteur n'est embarqué actuellement.
 - **Pipeline hybride possible en transition** :
   1. Détecteur générique 2 classes (`feuille_symptome`, `ravageur`) ou multi-classes direct ;
   2. Envoi du crop recadré vers le classifieur haute précision `sillon_disease.tflite` pour confirmation calibrée.

@@ -32,6 +32,29 @@ En local, sans GPU : `python train_sillon.py --plantvillage <dossier> --plantdoc
 et `python train_sillon.py --synthetic` pour vérifier le pipeline sans données (le modèle obtenu est marqué `synthetic`
 et l'appli refuse de l'utiliser). Le `.tflite` n'est copié dans l'appli qu'avec `--install`.
 
+## Détecteur de zone (`sillon_detector.tflite`)
+
+Facultatif : l'appli s'en sert seulement pour trouver la boîte la plus confiante et recadrer la photo avant le classifieur
+(`LeafDetector`, `PhotoClassifier`). Aucun détecteur n'est embarqué pour l'instant, et l'appli fonctionne sans.
+
+- `train_detector.py` : une classe « zone », MobileNetV3-Small de Keras Applications (poids ImageNet, Apache-2.0) et une tête
+  écrite pour Sillon. Entrée `[1, 320, 320, 3]` float32 0..1, sortie `[1, 5, 400]`, TFLite à poids float16.
+- **Entraînement sur Kaggle** : importer `sillon_detector_kaggle.ipynb`, GPU et Internet activés, ajouter PlantDoc Object
+  Detection (`CC BY 4.0`), PlantSeg et `tools/ml` en jeu privé. Les deux fichiers sortent dans `/kaggle/working`.
+- **Licence des poids** : le notebook active PlantSeg par défaut (`USE_PLANTSEG = True`, désactivable). Avec PlantSeg
+  (option `--plantseg` du script), les poids sont **réservés à un usage non commercial** ; `sillon_detector.json` porte alors
+  `non_commercial: true` et `weights_license`. Les conditions de l'accord écrit (plus bas) s'appliquent.
+- Sans PlantSeg, PlantDoc n'a que train/val : une part fixe de train sert de validation, val sert de test.
+- **Critère d'intégration** : le détecteur n'est recopié dans `app/src/main/assets/models/` que si `eval_crop.py`, sur un
+  dossier de test rangé par classe et jamais vu à l'entraînement, montre un gain par rapport au classifieur sans recadrage,
+  et pas de dégradation (précision, justesse des réponses affirmées, verdicts changés en mal inférieurs aux changements en bien).
+
+```bash
+python eval_crop.py <dossier_test> --detector out_detector/sillon_detector.tflite
+python -m unittest test_detector          # fonctions pures, numpy et pillow seuls
+python train_detector.py --synthetic      # chaîne complète sur images fabriquées (TensorFlow requis)
+```
+
 ## Options d'entraînement
 
 | Option | Effet |
@@ -199,7 +222,7 @@ python eval_host_prior.py --plantdoc PlantDoc --classed dataset_raw --out rappor
 Culture connue : nom de dossier pour PlantDoc et PlantVillage ; pour iNaturalist, colonne `host_taxon` de
 `ATTRIBUTIONS.csv` si elle existe, sinon `source_taxon` quand c'est une plante cultivée. Les photos de ravageurs dont la plante
 n'est pas notée sont écartées et comptées, jamais devinées. Nécessite `tensorflow` ou `tflite_runtime` et `pillow`.
-L'inférence ne passe pas par `sillon_detector.tflite` : comparez les deux colonnes entre elles, pas aux chiffres de l'appli.
+L'inférence ne passe pas par le détecteur : comparez les deux colonnes entre elles, pas aux chiffres de l'appli.
 Si l'a priori change nettement la précision au seuil, recaler le seuil serait une décision séparée, prise sur ces chiffres.
 
 ## Ce que l'appli doit adapter

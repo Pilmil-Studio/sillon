@@ -32,7 +32,7 @@ Dans `AndroidManifest.xml` :
 - Intégration de `AndroidBackupVault` (`pilmil-core`) : compression GZIP, dérivation de clé par **PBKDF2-HMAC-SHA256 (600 000 itérations)** et chiffrement **AES-256-GCM**.
 
 ### Diagnostic photo embarqué (LiteRT 1.4.0)
-- Modèle embarqué : `sillon_disease.tflite` (3 327 384 octets), tenseur d'entrée `[1, 288, 288, 3]`, **13 classes** (10 maladies ou ravageurs, plus `sain`, `autre` et `hors_sujet`) définies dans `sillon_disease.json`, seuil de confiance minimal fixé à **0,65**, lecture sur deux vues (image et son miroir). Un détecteur de feuille (`sillon_detector.tflite`, `LeafDetector`) cadre la photo avant l'analyse.
+- Modèle embarqué : `sillon_disease.tflite` (3 327 384 octets), tenseur d'entrée `[1, 288, 288, 3]`, **13 classes** (10 maladies ou ravageurs, plus `sain`, `autre` et `hors_sujet`) définies dans `sillon_disease.json`, seuil de confiance minimal fixé à **0,65**, lecture sur deux vues (image et son miroir). Un détecteur de feuille facultatif (`sillon_detector.tflite`, `LeafDetector`) peut cadrer la photo avant l'analyse ; aucun n'est embarqué actuellement (voir `tools/ml/README.md`).
 - Viseur intelligent (`SmartCameraViewfinder`) : analyse temps réel à ~30 fps de la netteté (variance du Laplacien) et de la dominance végétale (indice **ExG** — *Excess Green*) avant capture.
 - Si le modèle ne peut pas être chargé, la carte de diagnostic photo n'est pas affichée (`PhotoClassifier.isAvailable`) et la clé de diagnostic reste disponible.
 
