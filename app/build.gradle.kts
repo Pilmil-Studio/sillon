@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,16 +7,25 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Version de référence (version.properties) ; la CI la remplace à partir de l'étiquette.
+val versionProps = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+
 android {
     namespace = "fr.pilmil.sillon"
     compileSdk = 36
+
+    // Pas de bloc de dépendances chiffré dans la signature de l'APK (illisible hors Google, refusé par F-Droid).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     defaultConfig {
         applicationId = "fr.pilmil.sillon"
         minSdk = 26
         targetSdk = 36
-        versionCode = System.getenv("SILLON_VERSION_CODE")?.toIntOrNull() ?: 10000
-        versionName = System.getenv("SILLON_VERSION_NAME") ?: "1.0.0-dev"
+        versionCode = System.getenv("SILLON_VERSION_CODE")?.toIntOrNull() ?: versionProps.getProperty("versionCode").toInt()
+        versionName = System.getenv("SILLON_VERSION_NAME")?.removePrefix("v") ?: versionProps.getProperty("versionName")
         // Sauvegarde Android activée dans le manifeste : sans elle, ni le transfert direct vers un
         // nouveau téléphone ni le réglage « copie dans le compte Google » ne fonctionnent. C'est
         // l'agent de sauvegarde qui applique le choix de la personne (copie Google désactivée par
