@@ -81,18 +81,18 @@ Après vérification des licences officielles, voici le statut des jeux de donn�
   - **Pl@ntNet sur GBIF** (`publishingOrg = da86174a-a605-43a4-a5e8-53d484152cd3`, filtre `mediaType=StillImage` + licence média `CC0`/`CC-BY`/`CC-BY-SA`) : idéal pour étoffer la classe `sain` sur les aromatiques et légumes-feuilles en pot / intérieur.
   - **Observation.org sur GBIF** : observations européennes de terrain validées pour les champignons phytopathogènes (`mildiou`, `alternariose`, `rouille`, `botrytis`) et ravageurs (`tetranyques`, `cochenilles`).
 - **Jeux Mendeley Data sous licence `CC BY 4.0`** (pour renforcer `mildiou` et `alternariose` sur le terrain) :
-  - *Potato Leaf (Healthy and Late Blight)* — DOI [`10.17632/zfv4jj7855`](https://doi.org/10.17632/zfv4jj7855) (`CC BY 4.0`, photos de terrain en Éthiopie).
+  - *Potato Leaf (Healthy and Late Blight)* — DOI [`10.17632/v4w72bsts5`](https://doi.org/10.17632/v4w72bsts5) (`CC BY 4.0`, photos de terrain en Éthiopie).
   - *Enhanced Field-Based Detection of Potato Blight in Complex Backgrounds* — DOI [`10.17632/pbnw43s6kt.1`](https://doi.org/10.17632/pbnw43s6kt.1) (`CC BY 4.0`, feuilles en plein champ sur fonds complexes).
   - *Pota-Toma-To leaf disease images dataset* — DOI [`10.17632/354fsxwccb.1`](https://doi.org/10.17632/354fsxwccb.1) (`CC BY 4.0`, utiliser uniquement les images RGB brutes, ignorer les images pré-filtrées DWT/CLAHE).
   - *Potato disease classification* — DOI [`10.17632/ttgtfp3vjb.1`](https://doi.org/10.17632/ttgtfp3vjb.1) (`CC BY 4.0`).
 
 ### 2. Sources autorisées par accord écrit des auteurs (entraînement des poids & évaluation privée)
-Par courriel du **9 novembre 2026**, **Dr Tianqi Wei** (`tianqi.wei@uq.edu.au`, en copie **Pr Helen Huang** `helen.huang@uq.edu.au`, The University of Queensland) a accordé à **Pilmil Studio** (Quentin Noilou) l'autorisation explicite d'utiliser **PlantWild** et **PlantSeg** pour l'évaluation privée et l'entraînement du modèle de Sillon, incluant la distribution des **poids résultants** (`sillon_disease.tflite`) sous MPL-2.0, sous réserve du strict respect de trois conditions :
+Par courriel du **9 novembre 2026**, **Dr Tianqi Wei** (`tianqi.wei@uq.edu.au`, en copie **Pr Helen Huang** `helen.huang@uq.edu.au`, The University of Queensland) a répondu à **Pilmil Studio** (Quentin Noilou) que l'usage proposé de **PlantWild** et **PlantSeg** (évaluation privée, entraînement sur des sous-ensembles, distribution des poids obtenus) devrait être acceptable, sous réserve que toute activité reste non commerciale et que les jeux et leurs articles soient cités. La demande s'engageait aussi à ne pas redistribuer d'images :
 1. **Usage strictement non commercial** de l'ensemble du projet ;
 2. **Aucune redistribution des images brutes** de PlantWild / PlantSeg (ni dans le dépôt Git, ni dans l'APK) ;
 3. **Citation explicite** des deux jeux de données et de leurs articles associés dans l'application et sa documentation :
-   - **PlantWild** (`tqwei05/MVPDR`, `uqtwei2/PlantWild`) : Wei et al., *"MVPDR: Multi-Modal Visual Prompt for Wild Plant Disease Recognition"*, ECCV 2024.
-   - **PlantSeg** (`tqwei05/PlantSeg`, Zenodo `10.5281/zenodo.13924591`, **CC BY-NC 4.0** sur la dernière version Zenodo) : Wei et al., *"PlantSeg: A Large-Scale In-the-Wild Dataset for Plant Disease Segmentation"*, CIKM 2024.
+   - **PlantWild** (`tqwei05/MVPDR`, `uqtwei2/PlantWild`, **CC BY-NC-ND 4.0**) : Wei, Chen, Huang, Yu, *"Benchmarking In-the-Wild Multimodal Plant Disease Recognition and A Versatile Baseline"*, ACM Multimedia 2024 (arXiv:2408.03120).
+   - **PlantSeg** (`tqwei05/PlantSeg`, Zenodo `10.5281/zenodo.17719108`, **CC BY-NC 4.0**) : Wei, Chen, Yu, Chapman, Melloy, Huang, *"A large-scale in-the-wild dataset for plant disease segmentation"*, Scientific Data 13, 205, 2026 (arXiv:2409.04038).
 
 Pour les ingérer localement avant entraînement (sans versionner les images) :
 ```bash

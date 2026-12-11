@@ -171,6 +171,10 @@ Sillon s'inscrit dans la démarche des applications d'intérêt général de **P
 
 Sillon est un logiciel libre distribué sous licence **[Mozilla Public License 2.0](LICENSE)** (MPL-2.0) : vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer ; les fichiers que vous modifiez doivent rester publiés sous la même licence, avec leur code source.
 
+**Exception : le modèle de diagnostic** (`app/src/main/assets/models/sillon_disease.*`) est sous [CC BY-NC 4.0](app/src/main/assets/models/LICENCE.md), pour un usage non commercial.
+
+Le diagnostic photo repose sur des modèles entraînés notamment sur les jeux PlantSeg et PlantWild, avec l'accord de leurs auteurs pour un usage non commercial. Références et crédits : [sources et limites](docs/sources.html) et [tools/ml/README.md](tools/ml/README.md).
+
 ---
 
 ## Contact & Contribution

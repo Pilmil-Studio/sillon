@@ -86,7 +86,20 @@ h2 { font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.1; margin:0 0 8px; text-w
 
 <h2>Photos du diagnostic</h2>
 <p>Les photos d'entraînement sont des observations publiées sur iNaturalist, au nombre de 5 134. Leurs licences se répartissent ainsi : 3 757 en CC BY, 1 156 en CC0 et 221 en CC BY-SA. Le fichier d'attribution du dépôt donne, pour chaque photo, l'auteur, la licence et le lien vers l'observation. Ce fichier est consultable dans le dépôt : <a href="https://github.com/Pilmil-Studio/sillon/blob/main/tools/ml/ATTRIBUTIONS.csv">tools/ml/ATTRIBUTIONS.csv</a>.</p>
-<p>D'autres jeux d'images publics ont servi à l'entraînement, dont PlantSeg, utilisé avec l'autorisation écrite de ses auteurs. Leur liste et leurs licences sont en cours d'ajout aux crédits.</p>
+<p>Les modèles ont aussi été entraînés sur les jeux ci-dessous, avec l'accord de leurs auteurs pour un usage non commercial. Leurs images ne sont redistribuées ni dans le dépôt ni dans l'application.</p>
+<ul>
+<li><a href="https://doi.org/10.5281/zenodo.17719108">PlantSeg</a> (CC BY-NC 4.0). Wei, T., Chen, Z., Yu, X., Chapman, S., Melloy, P., Huang, Z. <a href="https://arxiv.org/abs/2409.04038">« A large-scale in-the-wild dataset for plant disease segmentation »</a>, Scientific Data 13, 205 (2026).</li>
+<li><a href="https://huggingface.co/datasets/uqtwei2/PlantWild">PlantWild</a> (CC BY-NC-ND 4.0). Wei, T., Chen, Z., Huang, Z., Yu, X. <a href="https://arxiv.org/abs/2408.03120">« Benchmarking In-the-Wild Multimodal Plant Disease Recognition and A Versatile Baseline »</a>, ACM Multimedia 2024.</li>
+</ul>
+<p>Ont également servi à l'entraînement :</p>
+<ul>
+<li><a href="https://arxiv.org/abs/1511.08060">PlantVillage</a> (CC BY-SA 3.0), Hughes et Salathé, 2015.</li>
+<li><a href="https://github.com/pratikkayal/PlantDoc-Dataset">PlantDoc</a> (CC BY 4.0), Singh, Jain, Jain, Kayal, Kumawat et Batra, CoDS-COMAD 2020.</li>
+<li><a href="https://doi.org/10.17632/v4w72bsts5.2">Potato Leaf (Healthy and Late Blight)</a> (CC BY 4.0), Natnael Tilahun.</li>
+<li><a href="https://github.com/AI-Lab-Makerere/ibean">iBean</a> (MIT, © 2020 AIR Lab Makerere University), Makerere AI Lab.</li>
+</ul>
+<p>La source exacte de deux jeux (courge et concombre) et des photos collectées par GBIF reste à établir.</p>
+<p>Le modèle de diagnostic est distribué sous licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr">CC BY-NC 4.0</a> (usage non commercial). Il n'est pas couvert par la licence MPL-2.0 du code.</p>
 
 <p>Cette page décrit le dépôt tel qu'il était le 16 novembre 2026. Elle ne remplace pas les deux documents, plus complets.</p>
 </main>

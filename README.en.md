@@ -176,3 +176,9 @@ Sillon is free software distributed under the **[Mozilla Public License 2.0](LIC
 
 Agronomic questions, field feedback, and code contributions:  
 **Pilmil Studio**: [pilmil.studio@proton.me](mailto:pilmil.studio@proton.me)
+
+## Photo diagnosis credits
+
+**Exception to MPL-2.0:** the diagnosis model (`app/src/main/assets/models/sillon_disease.*`) is licensed under [CC BY-NC 4.0](app/src/main/assets/models/LICENCE.md), for non-commercial use.
+
+The photo diagnosis models were trained in part on the PlantSeg and PlantWild datasets, with their authors' agreement for non-commercial use. References: [tools/ml/README.md](tools/ml/README.md).
