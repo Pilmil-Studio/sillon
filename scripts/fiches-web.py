@@ -115,7 +115,7 @@ def fiche(v, names, fam, water, sun, ev):
   <p class="cal"><a href="quand-semer.html">Voir les dates pour mon département</a></p>
 </article>'''
 
-SITE = "https://pilmil-studio.github.io/sillon/"
+SITE = "https://sillon.pilmil.org/"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
