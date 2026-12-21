@@ -73,28 +73,49 @@ object DiagnosticJournal {
         return entries.filter { it.id !in dropped }.let { if (excess > 0) it.drop(excess) else it }
     }
 
-    /** Fixe la revérification dans [days] jours, ou la retire si [days] est null. Sans effet sur une entrée close. */
-    fun setFollowUp(entries: List<DiagnosticJournalEntry>, id: String, days: Int?, today: LocalDate): List<DiagnosticJournalEntry> =
-        entries.map { entry ->
-            if (entry.id != id || !entry.isOpen) {
-                entry
-            } else if (days == null) {
-                entry.copy(followUpOn = null, followUpDays = null)
-            } else {
-                val clamped = days.coerceIn(1, 60)
-                entry.copy(followUpOn = today.plusDays(clamped.toLong()), followUpDays = clamped)
-            }
-        }
+    /**
+     * Même problème sur la même plante : cause connue identique, même case, même culture et même date de mise en
+     * place. Une cause incertaine (null) n'est jamais regroupée, car elle peut recouvrir des problèmes distincts.
+     */
+    private fun sameProblem(a: DiagnosticJournalEntry, b: DiagnosticJournalEntry): Boolean =
+        a.diseaseId != null && a.diseaseId == b.diseaseId && a.parcelId == b.parcelId &&
+            a.row == b.row && a.col == b.col && a.vegetableId == b.vegetableId && a.plantedDate == b.plantedDate
 
     /**
-     * Applique la réponse à « Ça va mieux ? ». Oui et « perdu » closent l'entrée. Non la prolonge : elle reste
-     * ouverte et la revérification est reprogrammée avec le même intervalle (ou celui du problème, à défaut).
+     * Fixe la revérification dans [days] jours, ou la retire si [days] est null. Sans effet sur une entrée close.
+     * Fixer une échéance reporte le rappel : les autres entrées ouvertes du même problème sur la même plante la
+     * perdent (leur intervalle est gardé), pour qu'une plante n'ait qu'un seul rappel. Aucune entrée ni note n'est
+     * supprimée, et retirer le rappel d'une entrée ne touche pas aux autres.
      */
-    fun answer(entries: List<DiagnosticJournalEntry>, id: String, answer: FollowUpAnswer, today: LocalDate): List<DiagnosticJournalEntry> =
-        entries.map { entry ->
-            if (entry.id != id || !entry.isOpen) {
-                entry
+    fun setFollowUp(entries: List<DiagnosticJournalEntry>, id: String, days: Int?, today: LocalDate): List<DiagnosticJournalEntry> {
+        val target = entries.firstOrNull { it.id == id && it.isOpen } ?: return entries
+        return entries.map { entry ->
+            if (entry.id == id) {
+                if (days == null) {
+                    entry.copy(followUpOn = null, followUpDays = null)
+                } else {
+                    val clamped = days.coerceIn(1, 60)
+                    entry.copy(followUpOn = today.plusDays(clamped.toLong()), followUpDays = clamped)
+                }
+            } else if (days != null && entry.isOpen && sameProblem(entry, target)) {
+                entry.copy(followUpOn = null)
             } else {
+                entry
+            }
+        }
+    }
+
+    /**
+     * Applique la réponse à « Ça va mieux ? ». Oui et « perdu » closent l'entrée, ainsi que les autres entrées
+     * ouvertes du même problème sur la même plante (elles n'ont plus de rappel à porter). Non la prolonge : elle
+     * reste ouverte et la revérification est reprogrammée avec le même intervalle (ou celui du problème, à défaut) ;
+     * les autres entrées ouvertes du même problème gardent leur note mais perdent leur échéance, pour qu'une
+     * plante n'ait toujours qu'un seul rappel.
+     */
+    fun answer(entries: List<DiagnosticJournalEntry>, id: String, answer: FollowUpAnswer, today: LocalDate): List<DiagnosticJournalEntry> {
+        val target = entries.firstOrNull { it.id == id && it.isOpen } ?: return entries
+        return entries.map { entry ->
+            if (entry.id == id) {
                 when (answer) {
                     FollowUpAnswer.BETTER -> close(entry, JournalStatus.BETTER, today)
                     FollowUpAnswer.LOST -> close(entry, JournalStatus.LOST, today)
@@ -104,8 +125,17 @@ object DiagnosticJournal {
                         entry.copy(followUpOn = today.plusDays(days.toLong()), followUpDays = days)
                     }
                 }
+            } else if (entry.isOpen && sameProblem(entry, target)) {
+                when (answer) {
+                    FollowUpAnswer.BETTER -> close(entry, JournalStatus.BETTER, today)
+                    FollowUpAnswer.LOST -> close(entry, JournalStatus.LOST, today)
+                    FollowUpAnswer.NOT_BETTER -> entry.copy(followUpOn = null)
+                }
+            } else {
+                entry
             }
         }
+    }
 
     private fun close(entry: DiagnosticJournalEntry, status: JournalStatus, today: LocalDate) =
         entry.copy(status = status, closedOn = today, followUpOn = null)
