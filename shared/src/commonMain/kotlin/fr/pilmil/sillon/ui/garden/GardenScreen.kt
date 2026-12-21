@@ -849,6 +849,10 @@ private fun SlotCell(
         else -> vegetable.name
     }.let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
         .let { base -> if (problemLabel != null) "$base. ${stringResource(Res.string.garden_slot_problem_open, problemLabel)}" else base }
+    val neighborBadge = slotNeighborBadge(
+        hasGoodCompanion = hasGoodCompanion,
+        hasBadCompanion = hasBadCompanion,
+    )
     Surface(
         modifier = modifier
             .clickable(onClickLabel = stringResource(Res.string.garden_slot_open), onClick = onClick)
@@ -858,8 +862,8 @@ private fun SlotCell(
         border = BorderStroke(
             2.dp,
             when {
-                hasBadCompanion -> SillonTheme.colors.alert
-                hasGoodCompanion -> MaterialTheme.colorScheme.primary
+                neighborBadge == SlotNeighborBadge.BAD -> SillonTheme.colors.alert
+                neighborBadge == SlotNeighborBadge.GOOD -> MaterialTheme.colorScheme.primary
                 vegetable != null -> MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                 else -> MaterialTheme.colorScheme.outline
             },
@@ -873,23 +877,21 @@ private fun SlotCell(
                 .clearAndSetSemantics { },
             contentAlignment = Alignment.Center,
         ) {
-            // Badge d'affinité en haut à droite
-            if (hasGoodCompanion) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
+            // Badge de voisinage en haut à droite : forme distincte sans couleur seule, alerte prioritaire comme la bordure.
+            when (neighborBadge) {
+                SlotNeighborBadge.BAD -> Icon(
+                    imageVector = Icons.Filled.Warning,
+                    contentDescription = null,
+                    tint = SillonTheme.colors.alert,
+                    modifier = Modifier.align(Alignment.TopEnd).size(12.dp),
                 )
-            } else if (hasBadCompanion) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(SillonTheme.colors.alert),
+                SlotNeighborBadge.GOOD -> Icon(
+                    imageVector = Icons.Filled.Eco,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopEnd).size(12.dp),
                 )
+                SlotNeighborBadge.NONE -> Unit
             }
 
             // Marque discrète d'un problème en cours ; le texte de la case le dit aussi, l'icône ne porte rien seule.
