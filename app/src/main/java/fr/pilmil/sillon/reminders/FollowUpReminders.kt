@@ -15,11 +15,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkManager
 import fr.pilmil.sillon.MainActivity
 import fr.pilmil.sillon.R
+import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.GardenFile
 import fr.pilmil.sillon.data.GardenRepository
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.DiagnosticJournalLocation
 import fr.pilmil.sillon.engine.FollowUpSchedule
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
+import fr.pilmil.sillon.model.Garden
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -95,7 +98,7 @@ object FollowUpReminders {
             changes.putString(KEY_DAY, next.date.toString()).apply()
             arm(context, alarms, next.toInstant(zone).toEpochMilliseconds(), exact, fallback)
         }
-        dueEntries.forEach { notify(context, it) }
+        dueEntries.forEach { notify(context, garden, it) }
     }
 
     @SuppressLint("ScheduleExactAlarm", "MissingPermission")
@@ -112,7 +115,7 @@ object FollowUpReminders {
     }
 
     @SuppressLint("MissingPermission") // Vérifiée par SowingReminders.canNotify.
-    private fun notify(context: Context, entry: DiagnosticJournalEntry) {
+    private fun notify(context: Context, garden: Garden?, entry: DiagnosticJournalEntry) {
         if (!SowingReminders.canNotify(context)) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.followup_channel_name), NotificationManager.IMPORTANCE_DEFAULT)
@@ -124,10 +127,19 @@ object FollowUpReminders {
             .setData(Uri.Builder().scheme("sillon").authority("followup").appendPath(entry.id).build())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val slotLabel = context.getString(R.string.followup_slot_label, entry.row + 1, entry.col + 1)
+        val subject = DiagnosticJournalLocation.formatFollowUpSubject(
+            plantName = DiagnosticJournal.vegetableName(entry),
+            diseaseName = entry.diseaseId?.let(DiseaseCatalog::getById)?.name,
+            parcelName = DiagnosticJournalLocation.parcelNameFor(garden, entry.parcelId),
+            slotLabel = slotLabel,
+        )
+        val body = context.getString(R.string.followup_text, subject)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.followup_title))
-            .setContentText(context.getString(R.string.followup_text, DiagnosticJournal.vegetableName(entry)))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
             .build()
