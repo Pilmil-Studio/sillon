@@ -3,6 +3,7 @@ package fr.pilmil.sillon.ui.doctor
 import fr.pilmil.sillon.data.localizedName
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -35,10 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.DiagnosticJournalLocation
 import fr.pilmil.sillon.model.Disease
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.nowEpochMillis
@@ -151,28 +154,28 @@ fun JournalNoteDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         DiagnosticJournal.FOLLOW_UP_CHOICES.forEach { choice ->
-                            val selected = choice == days
+                            val selectedChoice = choice == days
                             Surface(
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .selectable(
-                                        selected = selected,
+                                        selected = selectedChoice,
                                         role = Role.RadioButton,
                                         onClick = { days = choice },
                                     ),
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
+                                color = if (selectedChoice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    if (selectedChoice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                 ),
                             ) {
                                 Text(
                                     text = pluralStringResource(Res.plurals.followup_days_chip, choice, choice),
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (selectedChoice) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (selectedChoice) FontWeight.Bold else FontWeight.Normal,
                                 )
                             }
                         }

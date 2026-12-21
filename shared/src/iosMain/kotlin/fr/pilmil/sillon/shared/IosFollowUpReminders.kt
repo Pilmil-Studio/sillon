@@ -1,6 +1,7 @@
 package fr.pilmil.sillon.shared
 
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.DiagnosticJournalLocation
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.engine.FollowUpSchedule
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
@@ -62,7 +63,7 @@ object IosFollowUpReminders {
                             val at = FollowUpSchedule.triggerAt(due, now, alreadyScheduled = sameTime) ?: return@forEach
                             kept += id
                             if (!sameTime || (at > now && existing?.content?.userInfo?.get("followUpEntryId") == null)) {
-                                schedule(center, entry, at)
+                                schedule(center, garden, entry, at)
                             }
                         }
                         val obsolete = pending.keys - kept
@@ -80,13 +81,18 @@ object IosFollowUpReminders {
             date.minute == FollowUpSchedule.time.minute.toLong()
     }
 
-    private fun schedule(center: UNUserNotificationCenter, entry: DiagnosticJournalEntry, at: LocalDateTime) {
-        val strings = textFor(NSLocale.preferredLanguages.firstOrNull() as? String)
-        val plant = DiagnosticJournal.vegetableName(entry)
-        val disease = entry.diseaseId?.let(DiseaseCatalog::getById)?.name
+    private fun schedule(center: UNUserNotificationCenter, garden: Garden, entry: DiagnosticJournalEntry, at: LocalDateTime) {
+        val language = NSLocale.preferredLanguages.firstOrNull() as? String
+        val strings = textFor(language)
+        val subject = DiagnosticJournalLocation.formatFollowUpSubject(
+            plantName = DiagnosticJournal.vegetableName(entry),
+            diseaseName = entry.diseaseId?.let(DiseaseCatalog::getById)?.name,
+            parcelName = DiagnosticJournalLocation.parcelNameFor(garden, entry.parcelId),
+            slotLabel = slotLabelFor(language, entry.row + 1, entry.col + 1),
+        )
         val content = UNMutableNotificationContent().apply {
             setTitle(strings.first)
-            setBody(strings.second.replace("%s", plant + (disease?.let { " ($it)" } ?: "")))
+            setBody(strings.second.replace("%s", subject))
             setSound(UNNotificationSound.defaultSound())
             setUserInfo(mapOf("followUpEntryId" to entry.id))
             setThreadIdentifier("$PREFIX${entry.parcelId}.${entry.row}.${entry.col}")
@@ -111,5 +117,14 @@ object IosFollowUpReminders {
         "it" -> "Ricontrollare nell’orto" to "%s: va meglio?"
         "nl" -> "Nog eens kijken in de moestuin" to "%s: gaat het beter?"
         else -> "Time for a second look" to "%s: is it getting better?"
+    }
+
+    private fun slotLabelFor(language: String?, row: Int, col: Int): String = when (language?.take(2)) {
+        "fr" -> "Emplacement Ligne $row, Carré $col"
+        "de" -> "Platz: Reihe $row, Feld $col"
+        "es" -> "Lugar: fila $row, cuadro $col"
+        "it" -> "Posizione: riga $row, quadrato $col"
+        "nl" -> "Plek: rij $row, vak $col"
+        else -> "Slot: row $row, square $col"
     }
 }
