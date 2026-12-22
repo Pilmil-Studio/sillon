@@ -352,6 +352,7 @@ fun SillonApp(
                         }
                     }
                     val followUps = remember(garden, today) { DiagnosticJournal.due(garden, today) }
+                    val parcelNames = remember(garden.parcels) { garden.parcels.associate { it.id to it.name } }
                     DashboardScreen(
                         horizons = horizons,
                         placeLabel = if (customFrostActive) {
@@ -363,6 +364,7 @@ fun SillonApp(
                         showIntroHints = showIntroHints,
                         activeGardenMarker = activeGardenMarker,
                         followUps = followUps,
+                        parcelNames = parcelNames,
                         onOpenFollowUp = { entry ->
                             gardenFocus = GardenFocus(entry.parcelId, entry.row, entry.col, entry.id)
                             navigate(SillonScreen.GARDEN)
