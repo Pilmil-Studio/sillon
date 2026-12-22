@@ -8,9 +8,11 @@ import fr.pilmil.sillon.model.ParcelType
 import fr.pilmil.sillon.ui.garden.CellNeighborhood
 import fr.pilmil.sillon.ui.garden.NeighborLink
 import fr.pilmil.sillon.shared.resources.*
+import fr.pilmil.sillon.ui.garden.SlotNeighborBadge
 import fr.pilmil.sillon.ui.garden.neighborSpokenNoteRes
 import fr.pilmil.sillon.ui.garden.neighborLinks
 import fr.pilmil.sillon.ui.garden.neighborhoodOf
+import fr.pilmil.sillon.ui.garden.slotNeighborBadge
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,6 +129,40 @@ class GardenNeighborhoodTest {
         assertEquals(
             Res.string.garden_slot_bad_tradition,
             neighborSpokenNoteRes(a, listOf(b)),
+        )
+    }
+
+    @Test
+    fun slotNeighborBadgePrioritizesAlertOverAffinityLikeSpokenNote() {
+        assertEquals(SlotNeighborBadge.NONE, slotNeighborBadge(hasGoodCompanion = false, hasBadCompanion = false))
+        assertEquals(SlotNeighborBadge.GOOD, slotNeighborBadge(hasGoodCompanion = true, hasBadCompanion = false))
+        assertEquals(SlotNeighborBadge.BAD, slotNeighborBadge(hasGoodCompanion = false, hasBadCompanion = true))
+        assertEquals(SlotNeighborBadge.BAD, slotNeighborBadge(hasGoodCompanion = true, hasBadCompanion = true))
+
+        val tomate = catalog.first { it.id == "tomate" }
+        val basilic = catalog.first { it.id == "basilic" }
+        val pommeDeTerre = catalog.first { it.id == "pomme_de_terre" }
+        val parcel = Parcel(
+            id = "p_mixed",
+            name = "Mixte",
+            type = ParcelType.RAISED_BED_SQUARES,
+            rows = 1,
+            cols = 3,
+            slots = listOf(
+                ParcelSlot(0, 0, basilic.id),
+                ParcelSlot(0, 1, tomate.id),
+                ParcelSlot(0, 2, pommeDeTerre.id),
+            ),
+        )
+        val cell = neighborhoodOf(parcel, catalog).getValue(0 to 1)
+        assertTrue(cell.hasGood && cell.hasBad)
+        assertEquals(SlotNeighborBadge.BAD, slotNeighborBadge(cell.hasGood, cell.hasBad))
+        assertTrue(
+            neighborSpokenNoteRes(tomate, listOf(basilic, pommeDeTerre)) in setOf(
+                Res.string.garden_slot_bad_etaye,
+                Res.string.garden_slot_bad_plausible,
+                Res.string.garden_slot_bad_tradition,
+            ),
         )
     }
 }

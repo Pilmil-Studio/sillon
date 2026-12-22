@@ -13,6 +13,15 @@ import org.jetbrains.compose.resources.StringResource
 /** Affinités et alertes d'une case, d'après ses quatre voisins orthogonaux. */
 internal data class CellNeighborhood(val hasGood: Boolean, val hasBad: Boolean)
 
+/** Repère visuel prioritaire d'une case : l'alerte prime sur l'affinité, comme pour la bordure et TalkBack. */
+internal enum class SlotNeighborBadge { NONE, GOOD, BAD }
+
+internal fun slotNeighborBadge(hasGoodCompanion: Boolean, hasBadCompanion: Boolean): SlotNeighborBadge = when {
+    hasBadCompanion -> SlotNeighborBadge.BAD
+    hasGoodCompanion -> SlotNeighborBadge.GOOD
+    else -> SlotNeighborBadge.NONE
+}
+
 /** Une relation détectée entre deux plantes voisines, pour la carte « Voisinage ». */
 internal data class NeighborLink(
     val first: Vegetable,
