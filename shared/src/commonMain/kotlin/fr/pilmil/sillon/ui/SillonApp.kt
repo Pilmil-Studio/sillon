@@ -61,6 +61,7 @@ import fr.pilmil.sillon.ui.dashboard.ForecastHorizon
 import fr.pilmil.sillon.ui.doctor.DoctorScreen
 import fr.pilmil.sillon.ui.garden.GardenFocus
 import fr.pilmil.sillon.ui.garden.GardenScreen
+import fr.pilmil.sillon.ui.garden.GardenViewMode
 import fr.pilmil.sillon.ui.onboarding.DepartmentDialog
 import fr.pilmil.sillon.ui.onboarding.OnboardingScreen
 import fr.pilmil.sillon.ui.settings.SettingsScreen
@@ -119,9 +120,12 @@ fun SillonApp(
     var smartViewfinderOn by remember { mutableStateOf(prefs.smartViewfinderEnabled) }
     var pickingDepartment by remember { mutableStateOf(false) }
     var loadProblem by remember { mutableStateOf<GardenLoad?>(null) }
-    // Plante dont on diagnostique le problème (null : écran docteur autonome) et case à ouvrir au retour au potager.
+    // Plante dont on diagnostique le problème (null : écran docteur autonome) et repère spatial conservé entre onglets.
     var doctorContext by remember { mutableStateOf<DiagnosticContext?>(null) }
     var gardenFocus by remember { mutableStateOf<GardenFocus?>(null) }
+    var selectedParcelId by rememberSaveable { mutableStateOf<String?>(null) }
+    var gardenViewModeName by rememberSaveable { mutableStateOf(GardenViewMode.PERSPECTIVE.name) }
+    val gardenViewMode = GardenViewMode.fromNameOrDefault(gardenViewModeName)
 
     val showIntroHints = remember { prefs.dashboardVisits < 3 }
 
@@ -275,11 +279,24 @@ fun SillonApp(
     // Les dates saisies sont actives seulement si elles existent : sans date, c'est le département qui sert.
     val customFrostActive = garden.useCustomFrost && garden.customFrostDate != null
 
+    fun returnToGardenFromDoctor(savedEntryId: String? = null) {
+        val ctx = doctorContext ?: return
+        doctorContext = null
+        selectedParcelId = ctx.parcelId
+        gardenFocus = GardenFocus(
+            parcelId = ctx.parcelId,
+            row = ctx.row,
+            col = ctx.col,
+            entryId = savedEntryId,
+            openSheet = savedEntryId != null,
+        )
+        currentScreen = SillonScreen.GARDEN
+    }
+
     PlatformBackHandler(enabled = currentScreen != SillonScreen.DASHBOARD) {
-        // Depuis le diagnostic d'une plante, « retour » ramène au potager ; sinon, à l'accueil.
+        // Depuis le diagnostic d'une plante, « retour » ramène au potager sur la même parcelle et case.
         if (currentScreen == SillonScreen.DOCTOR && doctorContext != null) {
-            doctorContext = null
-            currentScreen = SillonScreen.GARDEN
+            returnToGardenFromDoctor()
         } else {
             doctorContext = null
             currentScreen = SillonScreen.DASHBOARD
@@ -379,6 +396,10 @@ fun SillonApp(
                     garden = garden,
                     vegetables = vegetables,
                     departmentCode = departmentCode,
+                    viewMode = gardenViewMode,
+                    onViewModeChange = { gardenViewModeName = it.name },
+                    selectedParcelId = selectedParcelId,
+                    onSelectParcelId = { selectedParcelId = it },
                     onUpdateSlot = { pId, r, c, vId ->
                         update { store.updateSlot(pId, r, c, vId) }
                     },
@@ -421,13 +442,8 @@ fun SillonApp(
                     diseases = diseases,
                     photoDiagnosisContent = photoDiagnosisContent,
                     context = doctorContext,
-                    onBackToGarden = {
-                        // Retour au potager, sans rouvrir la case : la personne reprend où elle en était.
-                        if (doctorContext != null) {
-                            doctorContext = null
-                            currentScreen = SillonScreen.GARDEN
-                        }
-                    },
+                    onBackToGarden = { returnToGardenFromDoctor() },
+                    onNoteDone = { entryId -> returnToGardenFromDoctor(savedEntryId = entryId) },
                     onNoteProblem = { draft -> update { store.addJournalEntry(draft) } },
                     onFollowUp = { entryId, days ->
                         update { store.setJournalFollowUp(entryId, days) }

@@ -267,6 +267,7 @@
     <string name="garden_title">Mijn moestuin</string>
     <string name="garden_view_perspective">Perspectief</string>
     <string name="garden_view_flat">Plat</string>
+    <string name="garden_view_list">Lijst</string>
     <string name="garden_add_parcel">Een perceel toevoegen</string>
     <string name="garden_volume">%1$s l</string>
     <string name="garden_renew_substrate">Potgrond vernieuwen tussen twee teeltcycli</string>
