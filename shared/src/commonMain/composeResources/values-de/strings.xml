@@ -267,6 +267,7 @@
     <string name="garden_title">Mein Garten</string>
     <string name="garden_view_perspective">Perspektive</string>
     <string name="garden_view_flat">Flach</string>
+    <string name="garden_view_list">Liste</string>
     <string name="garden_add_parcel">Beet hinzufügen</string>
     <string name="garden_volume">%1$s l</string>
     <string name="garden_renew_substrate">Substrat zwischen zwei Durchgängen erneuern</string>

@@ -70,6 +70,7 @@ import fr.pilmil.sillon.ui.components.SillonBadge
 import fr.pilmil.sillon.ui.components.SillonButton
 import fr.pilmil.sillon.ui.components.SillonCard
 import fr.pilmil.sillon.ui.components.SillonOutlinedButton
+import fr.pilmil.sillon.ui.garden.formatSpatialLandmark
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -87,6 +88,7 @@ fun DoctorScreen(
     photoDiagnosisContent: (@Composable (onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, plantFamily: BotanicalFamily?) -> Unit)? = null,
     context: DiagnosticContext? = null,
     onBackToGarden: () -> Unit = {},
+    onNoteDone: (entryId: String) -> Unit = { onBackToGarden() },
     onNoteProblem: (JournalDraft) -> Unit = {},
     onFollowUp: (entryId: String, days: Int?) -> Unit = { _, _ -> },
 ) {
@@ -288,9 +290,9 @@ fun DoctorScreen(
             disease = target.disease,
             onNote = onNoteProblem,
             onFollowUp = onFollowUp,
-            onDone = {
+            onDone = { entryId ->
                 noting = null
-                onBackToGarden()
+                onNoteDone(entryId)
             },
             onCancel = { noting = null },
         )
@@ -317,7 +319,10 @@ private fun ContextCard(context: DiagnosticContext, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = context.parcelName + " · " + stringResource(Res.string.garden_slot_title, context.row + 1, context.col + 1),
+                text = formatSpatialLandmark(
+                    parcelName = context.parcelName,
+                    slotTitle = stringResource(Res.string.garden_slot_title, context.row + 1, context.col + 1),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )

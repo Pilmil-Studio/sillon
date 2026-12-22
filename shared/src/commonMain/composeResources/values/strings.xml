@@ -268,6 +268,7 @@
     <string name="garden_title">Mon potager</string>
     <string name="garden_view_perspective">Perspective</string>
     <string name="garden_view_flat">À plat</string>
+    <string name="garden_view_list">Liste</string>
     <string name="garden_add_parcel">Ajouter une parcelle</string>
     <string name="garden_volume">%1$s L</string>
     <string name="garden_renew_substrate">Renouveler le substrat entre deux cycles</string>
