@@ -174,4 +174,4 @@ Sillon est un logiciel libre distribué sous licence **[Mozilla Public License 2
 ## Contact & Contribution
 
 Questions agronomiques, retours de terrain et contributions :\
-**Pilmil Studio** : [pilmil.studio@proton.me](mailto:pilmil.studio@proton.me)
+**Pilmil Studio** : [contact@pilmil.org](mailto:contact@pilmil.org)

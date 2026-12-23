@@ -154,7 +154,7 @@
     <string name="cloud_unavailable">Niet beschikbaar: stel eerst een code, patroon of wachtwoord voor schermvergrendeling in. Zonder dat versleutelt Android de kopie niet en verstuurt Sillon haar niet.</string>
     <string name="legal_title">Pilmil Studio · Juridische informatie</string>
     <string name="legal_country">Frankrijk</string>
-    <string name="legal_text">• Uitgever: Pilmil Studio (Frankrijk).\n• Geen internettoestemming in het Android-manifest.\n• Geen trackers, geen advertentie-SDK’s, geen account.\n• Kalender, combinaties van gewassen en diagnose worden voor 100 % op uw telefoon berekend.\n• Vrije software onder de Mozilla Public License 2.0 (MPL-2.0).\n• Contact: pilmil.studio@proton.me · https://pilmil-studio.github.io\n• Een offline hulpmiddel zonder reclame of tracking nodig? Schrijf ons via pilmil.studio@proton.me.</string>
+    <string name="legal_text">• Uitgever: Pilmil Studio (Frankrijk).\n• Geen internettoestemming in het Android-manifest.\n• Geen trackers, geen advertentie-SDK’s, geen account.\n• Kalender, combinaties van gewassen en diagnose worden voor 100 % op uw telefoon berekend.\n• Vrije software onder de Mozilla Public License 2.0 (MPL-2.0).\n• Contact: contact@pilmil.org · pilmil.org</string>
     <string name="onboarding_env_title">Waar teelt u?</string>
     <string name="onboarding_env_text">Sillon past de kalender en de tips aan, afhankelijk van of u in de volle grond, in potten op een balkon of binnen teelt.</string>
     <string name="onboarding_outdoor_title">Volle grond / Tuin</string>
