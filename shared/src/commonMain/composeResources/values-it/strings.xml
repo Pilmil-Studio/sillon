@@ -268,6 +268,7 @@
     <string name="garden_title">Il mio orto</string>
     <string name="garden_view_perspective">Prospettiva</string>
     <string name="garden_view_flat">In piano</string>
+    <string name="garden_view_list">Elenco</string>
     <string name="garden_add_parcel">Aggiungere un’aiuola</string>
     <string name="garden_volume">%1$s L</string>
     <string name="garden_renew_substrate">Rinnovare il substrato tra due cicli</string>

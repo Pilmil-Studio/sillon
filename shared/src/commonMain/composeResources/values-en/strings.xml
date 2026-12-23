@@ -267,6 +267,7 @@
     <string name="garden_title">My garden</string>
     <string name="garden_view_perspective">Perspective</string>
     <string name="garden_view_flat">Flat</string>
+    <string name="garden_view_list">List</string>
     <string name="garden_add_parcel">Add a plot</string>
     <string name="garden_volume">%1$s L</string>
     <string name="garden_renew_substrate">Renew the substrate between two cycles</string>

@@ -3,7 +3,6 @@
 package fr.pilmil.sillon.ui.dashboard
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -43,6 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -103,6 +107,7 @@ fun DashboardScreen(
     showIntroHints: Boolean = true,
     activeGardenMarker: String? = null,
     followUps: List<DiagnosticJournalEntry> = emptyList(),
+    parcelNames: Map<String, String> = emptyMap(),
     onOpenFollowUp: (DiagnosticJournalEntry) -> Unit = {},
     onNavigateToGarden: () -> Unit = {},
     onNavigateToCatalog: () -> Unit = {},
@@ -167,16 +172,31 @@ fun DashboardScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() },
                     )
-                    followUps.take(MAX_FOLLOW_UPS_SHOWN).forEach { entry ->
-                        TextButton(onClick = { onOpenFollowUp(entry) }) {
+                    val summary = summarizeFollowUps(followUps)
+                    summary.visible.forEach { entry ->
+                        val slotLabel = stringResource(Res.string.garden_slot_title, entry.row + 1, entry.col + 1)
+                        val location = formatFollowUpLocation(parcelNames[entry.parcelId], slotLabel)
+                        TextButton(
+                            onClick = { onOpenFollowUp(entry) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
                             Text(
                                 text = stringResource(
                                     Res.string.dashboard_followup_line,
                                     DiagnosticJournal.vegetableName(entry),
-                                    stringResource(Res.string.garden_slot_title, entry.row + 1, entry.col + 1),
+                                    location,
                                 ),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
+                    }
+                    if (summary.hiddenCount > 0) {
+                        Text(
+                            text = pluralStringResource(Res.plurals.tasks_more, summary.hiddenCount, summary.hiddenCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                        )
                     }
                 }
             }
@@ -258,7 +278,11 @@ fun DashboardScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.semantics { heading() },
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.clearAndSetSemantics { },
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         horizons.indices.forEach { index ->
                             val selected = pagerState.currentPage == index
                             Box(
@@ -277,26 +301,38 @@ fun DashboardScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .horizontalScroll(rememberScrollState())
+                        .selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     horizons.forEachIndexed { index, horizon ->
                         val selected = pagerState.currentPage == index
                         Box(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                )
-                                .clickable { scope.launch { pagerState.animateScrollToPage(index) } }
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.Tab,
+                                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                                ),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = horizon.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(
+                                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                    )
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                            ) {
+                                Text(
+                                    text = horizon.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -545,5 +581,3 @@ private fun IconBubble(icon: ImageVector, accent: Color) {
         Icon(imageVector = icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
     }
 }
-
-private const val MAX_FOLLOW_UPS_SHOWN = 3
