@@ -54,5 +54,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sillon-simulateur-ios
+          retention-days: 3
           path: Sillon-simulateur.zip
           if-no-files-found: error
