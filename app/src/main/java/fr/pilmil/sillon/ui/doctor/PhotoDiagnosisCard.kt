@@ -66,7 +66,7 @@ import fr.pilmil.sillon.ui.components.SillonButton
 import fr.pilmil.sillon.ui.components.SillonCard
 import fr.pilmil.sillon.ui.components.SillonOutlinedButton
 import fr.pilmil.sillon.vision.PhotoClassifier
-import fr.pilmil.sillon.vision.PhotoResult
+import fr.pilmil.sillon.vision.PhotoDetailedResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -91,6 +91,9 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var verdict by remember { mutableStateOf<PhotoVerdict?>(null) }
+    var viewProbabilities by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
+    var detectorCropped by remember { mutableStateOf(false) }
+    var addingSecondView by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     // Incrémenté à chaque analyse terminée : ramène le résultat à l'écran, même s'il est identique au précédent.
     var resultVersion by remember { mutableStateOf(0) }
@@ -99,20 +102,42 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
 
     val photoFile = remember { File(context.cacheDir, "photos/feuille.jpg").apply { parentFile?.mkdirs() } }
 
-    fun analyse(uri: Uri) {
+    fun analyse(uri: Uri, appendView: Boolean = false) {
         val active = classifier ?: return
         busy = true
         failed = false
         scope.launch {
             // Que l'analyse réussisse, échoue ou soit interrompue (écran quitté), la photo ne reste pas dans le cache.
             try {
-                val result = withContext(Dispatchers.Default) { active.analyse(context, uri, plantFamily) }
+                val result = withContext(Dispatchers.Default) { active.analyseDetailed(context, uri, plantFamily) }
                 when (result) {
-                    is PhotoResult.Success -> { verdict = result.verdict; failed = false; resultVersion++ }
-                    is PhotoResult.Cancelled -> Unit
-                    is PhotoResult.DecodeFailed, is PhotoResult.InferenceFailed -> { verdict = null; failed = true; resultVersion++ }
+                    is PhotoDetailedResult.Success -> {
+                        val analysis = result.analysis
+                        val nextViews = if (appendView && viewProbabilities.isNotEmpty()) {
+                            (viewProbabilities + listOf(analysis.rawProbabilities)).takeLast(2)
+                        } else {
+                            listOf(analysis.rawProbabilities)
+                        }
+                        viewProbabilities = nextViews
+                        verdict = if (nextViews.size > 1) {
+                            PhotoDiagnosis.fuseAndInterpret(nextViews, active.spec, plantFamily)
+                        } else {
+                            analysis.verdict
+                        }
+                        detectorCropped = (analysis.detectedBox != null && analysis.detectedBox.area < 0.85f) ||
+                            (appendView && detectorCropped)
+                        failed = false
+                        resultVersion++
+                    }
+                    is PhotoDetailedResult.Cancelled -> Unit
+                    is PhotoDetailedResult.DecodeFailed, is PhotoDetailedResult.InferenceFailed -> {
+                        if (!appendView) verdict = null
+                        failed = true
+                        resultVersion++
+                    }
                 }
             } finally {
+                addingSecondView = false
                 withContext(NonCancellable + Dispatchers.IO) { PhotoCache.discard(photoFile) }
                 busy = false
             }
@@ -123,8 +148,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val photoUri = remember { FileProvider.getUriForFile(context, "${context.packageName}.photos", photoFile) }
     var showSmartViewfinder by remember { mutableStateOf(false) }
 
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) analyse(photoUri) }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(::analyse) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) analyse(photoUri, appendView = addingSecondView) else addingSecondView = false
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) analyse(uri, appendView = addingSecondView) else addingSecondView = false
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -138,7 +167,8 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
         }
     }
 
-    fun launchCamera() {
+    fun launchCamera(secondView: Boolean = false) {
+        addingSecondView = secondView
         val prefs = SillonPrefs(context)
         if (prefs.smartViewfinderEnabled) {
             val hasPermission = ContextCompat.checkSelfPermission(
@@ -168,9 +198,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                 outputFile = photoFile,
                 onPhotoCaptured = {
                     showSmartViewfinder = false
-                    analyse(photoUri)
+                    analyse(photoUri, appendView = addingSecondView)
                 },
-                onDismiss = { showSmartViewfinder = false },
+                onDismiss = {
+                    addingSecondView = false
+                    showSmartViewfinder = false
+                },
             )
         }
     }
@@ -207,7 +240,34 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                         Text(stringResource(Res.string.photo_busy), style = MaterialTheme.typography.bodyMedium)
                     }
                     failed -> Text(stringResource(Res.string.photo_failed), style = MaterialTheme.typography.bodyMedium)
-                    else -> verdict?.let { VerdictText(it, threshold, onOpenDisease, onOpenKey) }
+                    else -> verdict?.let { currentVerdict ->
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (detectorCropped) {
+                                Text(
+                                    text = stringResource(Res.string.photo_detector_cropped),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                            if (viewProbabilities.size > 1) {
+                                Text(
+                                    text = stringResource(Res.string.photo_second_view_active, viewProbabilities.size),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            VerdictText(currentVerdict, threshold, onOpenDisease, onOpenKey)
+                            if (viewProbabilities.size == 1 && (currentVerdict is PhotoVerdict.Unsure || currentVerdict is PhotoVerdict.Healthy)) {
+                                SillonOutlinedButton(
+                                    text = stringResource(Res.string.photo_add_second_view),
+                                    icon = Icons.Filled.CameraAlt,
+                                    onClick = { launchCamera(secondView = true) },
+                                )
+                            }
+                        }
+                    }
                 }
             }
             Text(

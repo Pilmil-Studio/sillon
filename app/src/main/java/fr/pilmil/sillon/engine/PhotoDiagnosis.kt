@@ -213,6 +213,16 @@ object PhotoDiagnosis {
     }
 
     /**
+     * Fusionne plusieurs vues indépendantes (ex. dessus et revers de feuille) par moyenne des
+     * probabilités brutes, puis interprète le vecteur fusionné avec l'a priori de [family].
+     */
+    fun fuseAndInterpret(
+        views: List<FloatArray>,
+        spec: PhotoModelSpec,
+        family: BotanicalFamily? = null,
+    ): PhotoVerdict = interpret(averageProbabilities(views), spec, family)
+
+    /**
      * Lorsque mildiou et alternariose apparaissent ensemble en pistes principales
      * et dépassent 55 % cumulés, signale une tache foliaire probable à départager.
      */

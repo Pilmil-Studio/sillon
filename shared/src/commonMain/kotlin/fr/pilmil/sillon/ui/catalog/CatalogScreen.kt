@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Vegetable
@@ -78,16 +79,18 @@ fun CatalogScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedFamily by remember { mutableStateOf<BotanicalFamily?>(null) }
     var onlyIndoorSuitable by remember { mutableStateOf(false) }
+    var onlyEasySeeds by remember { mutableStateOf(false) }
     var expandedVegetableId by remember { mutableStateOf<String?>(null) }
 
-    val filteredVegetables = remember(vegetables, searchQuery, selectedFamily, onlyIndoorSuitable) {
+    val filteredVegetables = remember(vegetables, searchQuery, selectedFamily, onlyIndoorSuitable, onlyEasySeeds) {
         vegetables.filter { plant ->
             val matchesQuery = searchQuery.isBlank() ||
                     plant.name.contains(searchQuery, ignoreCase = true) ||
                     plant.latinName.contains(searchQuery, ignoreCase = true)
             val matchesFamily = selectedFamily == null || plant.family == selectedFamily
             val matchesIndoor = !onlyIndoorSuitable || plant.indoorSuitable
-            matchesQuery && matchesFamily && matchesIndoor
+            val matchesEasySeeds = !onlyEasySeeds || SeedSavingCatalog.forVegetable(plant).difficulty == fr.pilmil.sillon.model.SeedDifficulty.FACILE
+            matchesQuery && matchesFamily && matchesIndoor && matchesEasySeeds
         }
     }
 
@@ -194,6 +197,25 @@ fun CatalogScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = if (onlyIndoorSuitable) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (onlyIndoorSuitable) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    }
+                }
+                item {
+                    Surface(
+                        modifier = Modifier.clickable { onlyEasySeeds = !onlyEasySeeds },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (onlyEasySeeds) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (onlyEasySeeds) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.catalog_filter_easy_seeds),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (onlyEasySeeds) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
+                            fontWeight = if (onlyEasySeeds) FontWeight.Bold else FontWeight.Normal,
                         )
                     }
                 }
@@ -351,6 +373,49 @@ private fun VegetableCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+
+                    val seedProfile = remember(vegetable.id) { SeedSavingCatalog.forVegetable(vegetable) }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(Res.string.catalog_seed_saving_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.catalog_seed_saving_summary,
+                            seedProfile.pollination.frenchLabel,
+                            seedProfile.difficulty.frenchLabel,
+                            seedProfile.viabilityYears,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (seedProfile.isolationMeters > 0) {
+                        Text(
+                            text = stringResource(Res.string.catalog_seed_saving_isolation, seedProfile.isolationMeters, seedProfile.minSeedPlants),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (seedProfile.isBiennial) {
+                        Text(
+                            text = stringResource(Res.string.catalog_seed_saving_biennial),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${seedProfile.harvestStage} ${seedProfile.extractionMethod}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 19.sp,
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 

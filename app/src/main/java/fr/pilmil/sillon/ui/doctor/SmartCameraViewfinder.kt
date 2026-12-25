@@ -11,6 +11,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,8 +29,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,13 +42,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -55,10 +64,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import fr.pilmil.sillon.R
 import fr.pilmil.sillon.shared.resources.*
+import fr.pilmil.sillon.vision.DetectedBox
 import fr.pilmil.sillon.vision.FrameQuality
 import fr.pilmil.sillon.vision.FrameQualityAnalyzer
 import fr.pilmil.sillon.vision.FrameQualityStatus
 import fr.pilmil.sillon.vision.FrameTip
+import fr.pilmil.sillon.vision.LeafDetector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
 import org.jetbrains.compose.resources.stringResource
@@ -81,6 +94,14 @@ fun SmartCameraViewfinder(
 
     var quality by remember {
         mutableStateOf(FrameQuality(FrameQualityStatus.WARNING, 0f, 0f, 0f, "Cadrez la feuille au centre"))
+    }
+    var liveBox by remember { mutableStateOf<DetectedBox?>(null) }
+    var leafDetector by remember { mutableStateOf<LeafDetector?>(null) }
+    LaunchedEffect(Unit) {
+        leafDetector = withContext(Dispatchers.IO) { LeafDetector.load(context) }
+    }
+    DisposableEffect(leafDetector) {
+        onDispose { leafDetector?.close() }
     }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
@@ -163,16 +184,29 @@ fun SmartCameraViewfinder(
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
 
-                    analysis.setAnalyzer(
-                        executor,
-                        FrameQualityAnalyzer(
-                            tipText = { tip -> ctx.getString(frameTipRes(tip)) },
-                        ) { evaluated ->
+                    val qualityAnalyzer = FrameQualityAnalyzer(
+                        tipText = { tip -> ctx.getString(frameTipRes(tip)) },
+                    ) { evaluated ->
+                        ContextCompat.getMainExecutor(ctx).execute {
+                            quality = evaluated
+                        }
+                    }
+                    var lastDetectMs = 0L
+                    analysis.setAnalyzer(executor) { image ->
+                        val now = System.currentTimeMillis()
+                        val detector = leafDetector
+                        if (detector != null && now - lastDetectMs >= 500L) {
+                            lastDetectMs = now
+                            val detected = runCatching {
+                                val bmp = image.toBitmap()
+                                detector.detectBestBox(bmp, minScore = 0.30f)
+                            }.getOrNull()
                             ContextCompat.getMainExecutor(ctx).execute {
-                                quality = evaluated
+                                liveBox = detected
                             }
-                        },
-                    )
+                        }
+                        qualityAnalyzer.analyze(image)
+                    }
 
                     try {
                         provider.unbindAll()
@@ -192,7 +226,7 @@ fun SmartCameraViewfinder(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // Cadre de visée central dynamique
+        // Cadre de visée central dynamique + boîte YOLO en direct si détectée
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -201,51 +235,98 @@ fun SmartCameraViewfinder(
                 .border(width = 4.dp, color = frameColor, shape = RoundedCornerShape(20.dp)),
         )
 
-        // Barre supérieure : bouton fermer + statut
-        Row(
+        liveBox?.let { box ->
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val left = box.left.coerceIn(0f, 1f) * size.width
+                val top = box.top.coerceIn(0f, 1f) * size.height
+                val w = (box.right.coerceIn(0f, 1f) * size.width - left).coerceAtLeast(0f)
+                val h = (box.bottom.coerceIn(0f, 1f) * size.height - top).coerceAtLeast(0f)
+                if (w > 12f && h > 12f) {
+                    drawRoundRect(
+                        color = Color(0xFF81C784),
+                        topLeft = Offset(left, top),
+                        size = Size(w, h),
+                        cornerRadius = CornerRadius(12f, 12f),
+                        style = Stroke(width = 5f),
+                    )
+                }
+            }
+        }
+
+        // Barre supérieure : bouton fermer + statut + 3 indicateurs (Netteté / Lumière / Végétal)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 40.dp, start = 16.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(Color.Black.copy(alpha = 0.5f), CircleShape),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(Res.string.camera_close),
-                    tint = Color.White,
-                )
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(Color.Black.copy(alpha = 0.5f), CircleShape),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = stringResource(Res.string.camera_close),
+                        tint = Color.White,
+                    )
+                }
+
+                Surface(
+                    color = Color.Black.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.border(1.dp, frameColor.copy(alpha = 0.8f), RoundedCornerShape(20.dp)),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .background(frameColor, CircleShape),
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = when (quality.status) {
+                                FrameQualityStatus.OPTIMAL -> stringResource(Res.string.camera_optimal)
+                                FrameQualityStatus.WARNING -> stringResource(Res.string.camera_acceptable)
+                                FrameQualityStatus.UNUSABLE -> stringResource(Res.string.camera_unusable)
+                            },
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                        )
+                    }
+                }
             }
 
-            Surface(
-                color = Color.Black.copy(alpha = 0.65f),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.border(1.dp, frameColor.copy(alpha = 0.8f), RoundedCornerShape(20.dp)),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .background(frameColor, CircleShape),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = when (quality.status) {
-                            FrameQualityStatus.OPTIMAL -> stringResource(Res.string.camera_optimal)
-                            FrameQualityStatus.WARNING -> stringResource(Res.string.camera_acceptable)
-                            FrameQualityStatus.UNUSABLE -> stringResource(Res.string.camera_unusable)
-                        },
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                QualityMetricPill(
+                    label = stringResource(Res.string.camera_metric_sharpness),
+                    ok = quality.sharpness >= 13.0f,
+                )
+                QualityMetricPill(
+                    label = stringResource(Res.string.camera_metric_exposure),
+                    ok = quality.brightness in 45.0f..225.0f,
+                )
+                QualityMetricPill(
+                    label = stringResource(Res.string.camera_metric_plant),
+                    ok = quality.plantCoverage >= 0.25f,
+                )
+                if (liveBox != null) {
+                    QualityMetricPill(
+                        label = stringResource(Res.string.camera_metric_leaf_locked),
+                        ok = true,
                     )
                 }
             }
@@ -328,4 +409,36 @@ private fun frameTipRes(tip: FrameTip): Int = when (tip) {
     FrameTip.CLOSER -> R.string.frame_tip_closer
     FrameTip.CENTER -> R.string.frame_tip_center
     FrameTip.OPTIMAL -> R.string.frame_tip_optimal
+}
+
+@Composable
+private fun QualityMetricPill(label: String, ok: Boolean) {
+    Surface(
+        color = Color.Black.copy(alpha = 0.65f),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.border(
+            1.dp,
+            if (ok) Color(0xFF66BB6A) else Color(0xFFFFB300),
+            RoundedCornerShape(14.dp),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = if (ok) Icons.Filled.Check else Icons.Filled.Warning,
+                contentDescription = null,
+                tint = if (ok) Color(0xFF66BB6A) else Color(0xFFFFB300),
+                modifier = Modifier.size(12.dp),
+            )
+            Text(
+                text = label,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
 }

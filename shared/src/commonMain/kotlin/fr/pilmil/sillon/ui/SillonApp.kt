@@ -49,6 +49,7 @@ import fr.pilmil.sillon.engine.DashboardPlanner
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticJournal
 import fr.pilmil.sillon.engine.FrostEngine
+import fr.pilmil.sillon.engine.SeedAutonomyEngine
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.Garden
@@ -57,6 +58,7 @@ import fr.pilmil.sillon.model.todayLocalDate
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.catalog.CatalogScreen
 import fr.pilmil.sillon.ui.dashboard.DashboardScreen
+import fr.pilmil.sillon.ui.dashboard.DiscoveryStep
 import fr.pilmil.sillon.ui.dashboard.ForecastHorizon
 import fr.pilmil.sillon.ui.doctor.DoctorScreen
 import fr.pilmil.sillon.ui.garden.GardenFocus
@@ -64,6 +66,7 @@ import fr.pilmil.sillon.ui.garden.GardenScreen
 import fr.pilmil.sillon.ui.garden.GardenViewMode
 import fr.pilmil.sillon.ui.onboarding.DepartmentDialog
 import fr.pilmil.sillon.ui.onboarding.OnboardingScreen
+import fr.pilmil.sillon.ui.seeds.SeedBankModalSheet
 import fr.pilmil.sillon.ui.settings.SettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -118,6 +121,10 @@ fun SillonApp(
     var departmentCode by remember { mutableStateOf(prefs.departmentCode) }
     var remindersOn by remember { mutableStateOf(prefs.sowingReminders) }
     var smartViewfinderOn by remember { mutableStateOf(prefs.smartViewfinderEnabled) }
+    var discoveryDismissed by remember { mutableStateOf(prefs.discoveryDismissed) }
+    var visitedCatalog by remember { mutableStateOf(prefs.visitedCatalog) }
+    var visitedDoctor by remember { mutableStateOf(prefs.visitedDoctor) }
+    var showSeedBank by remember { mutableStateOf(false) }
     var pickingDepartment by remember { mutableStateOf(false) }
     var loadProblem by remember { mutableStateOf<GardenLoad?>(null) }
     // Plante dont on diagnostique le problème (null : écran docteur autonome) et repère spatial conservé entre onglets.
@@ -196,6 +203,14 @@ fun SillonApp(
     fun navigate(screen: SillonScreen) {
         // Un changement d'onglet quitte le diagnostic d'une plante : l'onglet Docteur redevient l'outil autonome.
         if (screen != currentScreen) doctorContext = null
+        if (screen == SillonScreen.CATALOG && !visitedCatalog) {
+            prefs.visitedCatalog = true
+            visitedCatalog = true
+        }
+        if (screen == SillonScreen.DOCTOR && !visitedDoctor) {
+            prefs.visitedDoctor = true
+            visitedDoctor = true
+        }
         currentScreen = screen
     }
 
@@ -306,6 +321,16 @@ fun SillonApp(
     val diseases = DiseaseCatalog.ALL_DISEASES
     val vegetables = VegetableCatalog.ALL_VEGETABLES
 
+    if (showSeedBank) {
+        SeedBankModalSheet(
+            garden = garden,
+            vegetables = vegetables,
+            onAddSeedLot = { lot -> update { store.addSeedLot(lot) } },
+            onRemoveSeedLot = { id -> update { store.removeSeedLot(id) } },
+            onDismiss = { showSeedBank = false },
+        )
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -370,6 +395,31 @@ fun SillonApp(
                     }
                     val followUps = remember(garden, today) { DiagnosticJournal.due(garden, today) }
                     val parcelNames = remember(garden.parcels) { garden.parcels.associate { it.id to it.name } }
+                    val seedAutonomy = remember(garden, today.year) { SeedAutonomyEngine.analyze(garden, today.year) }
+                    val discoverySteps = if (!discoveryDismissed) {
+                        listOf(
+                            DiscoveryStep(
+                                title = stringResource(Res.string.discovery_step_plant),
+                                done = plantedCount > 0,
+                                onClick = { navigate(SillonScreen.GARDEN) },
+                            ),
+                            DiscoveryStep(
+                                title = stringResource(Res.string.discovery_step_catalog),
+                                done = visitedCatalog || garden.seedLots.isNotEmpty(),
+                                onClick = { navigate(SillonScreen.CATALOG) },
+                            ),
+                            DiscoveryStep(
+                                title = stringResource(Res.string.discovery_step_doctor),
+                                done = visitedDoctor || garden.diagnosticJournal.isNotEmpty(),
+                                onClick = { navigate(SillonScreen.DOCTOR) },
+                            ),
+                            DiscoveryStep(
+                                title = stringResource(Res.string.discovery_step_seeds),
+                                done = garden.seedLots.isNotEmpty(),
+                                onClick = { showSeedBank = true },
+                            ),
+                        )
+                    } else emptyList()
                     DashboardScreen(
                         horizons = horizons,
                         placeLabel = if (customFrostActive) {
@@ -382,6 +432,13 @@ fun SillonApp(
                         activeGardenMarker = activeGardenMarker,
                         followUps = followUps,
                         parcelNames = parcelNames,
+                        seedAutonomy = seedAutonomy,
+                        discoverySteps = discoverySteps,
+                        onDismissDiscovery = {
+                            prefs.discoveryDismissed = true
+                            discoveryDismissed = true
+                        },
+                        onOpenSeedBank = { showSeedBank = true },
                         onOpenFollowUp = { entry ->
                             gardenFocus = GardenFocus(entry.parcelId, entry.row, entry.col, entry.id)
                             navigate(SillonScreen.GARDEN)
@@ -430,6 +487,13 @@ fun SillonApp(
                     onAnswerFollowUp = { entryId, answer ->
                         update { store.answerJournalEntry(entryId, answer) }
                     },
+                    onSetSlotSeedBearing = { pId, r, c, seedBearing ->
+                        update { store.setSlotSeedBearing(pId, r, c, seedBearing) }
+                    },
+                    onAddSeedLot = { lot ->
+                        update { store.addSeedLot(lot) }
+                    },
+                    onOpenSeedBank = { showSeedBank = true },
                     focus = gardenFocus,
                     onFocusConsumed = { gardenFocus = null },
                 )
