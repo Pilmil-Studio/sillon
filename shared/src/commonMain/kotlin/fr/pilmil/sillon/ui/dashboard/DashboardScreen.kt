@@ -26,12 +26,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.foundation.clickable
+import fr.pilmil.sillon.engine.GardenSeedAutonomy
+import fr.pilmil.sillon.ui.components.SillonOutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -95,6 +100,12 @@ fun DashboardScreen(
     )
 }
 
+data class DiscoveryStep(
+    val title: String,
+    val done: Boolean,
+    val onClick: () -> Unit,
+)
+
 /**
  * Accueil : les travaux calculés à partir de la date de gelée du jardin,
  * avec glissement horizontal sur les prochains jours.
@@ -108,6 +119,10 @@ fun DashboardScreen(
     activeGardenMarker: String? = null,
     followUps: List<DiagnosticJournalEntry> = emptyList(),
     parcelNames: Map<String, String> = emptyMap(),
+    seedAutonomy: GardenSeedAutonomy? = null,
+    discoverySteps: List<DiscoveryStep> = emptyList(),
+    onDismissDiscovery: () -> Unit = {},
+    onOpenSeedBank: () -> Unit = {},
     onOpenFollowUp: (DiagnosticJournalEntry) -> Unit = {},
     onNavigateToGarden: () -> Unit = {},
     onNavigateToCatalog: () -> Unit = {},
@@ -367,6 +382,107 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, lineHeight = 20.sp)
                         }
+                    }
+                }
+            }
+        }
+
+        if (discoverySteps.isNotEmpty()) {
+            item {
+                SillonCard(
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.discovery_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            TextButton(onClick = onDismissDiscovery) {
+                                Text(stringResource(Res.string.discovery_dismiss))
+                            }
+                        }
+                        discoverySteps.forEach { step ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable(onClick = step.onClick)
+                                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (step.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                    contentDescription = null,
+                                    tint = if (step.done) SillonTheme.colors.synergy else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = step.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (step.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (step.done) FontWeight.Normal else FontWeight.Medium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (seedAutonomy != null) {
+            item {
+                SillonCard(
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.seedbank_dashboard_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            SillonBadge(
+                                text = "${seedAutonomy.autonomyPercent} %",
+                                containerColor = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                textColor = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                        }
+                        Text(
+                            text = if (seedAutonomy.lotsToResowSoon.isNotEmpty()) {
+                                pluralStringResource(
+                                    Res.plurals.seedbank_resow_alert,
+                                    seedAutonomy.lotsToResowSoon.size,
+                                    seedAutonomy.lotsToResowSoon.size,
+                                )
+                            } else {
+                                stringResource(Res.string.seedbank_dashboard_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        SillonOutlinedButton(
+                            text = stringResource(Res.string.seedbank_open_button),
+                            icon = Icons.Filled.Spa,
+                            onClick = onOpenSeedBank,
+                        )
                     }
                 }
             }
