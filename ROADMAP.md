@@ -19,14 +19,15 @@
 - **Publication sur les boutiques** : la release GitHub est faite. L'envoi vers Google Play n'a lieu que si le secret `PLAY_SERVICE_ACCOUNT_JSON` est configuré, et aucune fiche F-Droid n'est référencée dans le dépôt.
 - **Interface multilingue** : français, anglais, allemand, espagnol, italien et néerlandais, avec saisie manuelle de la date de dernière gelée hors de France.
 - **Modèle photo** : élargir le jeu **terrain** (hors fond uni) et porter les effectifs de test au-delà de `60` à `100` images pour `mildiou` (`n = 49`), `alternariose` (`n = 28`), `rouille` (`n = 57`) et `autre` (`n = 61`), renforcer `sain` contre les faux positifs `oidium`/`hors_sujet`, et améliorer `sillon_detector.tflite` (actuellement `mAP@50 = 0.362` en test), voir [`specs/modele-diagnostic-ia.md`](specs/modele-diagnostic-ia.md) et [`tools/ml/README.md`](tools/ml/README.md#pistes-damélioration-pour-le-prochain-entraînement-v15).
-- **Persistance dans le sol** : durées sourcées seulement pour le mildiou et l'alternariose ; à sourcer pour l'anthracnose, la fonte des semis, le botrytis et la mouche de la carotte (`TODO(sources)` dans `DiseaseCatalog.kt`), et ajouter la hernie du chou au catalogue.
+- **Persistance dans le sol** : durées sourcées renseignées pour le mildiou (3 ans), l'alternariose (2 ans), l'anthracnose (2 ans), le botrytis (2 ans), la mouche de la carotte (3 ans) et la hernie du chou (7 ans, fiche `hernie_chou` ajoutée dans `DiseaseCatalog.kt`). La fonte des semis reste signalée comme maladie de plantules (`seedlingStageOnly = true`).
 - **Modèle photo, a priori de la plante** : lancer `tools/ml/eval_host_prior.py` sur le test de terrain (images non incluses au dépôt) avant de toucher au seuil.
 - **Piste : don de photos volontaire** (non implémenté) : après un diagnostic confirmé (« Ça va mieux » ou diagnostic validé), proposer une option explicite pour conserver la photo et l'envoyer soi-même (fichier exporté avec photo, culture, diagnostic confirmé et date, sans position ni EXIF, sans serveur), désactivée par défaut, avec consentement et licence (CC0 ou CC-BY) choisis par l'utilisateur, pour enrichir le jeu de terrain, surtout mildiou, alternariose et sain. Voir [`specs/modele-diagnostic-ia.md`](specs/modele-diagnostic-ia.md).
-- **Catalogue** : variétés anciennes et semences reproductibles.
+- **Catalogue et autonomie semencière** : variétés anciennes et semences reproductibles élargies dans `VegetableCatalog.kt`, profils de re-semençage (autogamie/allogamie, difficulté, isolement, durée germinative) dans `SeedSavingCatalog.kt`, grainothèque personnelle et suivi du pouvoir germinatif (`SeedAutonomyEngine`, schéma 4).
 - **v2.0 (horizon 2028, sous réserve de partenariat/financement)** : détection d'objets en direct caméra (type YOLO nano quantifié TFLite/ONNX) après constitution d'un jeu d'images annotées.
 
 ## 3. Aspect visuel & UX
-- Amélioration de l'aide au cadrage photo (indication claire netteté / exposition / part de végétal).
+- Aide au cadrage photo enrichie dans `SmartCameraViewfinder` (indicateurs netteté / lumière / part de végétal + pré-localisation YOLO en direct) et fusion à deux vues dans `PhotoDiagnosisCard`.
+- Découverte progressive de l'application (`DiscoveryStep` sur l'accueil, parcours d'amorçage sur parcelle vide).
 - Tests de captures d'écran sur les fiches cultures, le plan du potager et le mode nuit.
 
 ## 4. Qualité de code & sécurité

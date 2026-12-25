@@ -83,6 +83,7 @@ data class ParcelSlot(
     val vegetableId: String? = null,
     val plantedDate: Long? = null,
     val notes: String? = null,
+    val seedBearing: Boolean = false,
 )
 
 @Serializable
@@ -126,6 +127,8 @@ data class Garden(
     val history: List<CropHistoryEntry> = emptyList(),
     /** Problèmes notés sur les plantes (schéma 3). Les potagers plus anciens n'en ont aucun. */
     val diagnosticJournal: List<DiagnosticJournalEntry> = emptyList(),
+    /** Lots de semences et plants conservés dans la grainothèque (schéma 4). */
+    val seedLots: List<SeedLot> = emptyList(),
     val mulched: Boolean = false,
     val localWeather: LocalWeather = LocalWeather.NORMAL,
 ) {

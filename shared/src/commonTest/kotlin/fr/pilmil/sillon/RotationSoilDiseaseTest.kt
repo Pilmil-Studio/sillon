@@ -68,9 +68,24 @@ class RotationSoilDiseaseTest {
     @Test
     fun uncertainCauseAndDiseasesWithoutSourcedDurationNeverWarn() {
         assertTrue(soilIssues("tomate", 2027, listOf(note(null))).isEmpty())
-        assertNull(DiseaseCatalog.ANTHRACNOSE.soilCarryover)
-        assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isEmpty())
+        assertNull(DiseaseCatalog.FONTE_DES_SEMIS.soilCarryover)
+        assertTrue(soilIssues("tomate", 2027, listOf(note("fonte_des_semis"))).isEmpty())
         assertTrue(soilIssues("tomate", 2027, listOf(note("pucerons"))).isEmpty())
+    }
+
+    @Test
+    fun newlySourcedDiseasesWarnForTheirExactCarryoverWindow() {
+        val clubrootYears = DiseaseCatalog.HERNIE_CHOU.soilCarryover!!.years
+        assertEquals(7, clubrootYears)
+        assertTrue(soilIssues("chou_pomme", 2027, listOf(note("hernie_chou"))).isNotEmpty())
+        assertTrue(soilIssues("chou_pomme", 2026 + clubrootYears, listOf(note("hernie_chou"))).isNotEmpty())
+        assertTrue(soilIssues("chou_pomme", 2026 + clubrootYears + 1, listOf(note("hernie_chou"))).isEmpty())
+
+        assertTrue(soilIssues("carotte", 2027, listOf(note("mouche_carotte"))).isNotEmpty())
+        assertTrue(soilIssues("carotte", 2030, listOf(note("mouche_carotte"))).isEmpty())
+
+        assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isNotEmpty())
+        assertTrue(soilIssues("laitue", 2027, listOf(note("botrytis"))).isNotEmpty())
     }
 
     @Test

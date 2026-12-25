@@ -11,10 +11,8 @@ import fr.pilmil.sillon.model.SoilCarryover
  * Détail, réserves et renvois : docs/scientific-foundations.md, section 4.3. Les valeurs du tableau de la section 4.2
  * ne sont pas sourcées et ne servent pas au moteur.
  *
- * TODO(sources) : aucune durée sourcée n'a été retenue pour anthracnose (graines et débris), fonte des semis
- *  (Pythium, Rhizoctonia), botrytis (sclérotes) et mouche de la carotte (pupes dans le sol).
- * TODO(sources) : la hernie du chou (Plasmodiophora brassicae), maladie tellurique de référence, n'a pas de fiche
- *  dans ce catalogue. À ajouter avec une durée sourcée avant de l'ajouter aux avertissements de rotation.
+ * Fonte des semis (Pythium, Rhizoctonia) : pathogènes ubiquistes de plantules sans durée de rotation universelle
+ * retenue (`seedlingStageOnly = true`).
  */
 object DiseaseCatalog {
 
@@ -269,6 +267,11 @@ object DiseaseCatalog {
             "Décaler les semis (semis très précoces en février sous châssis ou tardifs en juin pour éviter le premier vol)",
             "Association étroite avec les Alliacées pour créer une confusion olfactive mutuelle",
         ),
+        soilCarryover = SoilCarryover(
+            years = 3,
+            families = listOf(BotanicalFamily.APIACEAE),
+            source = "WSU Extension / Rutgers NJAES : rotation minimale de 3 ans hors Apiacées (pupes hivernant dans le sol)",
+        ),
     )
 
     val TEIGNE_POIREAU = Disease(
@@ -361,6 +364,16 @@ object DiseaseCatalog {
             "Éviter les tailles par temps pluvieux ou très humide",
             "Ramasser scrupuleusement tous les déchets végétaux au sol",
         ),
+        soilCarryover = SoilCarryover(
+            years = 2,
+            families = listOf(
+                BotanicalFamily.SOLANACEAE,
+                BotanicalFamily.FABACEAE,
+                BotanicalFamily.ASTERACEAE,
+                BotanicalFamily.CUCURBITACEAE,
+            ),
+            source = "UMass Extension (Botrytis / Gray Mold) : 2 à 3 ans hors cultures sensibles et élimination des débris (valeur basse retenue : 2 ans)",
+        ),
     )
 
     val FONTE_DES_SEMIS = Disease(
@@ -447,6 +460,11 @@ object DiseaseCatalog {
         preventiveMeasures = listOf(
             "Utiliser exclusivement des semences certifiées saines et indemnes",
             "Respecter une rotation de 3 ans",
+        ),
+        soilCarryover = SoilCarryover(
+            years = 2,
+            families = listOf(BotanicalFamily.FABACEAE, BotanicalFamily.CUCURBITACEAE),
+            source = "UMass Extension / East-West Seed : 2 à 3 ans hors hôtes sensibles (valeur basse retenue : 2 ans)",
         ),
     )
 
@@ -665,6 +683,40 @@ object DiseaseCatalog {
         ),
     )
 
+    val HERNIE_CHOU = Disease(
+        id = "hernie_chou",
+        name = "Hernie du chou",
+        latinName = "Plasmodiophora brassicae",
+        pathogenType = PathogenType.FUNGUS,
+        affectedOrgans = listOf(PlantOrgan.ROOT, PlantOrgan.LEAF),
+        symptoms = listOf(
+            "Galles et renflements irréguliers déformant les racines et le collet (aspect en doigt ou massue)",
+            "Flétrissement brutal du feuillage aux heures chaudes de la journée, reprenant le soir au début",
+            "Feuilles externes qui jaunissent ou prennent une teinte violacée, croissance bloquée",
+        ),
+        causes = listOf(
+            "Sol acide (pH < 6,5), humide et mal drainé favorisant la germination des spores de repos",
+            "Retour trop fréquent de Brassicacées (choux, radis, navets, roquette) au même endroit",
+            "Propagation par la terre collée aux outils, bottes ou plants repiqués",
+        ),
+        organicRemedies = listOf(
+            "Arracher et détruire les plants atteints avec leurs galles sans les mettre au compost",
+            "Chauler légèrement ou apporter du lithothamne pour remonter le pH du sol autour de 6,8–7,2",
+            "Drainer les planches lourdes et cultiver sur buttes surélevées",
+        ),
+        targetFamilies = listOf(BotanicalFamily.BRASSICACEAE),
+        preventiveMeasures = listOf(
+            "Respecter une rotation longue d'au moins 7 ans sans Brassicacées (choux, radis, navets, roquette)",
+            "Désinfecter les outils et ne pas déplacer de terre d'une parcelle atteinte",
+            "Éliminer les adventices Brassicacées (capselle, moutarde sauvage) qui maintiennent l'inoculum",
+        ),
+        soilCarryover = SoilCarryover(
+            years = 7,
+            families = listOf(BotanicalFamily.BRASSICACEAE),
+            source = "Cornell Vegetable Pathology (Clubroot) : rotation minimale de 7 ans hors Brassicacées (spores de repos très persistantes)",
+        ),
+    )
+
     val ALL_DISEASES: List<Disease> = listOf(
         MILDIOU,
         ALTERNARIOSE,
@@ -681,6 +733,7 @@ object DiseaseCatalog {
         FONTE_DES_SEMIS,
         DORYPHORE,
         ANTHRACNOSE,
+        HERNIE_CHOU,
         MOUCHERONS_TERREAU,
         TETRANYQUES,
         COCHENILLES,

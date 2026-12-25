@@ -9,6 +9,18 @@ interface SillonPrefs {
     var sowingReminders: Boolean
     var smartViewfinderEnabled: Boolean
     var dashboardVisits: Int
+    var discoveryDismissed: Boolean
+        get() = false
+        set(_) {}
+    var visitedCatalog: Boolean
+        get() = false
+        set(_) {}
+    var visitedDoctor: Boolean
+        get() = false
+        set(_) {}
+    var voluntaryPhotoDonation: Boolean
+        get() = false
+        set(_) {}
 
     val department: DepartmentFrost?
         get() = departmentCode?.let(FrenchFrostCatalog::getByCode)
