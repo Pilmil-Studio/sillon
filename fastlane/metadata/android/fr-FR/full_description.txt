@@ -1,24 +1,20 @@
-Planifiez, cultivez et récoltez votre potager en harmonie avec les saisons. Sillon est un compagnon agronomique 100% hors-ligne conçu pour les jardiniers du dimanche comme pour les passionnés de permaculture.
+Planifiez vos semis, organisez vos carrés et suivez votre potager saison après saison, sans compte ni connexion Internet. Sillon est conçu pour les jardiniers amateurs, les potagers sur balcon et les cultures associées.
 
-FONCTIONNALITÉS CLÉS
+CONÇU POUR VOTRE JARDIN
 
-• Calendrier agronomique personnalisé : semis au chaud, semis direct, repiquage et récoltes calculés automatiquement selon la date de dernière gelée de votre région.
-• Compagnonnage végétal vivant : identifiez les associations bénéfiques (stimulants de croissance, répulsifs naturels) et évitez les antagonismes allélopathiques entre vos légumes.
-• Planificateur de parcelles et carrés potagers : organisez vos planches, pots et jardinières, avec un plan à plat ou en perspective.
-• Balcon et intérieur : calendrier sans gelée pour les pots et les étagères, orientation, vent et estimation de la lumière. Climat tropical pris en charge pour l'outre-mer.
-• Rotation raisonnée des cultures : préservez la fertilité de votre sol et limitez les maladies telluriques grâce au moteur de rotation des familles botaniques sur 4 ans, qui aide à limiter les maladies du sol.
-• Diagnostic des plantes et soins naturels : observez les symptômes sur vos feuilles ou tiges, identifiez les maladies courantes (mildiou, oïdium, cul noir, ravageurs), suivez l'évolution par carré avec rappels de suivi et alertes de rotation, et appliquez des remèdes biologiques (purins, décoctions, savon noir).
-• Compagnonnage et fiches documentées : niveaux de preuve explicites sur les associations de plantes et limites affichées.
-• Diagnostic photo sur l'appareil : la photo d'une feuille est analysée sur votre téléphone, sans être envoyée. L'appli répond « je ne sais pas » quand elle n'est pas assez sûre. C'est une aide en amélioration continue, pas un diagnostic certain.
-• Encyclopédie potagère complète : fiches détaillées pour chaque légume (températures de germination, espacements, besoins en eau, exposition au soleil et conseils de culture).
+• Calendrier calé sur la dernière gelée : semis au chaud, semis directs, repiquages et récoltes s'ajustent à la date médiane de dernière gelée de votre département (104 territoires en métropole et outre-mer, climat tropical inclus) ou à votre propre date locale.
+• Plan des parcelles, balcon et intérieur : organisez carrés potagers, planches en lignes, pots et jardinières avec une vue à plat, en perspective ou en liste accessible. Mode balcon et intérieur avec estimation de la lumière.
+• Compagnonnage fondé sur les sources : repérez les voisinages favorables ou à éviter entre vos plantes. Chaque association indique son niveau de preuve (étayé par des essais, plausible ou tradition de jardinage).
+• Rotation des cultures sur 4 ans : évitez d'enchaîner les mêmes familles botaniques et recevez un rappel lorsqu'une maladie persistante a été notée sur une parcelle.
+• 73 fiches de légumes, aromatiques et fleurs : densités au pied carré, températures de germination, arrosage, exposition, variétés et conseils pratiques.
+• Aide au diagnostic et soins naturels : identifiez les maladies et ravageurs courants par symptômes ou par photo analysée sur l'appareil (aide indicative, à croiser avec la clé de symptômes), notez vos observations et programmez un suivi.
 
 VOS DONNÉES RESTENT CHEZ VOUS
 
-• Aucun compte requis, aucune publicité, aucun traceur.
-• L'application ne demande pas la permission Internet et n'envoie aucune donnée. Tout reste sur votre téléphone.
-• Données de votre potager sauvegardées localement, avec export chiffré (.pilmil), JSON et CSV.
-• Gratuite et libre (MPL-2.0) : le code est transparent, auditable et respectueux de ses utilisateurs.
+• Gratuit, sans publicité, sans traceur et sans création de compte.
+• Aucune permission Internet : vos données et photos ne quittent jamais le téléphone.
+• Export et sauvegarde locale chiffrée (.pilmil), JSON et CSV.
+• Interface disponible en 6 langues : français, anglais, allemand, espagnol, italien, néerlandais.
 
-Interface disponible en 6 langues (français, anglais, allemand, espagnol, italien, néerlandais).
-
+Logiciel libre (MPL-2.0) par Pilmil Studio.
 Code source : https://github.com/Pilmil-Studio/sillon

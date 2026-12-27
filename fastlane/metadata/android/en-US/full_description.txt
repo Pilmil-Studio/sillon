@@ -1,23 +1,20 @@
-Plan, grow, and harvest your vegetable garden in harmony with nature and the seasons. Sillon is a 100% offline agronomic companion designed for beginner gardeners and permaculture enthusiasts alike.
+Plan your sowing, lay out your garden beds and track crops through every season, with no account and no Internet connection. Built for home gardeners, balcony growers and raised-bed planners.
 
-KEY FEATURES
+BUILT FOR YOUR GARDEN
 
-• Personalized agronomic calendar: indoor seed starting, direct sowing, transplanting, and harvesting dates calculated automatically from your region's last spring frost date.
-• Living companion planting: identify beneficial plant associations (growth stimulators, pest repellents) and avoid harmful allelopathic pairings between crops.
-• Garden bed & square-foot planner: organize beds, pots and planters, with a flat or perspective view.
-• Balcony and indoor modes: frost-free calendar for pots and shelves, orientation, wind and light estimate. Tropical climate supported for overseas territories.
-• Crop rotation engine: protect soil fertility and help limit soil-borne pests and diseases through a 4-year botanical family rotation cycle, which helps limit soil-borne problems.
-• Plant health doctor & organic remedies: observe symptoms on leaves or stems, diagnose common garden diseases (mildew, powdery mildew, blossom end rot, pests), and treat them with natural remedies (nettle slurry, horsetail decoction, soft soap).
-• On-device photo diagnosis: a leaf photo is analysed on your phone and never sent anywhere. The app says "I don't know" when it is not sure enough. It is an aid that keeps improving, not a certain diagnosis.
-• Comprehensive vegetable encyclopedia: detailed guides for each plant covering germination temperatures, spacing, sunlight, watering needs, and cultivation tips.
+• Local last-frost sowing calendar: indoor starts, direct sowing, transplanting and harvests adjust automatically to your last-frost date (enter your own date anywhere in the world, or pick from 104 French temperate and tropical regions).
+• Garden bed, balcony and indoor planner: arrange square-foot beds, row beds, pots and windowsills with flat, perspective or accessible list views, plus indoor light estimates.
+• Evidence-tagged companion planting: spot helpful pairings and conflicts between neighboring crops. Every association states its evidence level (supported by field trials, plausible or gardening tradition).
+• 4-year crop rotation: protect soil health by rotating botanical families and tracking persistent diseases in your bed journal with follow-up reminders.
+• 73 vegetable, herb and flower sheets: spacing, square-foot density, germination temperatures, watering needs, sun exposure and practical growing advice.
+• Plant health guide and organic remedies: check symptoms step by step or scan a leaf offline on your device (indicative aid, cross-check with the symptom key). Log treatments and follow recovery over time.
 
-YOUR DATA STAYS WITH YOU
+PRIVATE BY DESIGN
 
-• No account required, no ads, no trackers.
-• The app does not request Internet permission and sends no data. The only copy outside your phone is the optional Android backup to your Google account, off by default.
-• Garden data stays on your phone, with encrypted (.pilmil), JSON and CSV export.
-• Free and open source (MPL-2.0): transparent, auditable, and respectful of its users.
+• Free, no ads, no trackers, no account required.
+• No Internet permission: your garden plan and leaf photos never leave your phone.
+• Local backups in encrypted (.pilmil), JSON and CSV formats.
+• Interface available in 6 languages: English, French, German, Spanish, Italian and Dutch (full English plant and disease catalog).
 
-Note: the app interface is currently available in French only.
-
+Free and open source (MPL-2.0) by Pilmil Studio.
 Source code: https://github.com/Pilmil-Studio/sillon

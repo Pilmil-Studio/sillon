@@ -1,6 +1,7 @@
 package fr.pilmil.sillon.ui
 
 import androidx.compose.runtime.Composable
+import fr.pilmil.sillon.data.localizedRationale
 import fr.pilmil.sillon.model.CompanionRelation
 import fr.pilmil.sillon.model.EvidenceLevel
 import fr.pilmil.sillon.shared.resources.*
@@ -34,15 +35,24 @@ internal fun companionBodyRes(relation: CompanionRelation, fromTheirSheet: Boole
  * La justification elle-même vient du catalogue (en français).
  */
 @Composable
-internal fun CompanionRelation.note(targetName: String, fromTheirSheet: Boolean = false): String {
+internal fun CompanionRelation.note(
+    targetName: String,
+    ownerVegetableId: String? = null,
+    fromTheirSheet: Boolean = false,
+): String {
+    val localizedText = if (ownerVegetableId != null) {
+        localizedRationale(ownerVegetableId)
+    } else {
+        rationale
+    }
     val bodyRes = companionBodyRes(this, fromTheirSheet)
     val body = if (bodyRes == null) {
-        rationale.trimEnd('.')
+        localizedText.trimEnd('.')
     } else {
         val detail = if (fromTheirSheet) {
             stringResource(Res.string.companion_detail_their_sheet)
         } else {
-            stringResource(Res.string.companion_detail_rationale, rationale.trimEnd('.'))
+            stringResource(Res.string.companion_detail_rationale, localizedText.trimEnd('.'))
         }
         stringResource(bodyRes, detail)
     }

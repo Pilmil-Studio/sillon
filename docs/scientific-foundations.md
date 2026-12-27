@@ -374,7 +374,7 @@ Les principes scientifiques décrits ci-dessus sont transcrits au sein d'une arc
 
 1. **INRAE (Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement) :**
    - *Uvah, I. I. I., & Coaker, T. H. (1984).* « Effect of mixed cropping on some insect pests of carrots and onions. » *Entomologia Experimentalis et Applicata*, 36(2), 159-167.
-   - *Finch, S., & Collier, R. H. (2000).* Théorie des atterrissages appropriés et inappropriés chez les insectes ravageurs des crucifères. *Entomologia Experimentalis et Applicata*, 96, 91-102 (titre exact à reporter depuis l'article).
+   - *Finch, S., & Collier, R. H. (2000).* « Host-plant selection by insects – a theory based on 'appropriate/inappropriate landings' by pest insects of cruciferous plants. » *Entomologia Experimentalis et Applicata*, 96, 91-102.
    - *Finch, S., Billiald, H., & Collier, R. H. (2003).* « Companion planting - do aromatic plants disrupt host-plant finding by the cabbage root fly and the onion fly more effectively than non-aromatic plants? » *Entomologia Experimentalis et Applicata*, 109(3), 183-195.
    - *Finch, S., & Collier, R. H. (2012).* « The influence of host and non-host companion plants on the behaviour of pest insects in field crops. » *Entomologia Experimentalis et Applicata*, 142(2), 87-96.
    - *Thoyer, S. et al. (2018).* « Pratiques agroécologiques et gestion intégrée de la santé des cultures. » *Innovations Agronomiques*, 65, 45-62.

@@ -243,7 +243,7 @@
     <string name="photo_pick">Choisir dans la galerie</string>
     <string name="photo_busy">Analyse en cours…</string>
     <string name="photo_failed">La photo n’a pas pu être lue. Réessayez avec une autre image.</string>
-    <string name="photo_disclaimer">Reconnaît une dizaine de maladies et de ravageurs courants (mildiou, oïdium, pucerons, limaces, doryphore…) et répond « je ne sais pas » quand il n’est pas assez sûr. Aide indicative, en amélioration continue : à confirmer avec la clé ci-dessous, pas un diagnostic certain.</string>
+    <string name="photo_disclaimer">Reconnaît une dizaine de maladies et de ravageurs courants (mildiou, oïdium, pucerons, limaces, doryphore…) et répond « je ne sais pas » quand le résultat est incertain. Aide indicative : vérifiez avec les symptômes ci-dessous.</string>
     <string name="photo_tier_probable">probable</string>
     <string name="photo_tier_possible">possible</string>
     <string name="photo_tier_unsure">je ne sais pas</string>
@@ -372,7 +372,7 @@
     <string name="photo_triage_white">Voyez-vous un duvet blanchâtre au revers de la feuille, ou des taches d’aspect huileux ?</string>
     <string name="photo_triage_rings">Les taches brunes forment-elles des cercles concentriques, comme une cible ?</string>
     <string name="photo_triage_tip">Astuce : photographiez aussi le revers de la feuille, le duvet y est plus visible.</string>
-    <string name="photo_triage_result">Avec vos réponses, la piste la plus probable est : %1$s (à confirmer avec la fiche).</string>
+    <string name="photo_triage_result">Avec vos réponses, la piste la plus probable est : %1$s (vérifiez avec la fiche).</string>
     <string name="answer_yes">Oui</string>
     <string name="answer_no">Non</string>
     <string name="answer_unknown">Je ne sais pas</string>

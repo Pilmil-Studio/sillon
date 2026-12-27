@@ -2,6 +2,7 @@
 
 package fr.pilmil.sillon.ui.dashboard
 
+import fr.pilmil.sillon.data.localizedName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -397,7 +398,7 @@ private fun HorizonPageContent(
             if (plan.gardenHarvest.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_harvest_parcels),
-                    names = plan.gardenHarvest.map { "${it.vegetable.name} (${it.parcelName})" },
+                    names = plan.gardenHarvest.map { "${it.vegetable.localizedName()} (${it.parcelName})" },
                     icon = Icons.Filled.Eco,
                     accent = SillonTheme.colors.synergy,
                     onClick = onNavigateToGarden,
@@ -406,7 +407,7 @@ private fun HorizonPageContent(
             if (plan.sowIndoors.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_sow_indoors),
-                    names = plan.sowIndoors.map { it.vegetable.name },
+                    names = plan.sowIndoors.map { it.vegetable.localizedName() },
                     icon = Icons.Filled.Spa,
                     accent = MaterialTheme.colorScheme.secondary,
                     onClick = onNavigateToCatalog,
@@ -415,7 +416,7 @@ private fun HorizonPageContent(
             if (plan.sowOutdoors.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_sow_outdoors),
-                    names = plan.sowOutdoors.map { it.vegetable.name },
+                    names = plan.sowOutdoors.map { it.vegetable.localizedName() },
                     icon = Icons.Filled.Grass,
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = onNavigateToCatalog,
@@ -424,7 +425,7 @@ private fun HorizonPageContent(
             if (plan.transplant.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_transplant),
-                    names = plan.transplant.map { it.vegetable.name },
+                    names = plan.transplant.map { it.vegetable.localizedName() },
                     icon = Icons.Filled.LocalFlorist,
                     accent = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onNavigateToGarden,
@@ -433,7 +434,7 @@ private fun HorizonPageContent(
             if (plan.harvest.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_harvest_season),
-                    names = plan.harvest.map { it.vegetable.name },
+                    names = plan.harvest.map { it.vegetable.localizedName() },
                     icon = Icons.Filled.Eco,
                     accent = SillonTheme.colors.synergy,
                     onClick = onNavigateToCatalog,

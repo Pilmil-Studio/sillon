@@ -43,6 +43,8 @@ import fr.pilmil.sillon.data.GardenLoad
 import fr.pilmil.sillon.data.GardenStore
 import fr.pilmil.sillon.data.GardenUpdate
 import fr.pilmil.sillon.data.VegetableCatalog
+import fr.pilmil.sillon.data.localizedAdvice
+import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.data.rememberGardenStore
 import fr.pilmil.sillon.data.rememberSillonPrefs
 import fr.pilmil.sillon.engine.DashboardPlanner
@@ -365,7 +367,7 @@ fun SillonApp(
                             vegetables.filter { it.advice.isNotBlank() }
                         }
                         pool.getOrNull(today.dayOfYear % pool.size.coerceAtLeast(1))?.let {
-                            "${if (plantedAdvice.isNotEmpty()) tipOnPlots else tipLandmark} · ${it.name}" to it.advice
+                            "${if (plantedAdvice.isNotEmpty()) tipOnPlots else tipLandmark} · ${it.localizedName()}" to it.localizedAdvice()
                         }
                     }
                     val followUps = remember(garden, today) { DiagnosticJournal.due(garden, today) }

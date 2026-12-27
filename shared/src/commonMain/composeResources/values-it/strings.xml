@@ -243,7 +243,7 @@
     <string name="photo_pick">Scegliere dalla galleria</string>
     <string name="photo_busy">Analisi in corso…</string>
     <string name="photo_failed">Non è stato possibile leggere la foto. Riprovi con un’altra immagine.</string>
-    <string name="photo_disclaimer">Riconosce una decina di malattie e parassiti comuni (peronospora, oidio, afidi, lumache, dorifora…) e risponde «non lo so» quando non è abbastanza sicuro. Aiuto indicativo, in miglioramento continuo: da confermare con la chiave qui sotto, non è una diagnosi certa.</string>
+    <string name="photo_disclaimer">Riconosce dieci malattie e parassiti comuni (peronospora, oidio, afidi, lumache, dorifora…) e risponde «non lo so» quando il risultato è incerto. Aiuto indicativo: verifica con la chiave qui sotto.</string>
     <string name="photo_tier_probable">probabile</string>
     <string name="photo_tier_possible">possibile</string>
     <string name="photo_tier_unsure">non lo so</string>

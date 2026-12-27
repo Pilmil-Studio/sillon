@@ -1,5 +1,10 @@
 package fr.pilmil.sillon.ui.doctor
 
+import fr.pilmil.sillon.data.localizedLabel
+import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedOrganicRemedies
+import fr.pilmil.sillon.data.localizedPreventiveMeasures
+import fr.pilmil.sillon.data.localizedSymptoms
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -313,7 +318,7 @@ private fun ContextCard(context: DiagnosticContext, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = stringResource(Res.string.doctor_context_plant, context.vegetable.name, context.family.frenchLabel),
+                text = stringResource(Res.string.doctor_context_plant, context.vegetable.localizedName(), context.family.localizedLabel()),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -402,7 +407,7 @@ private fun DiseaseCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = disease.name,
+                        text = disease.localizedName(),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
@@ -418,7 +423,7 @@ private fun DiseaseCard(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 SillonBadge(
-                    text = disease.pathogenType.frenchLabel,
+                    text = disease.pathogenType.localizedLabel(),
                     modifier = Modifier.widthIn(max = 132.dp), // laisse la place au nom de la maladie
                     maxLines = 1,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -435,7 +440,7 @@ private fun DiseaseCard(
             ) {
                 disease.affectedOrgans.forEach { organ ->
                     SillonBadge(
-                        text = organ.frenchLabel,
+                        text = organ.localizedLabel(),
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -453,7 +458,7 @@ private fun DiseaseCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    disease.symptoms.forEach { symptom ->
+                    disease.localizedSymptoms().forEach { symptom ->
                         Text(
                             text = "• $symptom",
                             style = MaterialTheme.typography.bodySmall,
@@ -472,7 +477,7 @@ private fun DiseaseCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    disease.organicRemedies.forEach { remedy ->
+                    disease.localizedOrganicRemedies().forEach { remedy ->
                         Row(modifier = Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = Icons.Filled.Check,
@@ -510,7 +515,7 @@ private fun DiseaseCard(
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        disease.preventiveMeasures.forEach { prev ->
+                        disease.localizedPreventiveMeasures().forEach { prev ->
                             Text(
                                 text = "→ $prev",
                                 style = MaterialTheme.typography.bodySmall,

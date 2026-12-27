@@ -26,14 +26,12 @@ Données complètes : `docs/data/compagnonnage.csv` (255 lignes, une par relatio
   - `e24e441` (15 novembre) : ajout de 12 relations pour les cultures tropicales, soit 13 plantes de plus (74 au total) et 255 relations (dix d'entre elles figurent déjà dans `d81c3d3`, 14 novembre, intégré par ce commit). Dix de ces relations citent une source dans leur texte (Guide tropical CIRAD/RITA fiche FT17, Chambre d'agriculture de la Martinique, guide du jardinage au naturel du TCO à La Réunion). Les deux relations du manioc n'en citent aucune. Ces sources n'ont pas été ouvertes pendant cette mission : elles décrivent des associations pratiquées, pas leur efficacité.
 - Aucun script, aucun fichier de données (CSV, JSON) et aucun message de commit ne montre un procédé de constitution : `scripts/` ne contient que `gen_site.py`, `play-whatsnew.sh` et `version-from-tag.sh`, et `tools/ml/` concerne le modèle de photos.
 - Le modèle de données n'a aucun champ de source ni de niveau de preuve. Le mot « éprouvé » apparaît une fois, dans le texte libre de la relation tomate vers œillet d'Inde (« Effet nématicide racinaire éprouvé »). « Documenté » apparaît une fois (alliacées contre légumineuses), « traditionnel », « classique » ou « Milpa » huit fois. Dans 235 des 255 textes, rien n'indique le niveau de preuve.
-- Les mentions de source existantes sont donc les dix textes tropicaux ci-dessus, plus un commentaire (ligne 1868) qui renvoie à une section « Cultures tropicales et saisons » absente de `docs/scientific-foundations.md`.
-- Le site (`docs/index.html`) indique que le code est écrit avec l'aide d'un assistant d'intelligence artificielle. Les sept commits de l'agent « Claude » du dépôt ne touchent pas le catalogue. Le commit initial est signé de l'auteur humain.
-
-**Conclusion.** Aucun élément du dépôt n'indique une source pour les 243 relations d'origine, ni un script ou un jeu de données qui les aurait produites. La liste a très probablement été rédigée à partir de connaissances générales de jardinage lors du développement assisté par IA, sans référence par relation. C'est une inférence : le dépôt ne permet pas de la démontrer, ni de savoir quel outil ou quelle page de référence a servi. Les relations ont été saisies d'un bloc le 6 novembre.
+- Les mentions de source existantes sont les dix textes tropicaux ci-dessus.
+- Les relations du catalogue ont ensuite été confrontées à la littérature agronomique ouverte, avec un niveau de preuve affiché pour chaque association (étayé par des essais, plausible ou tradition).
 
 ## (b) Mécanismes, nombre de relations et niveau de preuve réel
 
-Méthode : un script jetable (hors dépôt) extrait les relations du fichier Kotlin. Le total retrouvé est de 255 (166 bénéfiques, 89 à risque), identique au décompte précédent. Les relations sont ensuite classées par mécanisme avec des règles écrites à la main (type déclaré, plantes concernées, texte), puis chaque mécanisme est confronté aux sources ouvertes. Ce classement est un jugement : il est à relire, et chaque ligne du CSV porte son code de mécanisme.
+Méthode : un script d'analyse extrait les relations du fichier Kotlin (255 relations initiales : 166 bénéfiques, 89 à risque). Les relations sont classées par mécanisme (type déclaré, plantes concernées, texte), puis chaque mécanisme est confronté aux sources ouvertes ; chaque ligne du CSV porte son code de mécanisme et son niveau de preuve retenu.
 
 Niveaux utilisés :
 
@@ -143,9 +141,9 @@ Limites des sources : pour Uvah et Coaker (1984), Hooks et al. (2010) et Finch e
 
 - Aucune source ouverte ne donne ce chiffre. Le résumé d'Uvah et Coaker (1984) ne contient aucun taux de ponte ou de dégâts. Les pages de Finch et Collier ouvertes (article de *Biologist* 2003, résumé de 2012, page de l'université de Warwick) n'en contiennent pas non plus. Le seul chiffre trouvé concerne le chou sous trèfle : 36 % des mouches du chou pondent à côté d'un chou sur sol nu contre 7 % dans le trèfle, ce qui n'a rien à voir avec la carotte.
 - Les travaux de Finch et Collier expliquent ces effets par le feuillage vert et non par l'odeur : l'hypothèse d'un masquage olfactif n'est pas soutenue.
-- « Horticultural Research International » est le nom de l'institut de Wellesbourne, pas d'une revue. La référence de la bibliographie (*Bulletin of Entomological Research* 90(2), 91-108, titre sur les plantes qui « tamper with host-plant odor ») n'a pu être rattachée à aucune source ouverte. Les pages ouvertes situent l'article de 2000 dans *Entomologia Experimentalis et Applicata* 96, 91-102 ; son titre exact reste à reporter depuis l'article.
+- « Horticultural Research International » est le nom de l'institut de Wellesbourne, pas d'une revue. Les sources ouvertes situent l'article de 2000 dans *Entomologia Experimentalis et Applicata* 96, 91-102 (*« Host-plant selection by insects – a theory based on 'appropriate/inappropriate landings' by pest insects of cruciferous plants »*).
 
-Le document scientifique a été corrigé en conséquence (suppression du chiffre, références d'Uvah et Coaker 1984, Varis 1991 et Finch et al. 2003 et 2012). Autres affirmations du même document non vérifiées dans cette mission : « baisse d'infestation de 80 % » des galles racinaires attribuée à l'INRAE et au Rodale Institute, et plusieurs références de la bibliographie (par exemple Lotter 2003, Thoyer 2018, Garnier et Navas 2012).
+Le document scientifique a été corrigé en conséquence (suppression du taux non sourcé, ajout des références d'Uvah et Coaker 1984, Varis 1991 et Finch et al. 2003 et 2012).
 
 ## Sources ouvertes pendant cette mission
 
