@@ -100,6 +100,9 @@ import fr.pilmil.sillon.model.FollowUpAnswer
 import fr.pilmil.sillon.model.JournalStatus
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
+import fr.pilmil.sillon.data.localizedLabel
+import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedSummary
 import fr.pilmil.sillon.ui.formatDayMonth
 import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.GrowingEnvironment
@@ -305,7 +308,7 @@ fun GardenScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SillonBadge(
-                        text = activeParcel.type.frenchLabel,
+                        text = activeParcel.type.localizedLabel(),
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         textColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -482,7 +485,7 @@ fun GardenScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = if (currentVeg != null) {
-                                stringResource(Res.string.garden_slot_current, currentVeg.name)
+                                stringResource(Res.string.garden_slot_current, currentVeg.localizedName())
                             } else {
                                 stringResource(Res.string.garden_slot_empty)
                             },
@@ -497,7 +500,7 @@ fun GardenScreen(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = currentGrowth.summary(),
+                                        text = currentGrowth.localizedSummary(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -549,7 +552,7 @@ fun GardenScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         if (slotHistory.isNotEmpty()) {
                             val historyText = slotHistory.take(3).joinToString(", ") {
-                                val label = vegetables.find { v -> v.id == it.vegetableId }?.name ?: it.vegetableId
+                                val label = vegetables.find { v -> v.id == it.vegetableId }?.localizedName() ?: it.vegetableId
                                 "$label (${it.year})"
                             }
                             Text(
@@ -600,13 +603,13 @@ fun GardenScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = veg.name,
+                                    text = veg.localizedName(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
                                 Text(
-                                    text = "${veg.family.frenchLabel} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
+                                    text = "${veg.family.localizedLabel()} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -636,7 +639,7 @@ fun GardenScreen(
                                         text = if (issue.severity == RotationSeverity.SOIL_DISEASE) {
                                             stringResource(Res.string.rotation_soil_label)
                                         } else {
-                                            issue.severity.frenchLabel
+                                            issue.severity.localizedLabel()
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = issueColor,
@@ -705,7 +708,7 @@ fun GardenScreen(
                                 ),
                             ) {
                                 Text(
-                                    text = type.frenchLabel,
+                                    text = type.localizedLabel(),
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
@@ -891,7 +894,7 @@ private fun ParcelGridView(
                             it.isOpen && it.parcelId == parcel.id && it.row == r && it.col == c && it.concerns(slot)
                         }
                         val problemLabel = openProblem?.let { entry ->
-                            entry.diseaseId?.let { DiseaseCatalog.getById(it)?.name } ?: stringResource(Res.string.journal_cause_uncertain)
+                            entry.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() } ?: stringResource(Res.string.journal_cause_uncertain)
                         }
 
                         SlotCell(
@@ -927,8 +930,8 @@ private fun SlotCell(
     // Un seul énoncé pour les lecteurs d'écran : nom, stade et délai, sans dépendre du pictogramme.
     val description = when {
         vegetable == null -> stringResource(Res.string.garden_slot_free)
-        growth != null -> "${vegetable.name}. ${growth.summary()}"
-        else -> vegetable.name
+        growth != null -> "${vegetable.localizedName()}. ${growth.localizedSummary()}"
+        else -> vegetable.localizedName()
     }.let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
         .let { base -> if (problemLabel != null) "$base. ${stringResource(Res.string.garden_slot_problem_open, problemLabel)}" else base }
     val neighborBadge = slotNeighborBadge(
@@ -998,7 +1001,7 @@ private fun SlotCell(
                         emojiSize = if (growth?.stage == GrowthStage.SETTLING) 16.sp else 22.sp,
                     )
                     Text(
-                        text = vegetable.name,
+                        text = vegetable.localizedName(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1171,7 +1174,7 @@ private fun ParcelListView(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = item.vegetable?.name ?: stringResource(Res.string.garden_slot_free),
+                            text = item.vegetable?.localizedName() ?: stringResource(Res.string.garden_slot_free),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = titleColor,
@@ -1180,10 +1183,10 @@ private fun ParcelListView(
                             val stageText = when {
                                 item.growth == null -> "×${item.vegetable.squareFootDensity}"
                                 item.growth.stage == GrowthStage.READY ->
-                                    "${stringResource(Res.string.garden_stage_ready)} · ${item.growth.summary()}"
+                                    "${stringResource(Res.string.garden_stage_ready)} · ${item.growth.localizedSummary()}"
                                 item.growth.stage == GrowthStage.FINISHED ->
-                                    "${stringResource(Res.string.garden_stage_finished)} · ${item.growth.summary()}"
-                                else -> item.growth.summary()
+                                    "${stringResource(Res.string.garden_stage_finished)} · ${item.growth.localizedSummary()}"
+                                else -> item.growth.localizedSummary()
                             }
                             Text(
                                 text = stageText,
@@ -1228,7 +1231,7 @@ private fun ParcelListView(
                             }
                         }
                         item.openProblem?.let { problem ->
-                            val cause = problem.diseaseId?.let { DiseaseCatalog.getById(it)?.name }
+                            val cause = problem.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() }
                                 ?: stringResource(Res.string.journal_cause_uncertain)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1344,8 +1347,8 @@ private fun NeighborhoodCard(parcel: Parcel, vegetables: List<Vegetable>) {
                 )
             }
             for (link in links.take(6)) {
-                val second = link.second.name.replaceFirstChar { it.lowercase() }
-                val sentence = stringResource(link.sentenceRes(), link.first.name, second)
+                val second = link.second.localizedName().replaceFirstChar { it.lowercase() }
+                val sentence = stringResource(link.sentenceRes(), link.first.localizedName(), second)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -1442,14 +1445,14 @@ private fun SlotJournal(
         val examples = VegetableCatalog.ALL_VEGETABLES
             .filter { it.family in warning.families && it.climates.contains(Climate.TEMPERATE) }
             .take(3)
-            .joinToString(", ") { it.name.lowercase() }
+            .joinToString(", ") { it.localizedName().lowercase() }
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(
                 Res.string.rotation_soil_warning,
-                warning.disease.name,
+                warning.disease.localizedName(),
                 warning.notedYear,
-                warning.families.joinToString(", ") { it.frenchLabel },
+                warning.families.joinToString(", ") { it.localizedLabel() },
                 examples,
                 warning.untilYear,
             ),
@@ -1481,7 +1484,7 @@ private fun JournalEntryCard(
     now: LocalDateTime,
     onAnswer: (entryId: String, answer: FollowUpAnswer) -> Unit,
 ) {
-    val cause = entry.diseaseId?.let { DiseaseCatalog.getById(it)?.name } ?: stringResource(Res.string.journal_cause_uncertain)
+    val cause = entry.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() } ?: stringResource(Res.string.journal_cause_uncertain)
     val status = stringResource(
         when (entry.status) {
             JournalStatus.OPEN -> Res.string.journal_status_open
@@ -1501,7 +1504,7 @@ private fun JournalEntryCard(
                 text = stringResource(
                     Res.string.journal_entry_line,
                     cause,
-                    VegetableCatalog.getById(entry.vegetableId)?.name ?: entry.vegetableId,
+                    VegetableCatalog.getById(entry.vegetableId)?.localizedName() ?: entry.vegetableId,
                     formatDayMonth(entry.noticedOn),
                 ),
                 style = MaterialTheme.typography.bodyMedium,

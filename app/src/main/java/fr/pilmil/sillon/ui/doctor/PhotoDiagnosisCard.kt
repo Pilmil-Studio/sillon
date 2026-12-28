@@ -52,6 +52,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.SillonPrefs
+import fr.pilmil.sillon.data.currentLanguageCode
+import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.engine.AbioticSymptomHint
 import fr.pilmil.sillon.engine.ConfidenceTier
 import fr.pilmil.sillon.engine.LeafSpotQuestion
@@ -254,7 +256,7 @@ private fun VerdictText(
             keyButton()
         }
         is PhotoVerdict.Disease -> {
-            val name = DiseaseCatalog.getById(verdict.catalogId)?.name ?: verdict.catalogId
+            val name = DiseaseCatalog.getById(verdict.catalogId)?.localizedName() ?: verdict.catalogId
             Text(
                 stringResource(Res.string.photo_resembles, name, tier(verdict.confidence)),
                 style = MaterialTheme.typography.bodyLarge,
@@ -291,13 +293,13 @@ private fun VerdictText(
                 }
                 val shownLeads = if (triage) LeafSpotTriage.updatedLeads(verdict.leads, answers) else verdict.leads
                 shownLeads.forEach { (id, p) ->
-                    val name = DiseaseCatalog.getById(id)?.name ?: id
+                    val name = DiseaseCatalog.getById(id)?.localizedName() ?: id
                     TextButton(onClick = { onOpenDisease(id) }) { Text(stringResource(Res.string.photo_lead, tier(p), name)) }
                 }
                 if (triage && answers.values.any { it != TriageAnswer.UNKNOWN }) {
                     shownLeads.firstOrNull()?.let { (id, _) ->
                         Text(
-                            stringResource(Res.string.photo_triage_result, DiseaseCatalog.getById(id)?.name ?: id),
+                            stringResource(Res.string.photo_triage_result, DiseaseCatalog.getById(id)?.localizedName() ?: id),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -333,7 +335,7 @@ private fun VerdictText(
                             ),
                         ) {
                             Text(
-                                text = m.frenchLabel,
+                                text = m.localizedPhotoLabel(),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -366,7 +368,7 @@ private fun VerdictText(
                             ),
                         ) {
                             Text(
-                                text = h.frenchLabel,
+                                text = h.localizedPhotoLabel(),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -377,7 +379,7 @@ private fun VerdictText(
                 }
 
                 abioticLeads.forEach { id ->
-                    val name = DiseaseCatalog.getById(id)?.name ?: id
+                    val name = DiseaseCatalog.getById(id)?.localizedName() ?: id
                     TextButton(onClick = { onOpenDisease(id) }) {
                         Text(stringResource(Res.string.photo_recommended, name), fontWeight = FontWeight.SemiBold)
                     }
@@ -387,6 +389,21 @@ private fun VerdictText(
         }
     }
 }
+
+private fun SubstrateMoisture.localizedPhotoLabel(): String =
+    if (currentLanguageCode().lowercase().startsWith("fr")) frenchLabel else when (this) {
+        SubstrateMoisture.DRY -> "Dry soil"
+        SubstrateMoisture.MOIST -> "Moist soil"
+        SubstrateMoisture.WATERLOGGED -> "Waterlogged soil"
+    }
+
+private fun AbioticSymptomHint.localizedPhotoLabel(): String =
+    if (currentLanguageCode().lowercase().startsWith("fr")) frenchLabel else when (this) {
+        AbioticSymptomHint.WILTED_OR_DROOPING -> "Limp / drooping leaves"
+        AbioticSymptomHint.STRETCHED_PALE_STEMS -> "Long pale stems leaning to light"
+        AbioticSymptomHint.TINY_WEBS_OR_SPECKS -> "Speckled leaves / fine webbing"
+        AbioticSymptomHint.GNATS_FROM_SOIL -> "Small black gnats on soil"
+    }
 
 /** Deux questions pour départager mildiou et alternariose, et le conseil de photographier le revers de la feuille. */
 @OptIn(ExperimentalLayoutApi::class)

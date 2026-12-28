@@ -1,5 +1,6 @@
 package fr.pilmil.sillon.ui.doctor
 
+import fr.pilmil.sillon.data.localizedName
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -87,11 +88,11 @@ fun JournalNoteDialog(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.name)
+                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.localizedName())
                     Text(
                         text = stringResource(
                             Res.string.journal_sheet_cause,
-                            disease?.name ?: stringResource(Res.string.journal_cause_uncertain),
+                            disease?.localizedName() ?: stringResource(Res.string.journal_cause_uncertain),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -138,7 +139,7 @@ fun JournalNoteDialog(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.name)
+                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.localizedName())
                     Text(
                         text = pluralStringResource(Res.plurals.followup_question, days, days),
                         style = MaterialTheme.typography.bodyLarge,

@@ -242,7 +242,7 @@
     <string name="photo_pick">Aus der Galerie wählen</string>
     <string name="photo_busy">Analyse läuft …</string>
     <string name="photo_failed">Das Foto konnte nicht gelesen werden. Versuchen Sie es mit einem anderen Bild.</string>
-    <string name="photo_disclaimer">Erkennt etwa zehn häufige Krankheiten und Schädlinge (Falscher Mehltau, Echter Mehltau, Blattläuse, Schnecken, Kartoffelkäfer …) und antwortet „Ich weiß es nicht“, wenn es nicht sicher genug ist. Unverbindliche Hilfe, die laufend verbessert wird: Bitte mit dem Schlüssel unten bestätigen, keine sichere Diagnose.</string>
+    <string name="photo_disclaimer">Erkennt zehn häufige Krankheiten und Schädlinge (Falscher Mehltau, Echter Mehltau, Blattläuse, Schnecken, Kartoffelkäfer …) und antwortet „Ich weiß es nicht“, wenn das Ergebnis unsicher ist. Orientierungshilfe: Bitte mit dem Schlüssel unten abgleichen.</string>
     <string name="photo_tier_probable">wahrscheinlich</string>
     <string name="photo_tier_possible">möglich</string>
     <string name="photo_tier_unsure">ich weiß es nicht</string>

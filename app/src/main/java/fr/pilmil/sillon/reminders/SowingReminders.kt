@@ -22,6 +22,7 @@ import fr.pilmil.sillon.R
 import fr.pilmil.sillon.data.GardenFile
 import fr.pilmil.sillon.data.GardenRepository
 import fr.pilmil.sillon.data.SillonPrefs
+import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.engine.DashboardPlanner
 import fr.pilmil.sillon.engine.FrostEngine
 import fr.pilmil.sillon.model.todayLocalDate
@@ -85,7 +86,7 @@ class SowingReminderWorker(context: Context, params: WorkerParameters) : Corouti
             todayLocalDate(),
             FrostEngine(climate = garden.climateFor(prefs.climate)),
         )
-        val names = (plan.sowIndoors + plan.sowOutdoors + plan.transplant).map { it.vegetable.name }.distinct()
+        val names = (plan.sowIndoors + plan.sowOutdoors + plan.transplant).map { it.vegetable.localizedName() }.distinct()
         if (names.isEmpty()) return Result.success()
 
         SowingReminders.ensureChannel(context)

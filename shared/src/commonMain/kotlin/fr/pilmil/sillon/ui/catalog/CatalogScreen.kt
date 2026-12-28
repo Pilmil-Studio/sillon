@@ -56,6 +56,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.VegetableCatalog
+import fr.pilmil.sillon.data.localizedAdvice
+import fr.pilmil.sillon.data.localizedLabel
+import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.incomingBad
@@ -84,6 +87,7 @@ fun CatalogScreen(
         vegetables.filter { plant ->
             val matchesQuery = searchQuery.isBlank() ||
                     plant.name.contains(searchQuery, ignoreCase = true) ||
+                    plant.localizedName().contains(searchQuery, ignoreCase = true) ||
                     plant.latinName.contains(searchQuery, ignoreCase = true)
             val matchesFamily = selectedFamily == null || plant.family == selectedFamily
             val matchesIndoor = !onlyIndoorSuitable || plant.indoorSuitable
@@ -266,7 +270,7 @@ private fun VegetableCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = vegetable.name,
+                        text = vegetable.localizedName(),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
@@ -293,7 +297,7 @@ private fun VegetableCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SillonBadge(
-                    text = vegetable.family.frenchLabel,
+                    text = vegetable.family.localizedLabel(),
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     textColor = MaterialTheme.colorScheme.onSurface,
                 )
@@ -304,7 +308,7 @@ private fun VegetableCard(
                     icon = Icons.Filled.Thermostat,
                 )
                 SillonBadge(
-                    text = vegetable.waterNeed.frenchLabel,
+                    text = vegetable.waterNeed.localizedLabel(),
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     textColor = SillonTheme.colors.synergy,
                     icon = Icons.Filled.WaterDrop,
@@ -330,7 +334,7 @@ private fun VegetableCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = vegetable.advice,
+                        text = vegetable.localizedAdvice(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 20.sp,
@@ -384,14 +388,14 @@ private fun VegetableCard(
                         ) {
                             vegetable.goodCompanions.forEach { companion ->
                                 SillonBadge(
-                                    text = companion.note(companionName(companion.targetPlantId)),
+                                    text = companion.note(companionName(companion.targetPlantId), ownerVegetableId = vegetable.id),
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     textColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
                             goodFromOthers.forEach { (other, companion) ->
                                 SillonBadge(
-                                    text = companion.note(other.name, fromTheirSheet = true),
+                                    text = companion.note(other.localizedName(), ownerVegetableId = other.id, fromTheirSheet = true),
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     textColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
@@ -415,7 +419,7 @@ private fun VegetableCard(
                         ) {
                             vegetable.badCompanions.forEach { bad ->
                                 SillonBadge(
-                                    text = bad.note(companionName(bad.targetPlantId)),
+                                    text = bad.note(companionName(bad.targetPlantId), ownerVegetableId = vegetable.id),
                                     containerColor = SillonTheme.colors.alertContainer,
                                     textColor = SillonTheme.colors.onAlertContainer,
                                     icon = Icons.Filled.Warning,
@@ -423,7 +427,7 @@ private fun VegetableCard(
                             }
                             badFromOthers.forEach { (other, bad) ->
                                 SillonBadge(
-                                    text = bad.note(other.name, fromTheirSheet = true),
+                                    text = bad.note(other.localizedName(), ownerVegetableId = other.id, fromTheirSheet = true),
                                     containerColor = SillonTheme.colors.alertContainer,
                                     textColor = SillonTheme.colors.onAlertContainer,
                                     icon = Icons.Filled.Warning,
@@ -439,4 +443,4 @@ private fun VegetableCard(
 
 /** Nom affiché d'une plante cible, ou son identifiant lisible si elle n'est pas au catalogue. */
 private fun companionName(id: String): String =
-    VegetableCatalog.getById(id)?.name ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    VegetableCatalog.getById(id)?.localizedName() ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }

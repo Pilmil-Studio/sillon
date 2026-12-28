@@ -242,7 +242,7 @@
     <string name="photo_pick">Choose from the gallery</string>
     <string name="photo_busy">Analysing…</string>
     <string name="photo_failed">The photo could not be read. Try again with another image.</string>
-    <string name="photo_disclaimer">Recognises about ten common diseases and pests (downy mildew, powdery mildew, aphids, slugs, Colorado beetle…) and answers “I don’t know” when it is not sure enough. Indicative help, still being improved: confirm it with the key below, it is not a certain diagnosis.</string>
+    <string name="photo_disclaimer">Recognises ten common diseases and pests (downy mildew, powdery mildew, aphids, slugs, Colorado beetle…) and says “I don’t know” when unsure. Indicative aid: cross-check with the symptoms below.</string>
     <string name="photo_tier_probable">likely</string>
     <string name="photo_tier_possible">possible</string>
     <string name="photo_tier_unsure">I don’t know</string>

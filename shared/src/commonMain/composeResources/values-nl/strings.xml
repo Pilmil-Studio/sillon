@@ -242,7 +242,7 @@
     <string name="photo_pick">Kiezen uit de galerij</string>
     <string name="photo_busy">Analyse bezig…</string>
     <string name="photo_failed">De foto kon niet worden gelezen. Probeer het met een andere afbeelding.</string>
-    <string name="photo_disclaimer">Herkent een tiental veelvoorkomende ziekten en plagen (valse meeldauw, echte meeldauw, bladluizen, slakken, coloradokever…) en antwoordt “ik weet het niet” als het niet zeker genoeg is. Indicatieve hulp die voortdurend verbeterd wordt: bevestig met de sleutel hieronder, geen zekere diagnose.</string>
+    <string name="photo_disclaimer">Herkent tien veelvoorkomende ziekten en plagen (valse meeldauw, echte meeldauw, bladluizen, slakken, coloradokever…) en antwoordt “ik weet het niet” bij twijfel. Indicatieve hulp: vergelijk met de sleutel hieronder.</string>
     <string name="photo_tier_probable">waarschijnlijk</string>
     <string name="photo_tier_possible">mogelijk</string>
     <string name="photo_tier_unsure">ik weet het niet</string>

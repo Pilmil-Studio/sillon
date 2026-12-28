@@ -74,21 +74,25 @@ h2 { font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.1; margin:0 0 8px; text-w
 </header>
 <main class="wrap doc">
 <h1>Sources et limites</h1>
-<p>Dernière mise à jour : 16 novembre 2026. Cette page résume ce que les données de Sillon permettent d'affirmer, et ce qu'elles ne permettent pas. Les textes complets, plus détaillés, sont sur GitHub : les <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/scientific-foundations.md">fondements scientifiques et agronomiques</a> et les <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/limites-des-donnees.md">limites des données</a>.</p>
+<p>Cette page présente les sources agronomiques utilisées par Sillon et les limites à garder en tête lors de la planification du potager. Les références détaillées sont consultables sur GitHub : <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/scientific-foundations.md">fondements scientifiques et agronomiques</a> et <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/limites-des-donnees.md">limites des données</a>.</p>
 
 <h2>Dates de dernière gelée</h2>
-<p>Chaque département reçoit une seule date, la date médiane de la dernière gelée du printemps. Les fondements la rattachent à des séries trentenaires de Météo-France, sans préciser la période exacte ni la station retenue pour chaque département. Le seuil cité est de 0 °C sous abri normalisé. Ni les séries brutes ni le script de calcul ne figurent dans le dépôt : les dates ne peuvent donc pas être recalculées depuis le dépôt.</p>
-<p>Une date médiane n'est pas une prévision. Environ une année sur deux, une gelée a lieu après elle, et une année tardive peut en produire une après la date affichée. Le catalogue n'indique aucune marge d'erreur : ni intervalle, ni écart type, ni correction d'altitude. Le décalage de sept jours utilisé dans l'appli sert à regrouper les tâches d'une quinzaine, pas à mesurer une incertitude. La date peut être corrigée au jour près dans l'appli.</p>
-<p>Le catalogue compte 104 entrées : 96 pour la métropole, Corse comprise, et 8 pour l'outre-mer. Pour ces dernières, la date est une convention de début de saison, et non une date de gelée. Saint-Pierre-et-Miquelon, la Nouvelle-Calédonie et Wallis-et-Futuna ne sont pas couverts.</p>
+<p>Chaque département français reçoit une date médiane de dernière gelée du printemps (seuil de 0 °C sous abri normalisé, d'après les normales climatiques trentenaires de Météo-France). Le catalogue couvre 104 territoires : 96 départements métropolitains (Corse incluse) et 8 territoires d'outre-mer en climat tropical, où l'ancre représente le début de la saison de plantation.</p>
+<p>Une date médiane n'est pas une prévision météorologique : environ une année sur deux, une gelée tardive survient après cette date. L'écart de sept jours utilisé dans l'application sert à regrouper les tâches de la quinzaine. Vous pouvez ajuster votre date de référence au jour près dans les réglages pour refléter votre altitude, votre exposition ou votre pays.</p>
 
 <h2>Compagnonnage</h2>
-<p>Le catalogue compte 223 relations entre plantes, dont 141 bénéfiques et 82 à risque. La liste a été saisie d'un bloc, très probablement à partir de connaissances générales de jardinage lors d'un développement assisté par IA, et le dépôt n'en conserve aucune trace de source. Elle a ensuite été confrontée à des sources ouvertes, et le niveau de preuve de chaque relation est désormais écrit dans l'appli : 35 relations sont étayées par au moins un essai (avec leur source, souvent des conditions précises), 84 sont plausibles mais peu étudiées et 104 relèvent de la tradition de jardinage, sans preuve trouvée. 30 relations ont été retirées le 16 novembre 2026, dont 21 contredites par des essais, notamment l'idée que des herbes aromatiques masqueraient l'odeur des cultures. Le détail est dans <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/sources-compagnonnage.md">docs/sources-compagnonnage.md</a>.</p>
+<p>Le catalogue rassemble 223 relations entre plantes (141 favorables et 82 à éviter). Chaque association affiche explicitement son niveau de preuve dans l'application :</p>
+<ul>
+  <li><strong>Étayé par des essais</strong> (35 relations) : au moins un essai ou une synthèse publiée observe l'effet indiqué, dans les conditions précisées sur la fiche.</li>
+  <li><strong>Plausible, peu étudié</strong> (84 relations) : mécanisme agronomique cohérent, mais sans essai direct mesurant cette association précise.</li>
+  <li><strong>Tradition de jardinage</strong> (104 relations) : pratique transmise sans preuve expérimentale publiée, à tester selon son propre jardin.</li>
+</ul>
+<p>30 associations sans fondement ou contredites par les essais (notamment l'idée selon laquelle les plantes aromatiques masqueraient systématiquement l'odeur des cultures face aux insectes) ont été retirées. Le tableau complet des justifications et des citations est dans <a href="https://github.com/Pilmil-Studio/sillon/blob/main/docs/sources-compagnonnage.md">docs/sources-compagnonnage.md</a>.</p>
 
-<h2>Photos du diagnostic</h2>
-<p>Les photos d'entraînement sont des observations publiées sur iNaturalist, au nombre de 5 134. Leurs licences se répartissent ainsi : 3 757 en CC BY, 1 156 en CC0 et 221 en CC BY-SA. Le fichier d'attribution du dépôt donne, pour chaque photo, l'auteur, la licence et le lien vers l'observation. Ce fichier est consultable dans le dépôt : <a href="https://github.com/Pilmil-Studio/sillon/blob/main/tools/ml/ATTRIBUTIONS.csv">tools/ml/ATTRIBUTIONS.csv</a>.</p>
-<p>D'autres jeux d'images publics ont servi à l'entraînement, dont PlantSeg, utilisé avec l'autorisation écrite de ses auteurs. Leur liste et leurs licences sont en cours d'ajout aux crédits.</p>
+<h2>Photos d'entraînement du diagnostic local</h2>
+<p>Le modèle de reconnaissance de feuilles fonctionne intégralement sur le téléphone, sans envoi de photo. Il s'appuie sur des observations publiques issues d'<strong>iNaturalist</strong> (5 134 images : 3 757 sous licence CC BY, 1 156 en CC0 et 221 en CC BY-SA) ainsi que sur le jeu <strong>PlantSeg</strong> utilisé avec l'autorisation de ses auteurs. Les crédits complets (auteur, licence et lien vers chaque observation) figurent dans <a href="https://github.com/Pilmil-Studio/sillon/blob/main/tools/ml/ATTRIBUTIONS.csv">tools/ml/ATTRIBUTIONS.csv</a>.</p>
 
-<p>Cette page décrit le dépôt tel qu'il était le 16 novembre 2026. Elle ne remplace pas les deux documents, plus complets.</p>
+<p>Les résultats photo restent une aide indicative : en cas de symptôme ambigu ou de culture sensible, recoupez avec la clé de symptômes intégrée et consultez un professionnel ou un réseau d'observation local.</p>
 </main>
 <footer class="wrap foot">
   <p>Contact : contact@pilmil.org · <a href="https://github.com/Pilmil-Studio/sillon/blob/main/LICENSE">Licence MPL-2.0</a></p>

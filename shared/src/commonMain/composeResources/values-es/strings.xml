@@ -243,7 +243,7 @@
     <string name="photo_pick">Elegir de la galería</string>
     <string name="photo_busy">Analizando…</string>
     <string name="photo_failed">No se pudo leer la foto. Inténtelo con otra imagen.</string>
-    <string name="photo_disclaimer">Reconoce una decena de enfermedades y plagas comunes (mildiu, oídio, pulgones, babosas, escarabajo de la patata…) y responde «no lo sé» cuando no está lo bastante seguro. Ayuda orientativa, en mejora continua: confírmela con la clave de abajo, no es un diagnóstico seguro.</string>
+    <string name="photo_disclaimer">Reconoce diez enfermedades y plagas comunes (mildiu, oídio, pulgones, babosas, escarabajo de la patata…) y responde «no lo sé» cuando no es concluyente. Ayuda orientativa: contraste con los síntomas de abajo.</string>
     <string name="photo_tier_probable">probable</string>
     <string name="photo_tier_possible">posible</string>
     <string name="photo_tier_unsure">no lo sé</string>
