@@ -3,6 +3,7 @@
 package fr.pilmil.sillon.ui.dashboard
 
 import fr.pilmil.sillon.data.localizedName
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,10 +38,11 @@ import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.foundation.clickable
 import fr.pilmil.sillon.engine.GardenSeedAutonomy
-import fr.pilmil.sillon.ui.components.SillonOutlinedButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +60,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -485,11 +488,20 @@ fun DashboardScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.semantics { heading() },
                             )
-                            SillonBadge(
-                                text = "${seedAutonomy.autonomyPercent} %",
-                                containerColor = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                                textColor = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(4.dp),
+                                color = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            ) {
+                                Text(
+                                    text = "${seedAutonomy.autonomyPercent} %",
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
                         }
                         AutonomyGaugeCanvas(percent = seedAutonomy.autonomyPercent)
                         Text(
@@ -506,11 +518,19 @@ fun DashboardScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-                        SillonOutlinedButton(
-                            text = stringResource(Res.string.seedbank_open_button),
-                            icon = Icons.Filled.Spa,
+                        OutlinedButton(
                             onClick = onOpenSeedBank,
-                        )
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize(),
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                        ) {
+                            Icon(Icons.Filled.Spa, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(Res.string.seedbank_open_button))
+                        }
                     }
                 }
             }

@@ -204,9 +204,19 @@ class GardenStore(private val storage: PlatformGardenStorage) {
     }
 
     fun addSeedLot(lot: SeedLot): GardenUpdate = mutate { current ->
-        val id = lot.id.ifBlank { "seed_${nowEpochMillis()}" }
-        val normalized = lot.copy(id = id, vegetableId = VegetableCatalog.canonicalId(lot.vegetableId))
-        current.copy(seedLots = listOf(normalized) + current.seedLots.filterNot { it.id == id })
+        val id = lot.id.ifBlank { "seed_${nowEpochMillis()}" }.take(64)
+        val normalized = lot.copy(
+            id = id,
+            vegetableId = VegetableCatalog.canonicalId(lot.vegetableId),
+            varietyName = lot.varietyName.trim().take(GardenCodec.MAX_SEED_VARIETY_CHARS),
+            harvestYear = lot.harvestYear.coerceIn(1990, 2100),
+            quantityNote = lot.quantityNote.trim().take(GardenCodec.MAX_SEED_QTY_CHARS),
+            germinationRatePercent = lot.germinationRatePercent?.coerceIn(0, 100),
+            notes = lot.notes.trim().take(GardenCodec.MAX_SEED_NOTES_CHARS),
+        )
+        val updated = (listOf(normalized) + current.seedLots.filterNot { it.id == id })
+            .take(GardenCodec.MAX_SEED_LOTS)
+        current.copy(seedLots = updated)
     }
 
     fun removeSeedLot(lotId: String): GardenUpdate = mutate { current ->

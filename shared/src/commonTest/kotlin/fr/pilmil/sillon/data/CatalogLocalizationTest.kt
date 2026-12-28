@@ -53,6 +53,22 @@ class CatalogLocalizationTest {
     }
 
     @Test
+    fun allVegetablesHaveEnglishSeedSavingAdvice() {
+        for (veg in VegetableCatalog.ALL_VEGETABLES) {
+            val profile = SeedSavingCatalog.forVegetable(veg)
+            val enStage = profile.localizedHarvestStage("en")
+            val enMethod = profile.localizedExtractionMethod("en")
+            val enTip = profile.localizedStorageTip("en")
+            assertTrue(enStage.isNotBlank() && enStage != profile.harvestStage, "${veg.id} harvestStage not localized")
+            assertTrue(enMethod.isNotBlank() && enMethod != profile.extractionMethod, "${veg.id} extractionMethod not localized")
+            assertTrue(enTip.isNotBlank() && enTip != profile.storageTip, "${veg.id} storageTip not localized")
+            assertEquals(profile.harvestStage, profile.localizedHarvestStage("fr"))
+        }
+        val zucchini = SeedSavingCatalog.getById("courgette")!!
+        assertTrue(zucchini.localizedHarvestStage("en").contains("toxic", ignoreCase = true))
+    }
+
+    @Test
     fun nonFrenchLocalesFallBackToEnglishCatalog() {
         val tomato = VegetableCatalog.TOMATE
         assertEquals("Tomato", tomato.localizedName("en"))

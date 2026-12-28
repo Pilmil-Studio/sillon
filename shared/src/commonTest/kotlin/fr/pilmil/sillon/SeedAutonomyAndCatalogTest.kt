@@ -1,5 +1,6 @@
 package fr.pilmil.sillon
 
+import fr.pilmil.sillon.data.GardenCodec
 import fr.pilmil.sillon.data.GardenLoad
 import fr.pilmil.sillon.data.GardenStore
 import fr.pilmil.sillon.data.PlatformGardenStorage
@@ -162,12 +163,68 @@ class SeedAutonomyAndCatalogTest {
 
     @Test
     fun heirloomVarietiesContainOnlyCleanCultivarNames() {
+        val dupFailures = mutableListOf<String>()
         for (veg in VegetableCatalog.ALL_VEGETABLES) {
             for (variety in veg.heirloomVarieties) {
                 assertFalse(variety.contains("F1", ignoreCase = true), "${veg.id}: $variety")
                 assertFalse(variety.contains("éviter", ignoreCase = true), "${veg.id}: $variety")
+                assertFalse(variety.equals("Orilia", ignoreCase = true), "${veg.id}: $variety")
+            }
+            if (veg.heirloomVarieties.size != veg.heirloomVarieties.toSet().size) {
+                dupFailures += veg.id
             }
         }
+        assertTrue(dupFailures.isEmpty(), "Duplicate heirloom varieties: $dupFailures")
+        assertFalse(VegetableCatalog.getById("potimarron")!!.heirloomVarieties.contains("Musquée de Provence"))
+        assertTrue(VegetableCatalog.getById("courge_butternut")!!.heirloomVarieties.contains("Musquée de Provence"))
+        assertFalse(VegetableCatalog.getById("chicoree")!!.heirloomVarieties.contains("Pain de Sucre"))
+    }
+
+    @Test
+    fun addSeedLotClampsTextFieldsAndCapsLotsSoExportsRemainValid() {
+        val mem = object : PlatformGardenStorage {
+            private var data: String? = null
+            override fun exists(): Boolean = data != null
+            override fun readText(): String? = data
+            override fun writeTextAtomic(content: String): Boolean {
+                data = content
+                return true
+            }
+            override fun quarantineCorrupt() {
+                data = null
+            }
+        }
+        val store = GardenStore(mem)
+        store.load()
+
+        val oversize = store.addSeedLot(
+            SeedLot(
+                id = "s-long",
+                vegetableId = "tomate",
+                varietyName = "v".repeat(200),
+                harvestYear = 2500,
+                quantityNote = "q".repeat(120),
+                germinationRatePercent = 140,
+                notes = "n".repeat(700),
+            ),
+        )
+        val saved = oversize.garden.seedLots.single()
+        assertEquals(GardenCodec.MAX_SEED_VARIETY_CHARS, saved.varietyName.length)
+        assertEquals(GardenCodec.MAX_SEED_QTY_CHARS, saved.quantityNote.length)
+        assertEquals(GardenCodec.MAX_SEED_NOTES_CHARS, saved.notes.length)
+        assertEquals(2100, saved.harvestYear)
+        assertEquals(100, saved.germinationRatePercent)
+
+        val decoded = GardenCodec.decodeAndValidate(GardenCodec.encode(oversize.garden))
+        assertEquals(saved, decoded.seedLots.single())
+
+        var latest = oversize
+        for (i in 1..GardenCodec.MAX_SEED_LOTS + 5) {
+            latest = store.addSeedLot(SeedLot(id = "lot-$i", vegetableId = "laitue", harvestYear = 2026))
+        }
+        assertEquals(GardenCodec.MAX_SEED_LOTS, latest.garden.seedLots.size)
+        val decodedCap = GardenCodec.decodeAndValidate(GardenCodec.encode(latest.garden))
+        assertEquals(GardenCodec.MAX_SEED_LOTS, decodedCap.seedLots.size)
     }
 
     @Test

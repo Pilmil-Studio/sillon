@@ -191,7 +191,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
             try {
                 camera.launch(photoUri)
             } catch (_: ActivityNotFoundException) {
-                failed = true
+                if (addingSecondView && verdict != null) {
+                    secondViewFailed = true
+                } else {
+                    failed = true
+                }
+                addingSecondView = false
             }
         }
     }
@@ -213,7 +218,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
             try {
                 camera.launch(photoUri)
             } catch (_: ActivityNotFoundException) {
-                failed = true
+                if (addingSecondView && verdict != null) {
+                    secondViewFailed = true
+                } else {
+                    failed = true
+                }
+                addingSecondView = false
             }
         }
     }

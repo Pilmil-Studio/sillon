@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +29,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,10 +61,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.pilmil.sillon.data.GardenCodec
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
+import fr.pilmil.sillon.data.localizedExtractionMethod
+import fr.pilmil.sillon.data.localizedHarvestStage
 import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.engine.SeedAutonomyEngine
 import fr.pilmil.sillon.engine.SeedViabilityStatus
@@ -72,9 +80,6 @@ import fr.pilmil.sillon.model.SeedLotOrigin
 import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.todayLocalDate
 import fr.pilmil.sillon.shared.resources.*
-import fr.pilmil.sillon.ui.components.SillonBadge
-import fr.pilmil.sillon.ui.components.SillonButton
-import fr.pilmil.sillon.ui.components.SillonStepper
 import fr.pilmil.sillon.ui.components.VegetableIcon
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -364,11 +369,18 @@ fun SeedBankModalSheet(
             }
 
             item {
-                SillonButton(
-                    text = stringResource(Res.string.seedbank_add_button),
-                    icon = Icons.Filled.Add,
+                Button(
                     onClick = { pickingVegetable = true },
-                )
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize(),
+                    shape = RoundedCornerShape(4.dp),
+                    elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                    Text(stringResource(Res.string.seedbank_add_button))
+                }
             }
 
             if (assessments.isEmpty()) {
@@ -472,7 +484,20 @@ fun SeedBankModalSheet(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    SillonBadge(text = badgeText, containerColor = badgeContainer, textColor = badgeTextColor)
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = badgeContainer,
+                                        border = BorderStroke(1.dp, badgeTextColor.copy(alpha = 0.35f)),
+                                    ) {
+                                        Text(
+                                            text = badgeText,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = badgeTextColor,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                    }
                                 }
                             }
                             IconButton(
@@ -524,12 +549,12 @@ fun HarvestSeedDialog(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = profile.harvestStage,
+                    text = profile.localizedHarvestStage(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = profile.extractionMethod,
+                    text = profile.localizedExtractionMethod(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -571,23 +596,57 @@ fun HarvestSeedDialog(
                 }
                 OutlinedTextField(
                     value = variety,
-                    onValueChange = { variety = it },
+                    onValueChange = { variety = it.take(GardenCodec.MAX_SEED_VARIETY_CHARS) },
                     label = { Text(stringResource(Res.string.seedbank_variety_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(4.dp),
                 )
-                SillonStepper(
-                    value = year,
-                    onValueChange = { year = it },
-                    min = 2000,
-                    max = currentYear + 1,
-                    label = stringResource(Res.string.seedbank_year_label),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val yearLabel = stringResource(Res.string.seedbank_year_label)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = yearLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(4.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            IconButton(
+                                onClick = { if (year > 2000) year -= 1 },
+                                enabled = year > 2000,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
+                                Icon(Icons.Filled.Remove, contentDescription = "$yearLabel - 1")
+                            }
+                            Text(
+                                text = year.toString(),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            IconButton(
+                                onClick = { if (year < currentYear + 1) year += 1 },
+                                enabled = year < currentYear + 1,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = "$yearLabel + 1")
+                            }
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = quantity,
-                    onValueChange = { quantity = it },
+                    onValueChange = { quantity = it.take(GardenCodec.MAX_SEED_QTY_CHARS) },
                     label = { Text(stringResource(Res.string.seedbank_quantity_label)) },
                     placeholder = { Text(stringResource(Res.string.seedbank_quantity_hint)) },
                     singleLine = true,

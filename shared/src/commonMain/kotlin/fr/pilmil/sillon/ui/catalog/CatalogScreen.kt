@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.data.localizedAdvice
+import fr.pilmil.sillon.data.localizedExtractionMethod
+import fr.pilmil.sillon.data.localizedHarvestStage
 import fr.pilmil.sillon.data.localizedLabel
 import fr.pilmil.sillon.data.localizedName
 import fr.pilmil.sillon.model.BotanicalFamily
@@ -443,7 +445,7 @@ private fun VegetableCard(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${seedProfile.harvestStage} ${seedProfile.extractionMethod}",
+                        text = "${seedProfile.localizedHarvestStage()} ${seedProfile.localizedExtractionMethod()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 19.sp,

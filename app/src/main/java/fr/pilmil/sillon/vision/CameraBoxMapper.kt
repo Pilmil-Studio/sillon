@@ -21,12 +21,14 @@ data class MappedBox(
  */
 object CameraBoxMapper {
 
+    internal fun normalizeRotationDegrees(rotationDegrees: Int): Int = ((rotationDegrees % 360) + 360) % 360
+
     /**
      * Fait pivoter [bitmap] selon [rotationDegrees] (0, 90, 180, 270) pour l'aligner avec
      * l'orientation affichée avant de le passer au détecteur.
      */
     fun rotateBitmap(bitmap: Bitmap, rotationDegrees: Int): Bitmap {
-        val normalized = ((rotationDegrees % 360) + 360) % 360
+        val normalized = normalizeRotationDegrees(rotationDegrees)
         if (normalized == 0) return bitmap
         val matrix = Matrix().apply { postRotate(normalized.toFloat()) }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)

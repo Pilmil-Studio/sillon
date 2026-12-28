@@ -45,6 +45,17 @@ class CameraBoxMapperTest {
     }
 
     @Test
+    fun normalizeRotationDegreesHandlesMultiplesAndNegatives() {
+        assertEquals(0, CameraBoxMapper.normalizeRotationDegrees(0))
+        assertEquals(90, CameraBoxMapper.normalizeRotationDegrees(90))
+        assertEquals(180, CameraBoxMapper.normalizeRotationDegrees(180))
+        assertEquals(270, CameraBoxMapper.normalizeRotationDegrees(270))
+        assertEquals(0, CameraBoxMapper.normalizeRotationDegrees(360))
+        assertEquals(270, CameraBoxMapper.normalizeRotationDegrees(-90))
+        assertEquals(90, CameraBoxMapper.normalizeRotationDegrees(450))
+    }
+
+    @Test
     fun invalidDimensionsReturnNull() {
         val box = DetectedBox(0.1f, 0.1f, 0.9f, 0.9f, score = 0.8f, classIndex = 0)
         assertNull(CameraBoxMapper.mapFillCenter(box, 0, 640, 1080f, 1920f))

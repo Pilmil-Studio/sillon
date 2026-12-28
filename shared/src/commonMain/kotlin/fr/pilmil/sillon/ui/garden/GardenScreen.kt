@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -58,6 +59,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -406,9 +408,7 @@ fun GardenScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-                            SillonOutlinedButton(
-                                text = stringResource(Res.string.garden_empty_starter_button),
-                                icon = Icons.Filled.Eco,
+                            OutlinedButton(
                                 onClick = {
                                     val starter = if (garden.environment == GrowingEnvironment.INDOOR) {
                                         listOf("basilic", "persil", "laitue", "radis")
@@ -428,7 +428,17 @@ fun GardenScreen(
                                         }
                                     }
                                 },
-                            )
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Icon(Icons.Filled.Eco, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(Res.string.garden_empty_starter_button))
+                            }
                         }
                     }
                 }
@@ -676,15 +686,22 @@ fun GardenScreen(
                                         )
                                     }
                                 }
-                                SillonOutlinedButton(
-                                    text = stringResource(Res.string.garden_slot_harvest_seeds),
-                                    icon = Icons.Filled.Add,
+                                OutlinedButton(
                                     onClick = {
                                         harvestingSeedVeg = currentVeg to activeParcel.id
                                         selectedSlotCoord = null
                                     },
-                                    modifier = Modifier.weight(1f),
-                                )
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize(),
+                                    shape = RoundedCornerShape(4.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(Res.string.garden_slot_harvest_seeds))
+                                }
                             }
                         }
 

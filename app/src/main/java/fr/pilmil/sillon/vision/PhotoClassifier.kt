@@ -97,8 +97,7 @@ class PhotoClassifier private constructor(
         val cropped = LeafDetector.cropWithMargin(bitmap, box)
         val cropProbs = classifySingleProbs(cropped) ?: return PhotoAnalysis(fullVerdict, fullProbs, box, usedCrop = false)
         val cropVerdict = PhotoDiagnosis.interpret(cropProbs, spec, plantFamily)
-        val bestVerdict = selectBestVerdict(fullVerdict, cropVerdict)
-        val usedCrop = bestVerdict === cropVerdict
+        val (bestVerdict, usedCrop) = selectBestVerdictWithOrigin(fullVerdict, cropVerdict)
         val bestProbs = if (usedCrop) cropProbs else fullProbs
         return PhotoAnalysis(bestVerdict, bestProbs, box, usedCrop = usedCrop)
     }
@@ -147,23 +146,27 @@ class PhotoClassifier private constructor(
             is PhotoVerdict.Unsure -> verdict.confidence
         }
 
-        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict {
+        internal fun selectBestVerdictWithOrigin(full: PhotoVerdict, cropped: PhotoVerdict): Pair<PhotoVerdict, Boolean> {
             if (full is PhotoVerdict.Unsure && cropped is PhotoVerdict.Unsure) {
                 val cropAddsUnsupportedLeads = full.leads.isEmpty() && cropped.leads.isNotEmpty()
-                val selected = if (cropped.confidence > full.confidence && !cropAddsUnsupportedLeads) cropped else full
-                return selected.copy(healthyPossible = full.healthyPossible || cropped.healthyPossible)
+                val chooseCrop = cropped.confidence > full.confidence && !cropAddsUnsupportedLeads
+                val selected = if (chooseCrop) cropped else full
+                return selected.copy(healthyPossible = full.healthyPossible || cropped.healthyPossible) to chooseCrop
             }
-            if (cropped is PhotoVerdict.Unsure || verdictScore(cropped) <= verdictScore(full)) return full
+            if (cropped is PhotoVerdict.Unsure || verdictScore(cropped) <= verdictScore(full)) return full to false
             val fullSuggestsHealthy = full is PhotoVerdict.Healthy || full is PhotoVerdict.Unsure && full.healthyPossible
             val fullAbstains = full is PhotoVerdict.Unsure && full.leads.isEmpty()
             if (cropped is PhotoVerdict.Disease && (fullSuggestsHealthy || fullAbstains)) {
-                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy)
+                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy) to true
             }
             if (full is PhotoVerdict.Disease && cropped is PhotoVerdict.Healthy) {
-                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true)
+                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true) to true
             }
-            return cropped
+            return cropped to true
         }
+
+        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict =
+            selectBestVerdictWithOrigin(full, cropped).first
 
         fun isAvailable(context: Context): Boolean =
             runCatching { context.assets.list("models")?.contains("sillon_disease.tflite") == true }.getOrDefault(false)
