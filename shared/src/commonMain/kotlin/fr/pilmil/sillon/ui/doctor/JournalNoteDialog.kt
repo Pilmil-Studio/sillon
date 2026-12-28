@@ -3,7 +3,6 @@ package fr.pilmil.sillon.ui.doctor
 import fr.pilmil.sillon.data.localizedName
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -77,6 +76,8 @@ fun JournalNoteDialog(
 
     if (noted == null) {
         AlertDialog(
+            shape = RoundedCornerShape(4.dp),
+            tonalElevation = 0.dp,
             onDismissRequest = onCancel,
             title = {
                 Text(
@@ -128,6 +129,8 @@ fun JournalNoteDialog(
         )
     } else {
         AlertDialog(
+            shape = RoundedCornerShape(4.dp),
+            tonalElevation = 0.dp,
             onDismissRequest = { onDone(noted) },
             title = {
                 Text(
