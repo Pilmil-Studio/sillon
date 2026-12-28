@@ -522,6 +522,7 @@ fun DashboardScreen(
                                 stringResource(Res.string.seedbank_dashboard_hint)
                             },
                             style = MaterialTheme.typography.bodySmall,
+                            fontFamily = if (seedAutonomy.lotsToResowSoon.isNotEmpty()) FontFamily.Monospace else null,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
