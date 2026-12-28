@@ -62,8 +62,10 @@ object IosFollowUpReminders {
                             val sameTime = matches(existing, due)
                             val at = FollowUpSchedule.triggerAt(due, now, alreadyScheduled = sameTime) ?: return@forEach
                             kept += id
-                            if (!sameTime || (at > now && existing?.content?.userInfo?.get("followUpEntryId") == null)) {
-                                schedule(center, garden, entry, at)
+                            val expected = notificationText(garden, entry)
+                            val sameText = existing?.content?.title == expected.first && existing.content.body == expected.second
+                            if (!sameTime || (at > now && (!sameText || existing?.content?.userInfo?.get("followUpEntryId") == null))) {
+                                schedule(center, entry, at, expected)
                             }
                         }
                         val obsolete = pending.keys - kept
@@ -74,14 +76,7 @@ object IosFollowUpReminders {
         }
     }
 
-    private fun matches(request: UNNotificationRequest?, day: LocalDate): Boolean {
-        val date = (request?.trigger as? UNCalendarNotificationTrigger)?.dateComponents ?: return false
-        return date.year == day.year.toLong() && date.month == day.monthNumber.toLong() &&
-            date.day == day.dayOfMonth.toLong() && date.hour == FollowUpSchedule.time.hour.toLong() &&
-            date.minute == FollowUpSchedule.time.minute.toLong()
-    }
-
-    private fun schedule(center: UNUserNotificationCenter, garden: Garden, entry: DiagnosticJournalEntry, at: LocalDateTime) {
+    private fun notificationText(garden: Garden, entry: DiagnosticJournalEntry): Pair<String, String> {
         val language = NSLocale.preferredLanguages.firstOrNull() as? String
         val strings = textFor(language)
         val subject = DiagnosticJournalLocation.formatFollowUpSubject(
@@ -90,9 +85,25 @@ object IosFollowUpReminders {
             parcelName = DiagnosticJournalLocation.parcelNameFor(garden, entry.parcelId),
             slotLabel = slotLabelFor(language, entry.row + 1, entry.col + 1),
         )
+        return strings.first to strings.second.replace("%s", subject)
+    }
+
+    private fun matches(request: UNNotificationRequest?, day: LocalDate): Boolean {
+        val date = (request?.trigger as? UNCalendarNotificationTrigger)?.dateComponents ?: return false
+        return date.year == day.year.toLong() && date.month == day.monthNumber.toLong() &&
+            date.day == day.dayOfMonth.toLong() && date.hour == FollowUpSchedule.time.hour.toLong() &&
+            date.minute == FollowUpSchedule.time.minute.toLong()
+    }
+
+    private fun schedule(
+        center: UNUserNotificationCenter,
+        entry: DiagnosticJournalEntry,
+        at: LocalDateTime,
+        text: Pair<String, String>,
+    ) {
         val content = UNMutableNotificationContent().apply {
-            setTitle(strings.first)
-            setBody(strings.second.replace("%s", subject))
+            setTitle(text.first)
+            setBody(text.second)
             setSound(UNNotificationSound.defaultSound())
             setUserInfo(mapOf("followUpEntryId" to entry.id))
             setThreadIdentifier("$PREFIX${entry.parcelId}.${entry.row}.${entry.col}")

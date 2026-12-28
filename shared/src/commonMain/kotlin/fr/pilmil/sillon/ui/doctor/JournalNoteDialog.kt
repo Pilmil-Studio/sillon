@@ -162,7 +162,7 @@ fun JournalNoteDialog(
                                         role = Role.RadioButton,
                                         onClick = { days = choice },
                                     ),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(4.dp),
                                 color = if (selectedChoice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
                                     1.dp,
@@ -206,7 +206,7 @@ fun JournalNoteDialog(
 private fun SpatialLandmarkChip(location: String, plantName: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(4.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
     ) {
