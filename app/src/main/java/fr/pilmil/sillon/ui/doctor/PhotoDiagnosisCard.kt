@@ -90,8 +90,15 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val context = LocalContext.current
     // Le modèle se charge hors du fil principal ; la carte n'apparaît que s'il est disponible.
     var classifier by remember { mutableStateOf<PhotoClassifier?>(null) }
-    LaunchedEffect(Unit) { classifier = withContext(Dispatchers.IO) { PhotoClassifier.load(context) } }
-    // close() attend la fin d'une éventuelle analyse en cours, puis rend toute analyse suivante « annulée ».
+    LaunchedEffect(context) {
+        var loaded: PhotoClassifier? = null
+        try {
+            withContext(Dispatchers.IO) { loaded = PhotoClassifier.load(context) }
+            classifier = loaded
+        } finally {
+            if (loaded !== classifier) withContext(NonCancellable + Dispatchers.IO) { loaded?.close() }
+        }
+    }
     DisposableEffect(classifier) {
         val active = classifier
         onDispose { active?.close() }

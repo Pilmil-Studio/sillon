@@ -142,8 +142,8 @@ Script reproductible : [`tools/ml/train_sillon.py`](../tools/ml/train_sillon.py)
   qui a une fiche par `HostPlausibility.plausibility` : 1 si la plante est dans les `targetFamilies` de la fiche, si la fiche n'en
   a pas, ou si la cause est à large spectre (oïdium, rouille, botrytis, pucerons, limaces) ; **0,05** sinon (jamais zéro). Puis le vecteur
   est renormalisé. `sain`, `autre`, `hors_sujet` ne sont pas pondérées.
-- Sans contexte (médecin autonome), le comportement est inchangé. Le seuil de confiance (`0.65`) n'a pas été recalé : il a été
-  calibré sans a priori. Le plancher de 0,05 est un choix éditorial, pas une valeur ajustée sur des mesures.
+- L’a priori ordonne les classes. La confiance retenue est le plus petit des scores avant et après pondération. Le seuil du modèle (`0.65`) a été calibré sans a priori. Le plancher de 0,05 est un choix éditorial.
+- Le recadrage peut proposer une piste possible quand il suggère une maladie et que la vue entière évoque une feuille saine. Si les deux vues sont incertaines, le recadrage ne réintroduit pas de piste quand la vue entière n’en donne aucune.
 - L'effet réel n'est pas mesuré faute d'images de terrain dans le dépôt. `tools/ml/eval_host_prior.py` est écrit pour le faire (voir
   `tools/ml/README.md`) ; aucun résultat n'est annoncé ici.
 

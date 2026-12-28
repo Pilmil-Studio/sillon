@@ -59,19 +59,19 @@ class PhotoDiagnosisTest {
     @Test
     fun belowThresholdGivesLeadsInsteadOfAnAnswer() {
         val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.1f, 0.45f, 0.05f, 0.35f, 0.05f), spec)
-        assertEquals(PhotoVerdict.Unsure(listOf("mildiou" to 0.45f, "alternariose" to 0.35f)), verdict)
+        assertEquals(PhotoVerdict.Unsure(listOf("mildiou" to 0.45f, "alternariose" to 0.35f), 0.45f), verdict)
     }
 
     @Test
     fun uncertainHealthyLeafDoesNotPromoteTheRunnerUpDisease() {
         val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.45f, 0.4f, 0.05f, 0.05f, 0.05f), spec)
-        assertEquals(PhotoVerdict.Unsure(emptyList(), healthyPossible = true), verdict)
+        assertEquals(PhotoVerdict.Unsure(emptyList(), 0.45f, healthyPossible = true), verdict)
     }
 
     @Test
     fun healthyCanRemainPossibleAlongsideADiseaseLead() {
         val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.35f, 0.5f, 0.05f, 0.05f, 0.05f), spec)
-        assertEquals(PhotoVerdict.Unsure(listOf("mildiou" to 0.5f), healthyPossible = true), verdict)
+        assertEquals(PhotoVerdict.Unsure(listOf("mildiou" to 0.5f), 0.5f, healthyPossible = true), verdict)
     }
 
     @Test
@@ -79,14 +79,14 @@ class PhotoDiagnosisTest {
         val probabilities = floatArrayOf(0.1f, 0.35f, 0f, 0f, 0.55f)
         val offTopicSpec = spec.copy(classes = spec.classes.dropLast(1) + PhotoModelSpec.ModelClass("hors_sujet"))
         for (description in listOf(spec, offTopicSpec)) {
-            assertEquals(PhotoVerdict.Unsure(emptyList()), PhotoDiagnosis.interpret(probabilities, description))
+            assertEquals(PhotoVerdict.Unsure(emptyList(), 0.55f), PhotoDiagnosis.interpret(probabilities, description))
         }
     }
 
     @Test
     fun otherProblemNeverPretendsToKnow() {
         val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.02f, 0.03f, 0.02f, 0.03f, 0.9f), spec)
-        assertEquals(PhotoVerdict.Unsure(emptyList()), verdict)
+        assertEquals(PhotoVerdict.Unsure(emptyList(), 0.9f), verdict)
     }
 
     @Test

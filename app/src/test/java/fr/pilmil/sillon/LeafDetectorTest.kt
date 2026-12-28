@@ -74,15 +74,32 @@ class LeafDetectorTest {
 
     @Test
     fun selectBestVerdict_prefersConfidentCropOverUnsureFull() {
-        val unsure = PhotoVerdict.Unsure(leads = listOf("mildiou" to 0.42f))
+        val unsure = PhotoVerdict.Unsure(leads = listOf("mildiou" to 0.42f), confidence = 0.42f)
         val croppedDisease = PhotoVerdict.Disease(catalogId = "mildiou", confidence = 0.78f)
         assertEquals(croppedDisease, PhotoClassifier.selectBestVerdict(unsure, croppedDisease))
     }
 
     @Test
-    fun uncertainCropKeepsTheHealthyPossibilityFromTheFullPhoto() {
-        val full = PhotoVerdict.Unsure(emptyList(), healthyPossible = true)
-        val cropped = PhotoVerdict.Unsure(listOf("mildiou" to 0.4f))
-        assertEquals(cropped.copy(healthyPossible = true), PhotoClassifier.selectBestVerdict(full, cropped))
+    fun uncertainCropDoesNotAddDiseaseLeadsWhenTheFullViewAbstains() {
+        val crop = PhotoVerdict.Unsure(listOf("mildiou" to 0.55f), 0.55f)
+        for (healthyPossible in listOf(false, true)) {
+            val full = PhotoVerdict.Unsure(emptyList(), 0.45f, healthyPossible)
+            assertEquals(full, PhotoClassifier.selectBestVerdict(full, crop))
+        }
+    }
+
+    @Test
+    fun confidentCropDoesNotRemoveTheHealthyPossibility() {
+        val crop = PhotoVerdict.Disease("mildiou", 0.8f)
+        val full = PhotoVerdict.Unsure(emptyList(), 0.45f, healthyPossible = true)
+        val expected = PhotoVerdict.Unsure(listOf("mildiou" to 0.8f), 0.8f, healthyPossible = true)
+        assertEquals(expected, PhotoClassifier.selectBestVerdict(full, crop))
+        assertEquals(expected, PhotoClassifier.selectBestVerdict(PhotoVerdict.Healthy(0.75f), crop))
+    }
+
+    @Test
+    fun confidentCropCannotOverrideStrongerAbstentionFromTheFullView() {
+        val full = PhotoVerdict.Unsure(emptyList(), 0.9f)
+        assertEquals(full, PhotoClassifier.selectBestVerdict(full, PhotoVerdict.Disease("mildiou", 0.8f)))
     }
 }

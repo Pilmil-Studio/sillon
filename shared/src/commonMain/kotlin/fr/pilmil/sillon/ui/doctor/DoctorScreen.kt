@@ -110,11 +110,14 @@ fun DoctorScreen(
     val others = if (showOthers) ranked.others else emptyList()
 
     val listState = rememberLazyListState()
-    var scrollTarget by remember { mutableStateOf<Int?>(null) }
+    var scrollTarget by remember { mutableStateOf<DoctorScrollRequest?>(null) }
     LaunchedEffect(scrollTarget) {
-        val index = scrollTarget ?: return@LaunchedEffect
-        listState.animateScrollToItem(index)
-        scrollTarget = null
+        val request = scrollTarget ?: return@LaunchedEffect
+        try {
+            listState.animateScrollToItem(request.index)
+        } finally {
+            if (scrollTarget === request) scrollTarget = null
+        }
     }
     val contextItems = if (context != null) 1 else 0
     val photoItems = if (photoDiagnosisContent != null) 1 else 0
@@ -176,12 +179,12 @@ fun DoctorScreen(
                     }
                     if (index >= 0) {
                         manualKeyOpened = true
-                        scrollTarget = index
+                        scrollTarget = DoctorScrollRequest(index)
                     }
                 },
                 {
                     manualKeyOpened = true
-                    scrollTarget = keyStartIndex
+                    scrollTarget = DoctorScrollRequest(keyStartIndex)
                 },
                 context?.family,
             )
@@ -327,6 +330,8 @@ fun DoctorScreen(
 }
 
 /** Ce que la personne note : une cause du catalogue, ou null pour « cause incertaine ». */
+private class DoctorScrollRequest(val index: Int)
+
 private class NoteTarget(val disease: Disease?)
 
 /** Carte de contexte : la plante, l'emplacement, la mise en place et la saison, avec le retour au potager. */

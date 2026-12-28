@@ -52,6 +52,7 @@ sealed interface PhotoVerdict {
      */
     data class Unsure(
         val leads: List<Pair<String, Float>>,
+        val confidence: Float,
         val healthyPossible: Boolean = false,
     ) : PhotoVerdict
 }
@@ -145,15 +146,15 @@ object PhotoDiagnosis {
         }
         val members = bestClass.groupMembers.orEmpty()
         if (members.isNotEmpty() && confidence >= MIN_LEAD) {
-            return PhotoVerdict.Unsure(members.map { it to confidence / members.size }, healthyPossible)
+            return PhotoVerdict.Unsure(members.map { it to confidence / members.size }, confidence, healthyPossible)
         }
         if (bestClass.catalogId == null || bestClass.label == HEALTHY_LABEL) {
-            return PhotoVerdict.Unsure(emptyList(), healthyPossible)
+            return PhotoVerdict.Unsure(emptyList(), confidence, healthyPossible)
         }
         val leads = ranked
             .filter { evidence(it) >= MIN_LEAD }
-            .mapNotNull { i -> spec.classes[i].catalogId?.let { it to probabilities[i] } }
-        return PhotoVerdict.Unsure(leads, healthyPossible)
+            .mapNotNull { i -> spec.classes[i].catalogId?.let { it to evidence(i) } }
+        return PhotoVerdict.Unsure(leads, confidence, healthyPossible)
     }
 
     /**
