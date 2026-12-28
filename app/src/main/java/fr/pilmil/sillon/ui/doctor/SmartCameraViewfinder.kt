@@ -54,8 +54,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,6 +68,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import fr.pilmil.sillon.R
 import fr.pilmil.sillon.shared.resources.*
+import fr.pilmil.sillon.ui.theme.SillonTheme
+import fr.pilmil.sillon.vision.CameraBoxMapper
 import fr.pilmil.sillon.vision.DetectedBox
 import fr.pilmil.sillon.vision.FrameQuality
 import fr.pilmil.sillon.vision.FrameQualityAnalyzer
@@ -90,12 +96,13 @@ fun SmartCameraViewfinder(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val haptics = LocalHapticFeedback.current
     val executor = remember { Executors.newSingleThreadExecutor() }
 
     var quality by remember {
         mutableStateOf(FrameQuality(FrameQualityStatus.WARNING, 0f, 0f, 0f, "Cadrez la feuille au centre"))
     }
-    var liveBox by remember { mutableStateOf<DetectedBox?>(null) }
+    var liveDetection by remember { mutableStateOf<Triple<DetectedBox, Int, Int>?>(null) }
     var leafDetector by remember { mutableStateOf<LeafDetector?>(null) }
     LaunchedEffect(Unit) {
         leafDetector = withContext(Dispatchers.IO) { LeafDetector.load(context) }
@@ -122,6 +129,7 @@ fun SmartCameraViewfinder(
         if (isCapturing) return
         val capture = imageCapture ?: return
         isCapturing = true
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
 
         val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
         capture.takePicture(
@@ -156,6 +164,7 @@ fun SmartCameraViewfinder(
         AndroidView(
             factory = { ctx ->
                 val previewView = PreviewView(ctx).apply {
+                    scaleType = PreviewView.ScaleType.FILL_CENTER
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -198,11 +207,17 @@ fun SmartCameraViewfinder(
                         if (detector != null && now - lastDetectMs >= 500L) {
                             lastDetectMs = now
                             val detected = runCatching {
-                                val bmp = image.toBitmap()
-                                detector.detectBestBox(bmp, minScore = 0.30f)
+                                val raw = image.toBitmap()
+                                val rotated = CameraBoxMapper.rotateBitmap(raw, image.imageInfo.rotationDegrees)
+                                if (rotated !== raw) raw.recycle()
+                                val box = detector.detectBestBox(rotated, minScore = 0.30f)
+                                val w = rotated.width
+                                val h = rotated.height
+                                rotated.recycle()
+                                box?.let { Triple(it, w, h) }
                             }.getOrNull()
                             ContextCompat.getMainExecutor(ctx).execute {
-                                liveBox = detected
+                                liveDetection = detected
                             }
                         }
                         qualityAnalyzer.analyze(image)
@@ -226,27 +241,25 @@ fun SmartCameraViewfinder(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // Cadre de visée central dynamique + boîte YOLO en direct si détectée
+        // Cadre de visée central dynamique + boîte YOLO en direct projetée après rotation et recadrage FILL_CENTER
+        val boxStrokeColor = SillonTheme.colors.synergy
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth(0.78f)
                 .aspectRatio(1f)
-                .border(width = 4.dp, color = frameColor, shape = RoundedCornerShape(20.dp)),
+                .border(width = 4.dp, color = frameColor, shape = RoundedCornerShape(4.dp)),
         )
 
-        liveBox?.let { box ->
+        liveDetection?.let { (box, imgW, imgH) ->
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val left = box.left.coerceIn(0f, 1f) * size.width
-                val top = box.top.coerceIn(0f, 1f) * size.height
-                val w = (box.right.coerceIn(0f, 1f) * size.width - left).coerceAtLeast(0f)
-                val h = (box.bottom.coerceIn(0f, 1f) * size.height - top).coerceAtLeast(0f)
-                if (w > 12f && h > 12f) {
+                val mapped = CameraBoxMapper.mapFillCenter(box, imgW, imgH, size.width, size.height)
+                if (mapped != null && mapped.width > 12f && mapped.height > 12f) {
                     drawRoundRect(
-                        color = Color(0xFF81C784),
-                        topLeft = Offset(left, top),
-                        size = Size(w, h),
-                        cornerRadius = CornerRadius(12f, 12f),
+                        color = boxStrokeColor,
+                        topLeft = Offset(mapped.left, mapped.top),
+                        size = Size(mapped.width, mapped.height),
+                        cornerRadius = CornerRadius(4f, 4f),
                         style = Stroke(width = 5f),
                     )
                 }
@@ -280,8 +293,8 @@ fun SmartCameraViewfinder(
 
                 Surface(
                     color = Color.Black.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.border(1.dp, frameColor.copy(alpha = 0.8f), RoundedCornerShape(20.dp)),
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier.border(1.dp, frameColor.copy(alpha = 0.8f), RoundedCornerShape(4.dp)),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -323,7 +336,7 @@ fun SmartCameraViewfinder(
                     label = stringResource(Res.string.camera_metric_plant),
                     ok = quality.plantCoverage >= 0.25f,
                 )
-                if (liveBox != null) {
+                if (liveDetection != null) {
                     QualityMetricPill(
                         label = stringResource(Res.string.camera_metric_leaf_locked),
                         ok = true,
@@ -413,14 +426,17 @@ private fun frameTipRes(tip: FrameTip): Int = when (tip) {
 
 @Composable
 private fun QualityMetricPill(label: String, ok: Boolean) {
+    val okState = stringResource(Res.string.camera_metric_state_ok)
+    val warnState = stringResource(Res.string.camera_metric_state_warn)
+    val indicatorColor = if (ok) SillonTheme.colors.synergy else SillonTheme.colors.alert
     Surface(
-        color = Color.Black.copy(alpha = 0.65f),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.border(
-            1.dp,
-            if (ok) Color(0xFF66BB6A) else Color(0xFFFFB300),
-            RoundedCornerShape(14.dp),
-        ),
+        color = Color.Black.copy(alpha = 0.72f),
+        shape = RoundedCornerShape(4.dp),
+        modifier = Modifier
+            .border(1.dp, indicatorColor, RoundedCornerShape(4.dp))
+            .semantics(mergeDescendants = true) {
+                stateDescription = if (ok) okState else warnState
+            },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -430,7 +446,7 @@ private fun QualityMetricPill(label: String, ok: Boolean) {
             Icon(
                 imageVector = if (ok) Icons.Filled.Check else Icons.Filled.Warning,
                 contentDescription = null,
-                tint = if (ok) Color(0xFF66BB6A) else Color(0xFFFFB300),
+                tint = indicatorColor,
                 modifier = Modifier.size(12.dp),
             )
             Text(

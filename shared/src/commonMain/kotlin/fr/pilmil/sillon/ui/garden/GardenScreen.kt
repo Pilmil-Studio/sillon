@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,11 +78,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -259,8 +264,8 @@ fun GardenScreen(
                     Surface(
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .clickable(onClick = onOpenSeedBank),
-                        shape = RoundedCornerShape(12.dp),
+                            .clickable(role = Role.Button, onClick = onOpenSeedBank),
+                        shape = RoundedCornerShape(4.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
                     ) {
@@ -378,11 +383,17 @@ fun GardenScreen(
 
             if (activeParcel.slots.none { it.vegetableId != null }) {
                 item {
-                    SillonCard(
-                        backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                        borderColor = MaterialTheme.colorScheme.outline,
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(0.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             Text(
                                 text = stringResource(Res.string.garden_empty_discovery_title),
                                 style = MaterialTheme.typography.titleSmall,
@@ -394,6 +405,7 @@ fun GardenScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                             SillonOutlinedButton(
                                 text = stringResource(Res.string.garden_empty_starter_button),
                                 icon = Icons.Filled.Eco,
@@ -615,22 +627,55 @@ fun GardenScreen(
                                 },
                             )
                             Spacer(modifier = Modifier.height(8.dp))
+                            val haptics = LocalHapticFeedback.current
                             val isSeedBearing = currentSlot?.seedBearing == true
+                            val seedBearingState = stringResource(
+                                if (isSeedBearing) Res.string.garden_slot_seed_bearing_active
+                                else Res.string.garden_slot_seed_bearing_inactive
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                SillonOutlinedButton(
-                                    text = stringResource(
-                                        if (isSeedBearing) Res.string.garden_slot_seed_bearing_on
-                                        else Res.string.garden_slot_seed_bearing_off
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .toggleable(
+                                            value = isSeedBearing,
+                                            role = Role.Switch,
+                                            onValueChange = { next ->
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                onSetSlotSeedBearing(activeParcel.id, row, col, next)
+                                            },
+                                        )
+                                        .semantics { stateDescription = seedBearingState },
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = if (isSeedBearing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                     ),
-                                    icon = Icons.Filled.Spa,
-                                    onClick = {
-                                        onSetSlotSeedBearing(activeParcel.id, row, col, !isSeedBearing)
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Spa,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.garden_slot_seed_bearing_label),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isSeedBearing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
                                 SillonOutlinedButton(
                                     text = stringResource(Res.string.garden_slot_harvest_seeds),
                                     icon = Icons.Filled.Add,

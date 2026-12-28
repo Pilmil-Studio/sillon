@@ -68,7 +68,7 @@ class GardenCodecV4Test {
                   "type": "RAISED_BED_SQUARES",
                   "rows": 2,
                   "cols": 2,
-                  "slots": [{"row": 0, "col": 0, "vegetableId": "oeillet_d_inde"}]
+                  "slots": [{"row": 0, "col": 0, "vegetableId": "oeillet_d_inde", "seedBearing": true}]
                 }
               ],
               "seedLots": [
@@ -105,5 +105,20 @@ class GardenCodecV4Test {
             seedLots = listOf(SeedLot("s1", "tomate", harvestYear = 2025, germinationRatePercent = 120)),
         )
         assertFailsWith<GardenValidationException> { GardenCodec.validate(badGermination) }
+
+        val tooLongVariety = base.copy(
+            seedLots = listOf(SeedLot("s1", "tomate", varietyName = "a".repeat(121), harvestYear = 2025)),
+        )
+        assertFailsWith<GardenValidationException> { GardenCodec.validate(tooLongVariety) }
+
+        val tooLongQuantity = base.copy(
+            seedLots = listOf(SeedLot("s1", "tomate", quantityNote = "b".repeat(81), harvestYear = 2025)),
+        )
+        assertFailsWith<GardenValidationException> { GardenCodec.validate(tooLongQuantity) }
+
+        val tooLongNotes = base.copy(
+            seedLots = listOf(SeedLot("s1", "tomate", notes = "c".repeat(501), harvestYear = 2025)),
+        )
+        assertFailsWith<GardenValidationException> { GardenCodec.validate(tooLongNotes) }
     }
 }

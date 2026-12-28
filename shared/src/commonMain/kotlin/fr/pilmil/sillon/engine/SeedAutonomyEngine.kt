@@ -3,6 +3,7 @@ package fr.pilmil.sillon.engine
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.model.Garden
+import fr.pilmil.sillon.model.PollinationType
 import fr.pilmil.sillon.model.SeedDifficulty
 import fr.pilmil.sillon.model.SeedLot
 import fr.pilmil.sillon.model.SeedSavingProfile
@@ -45,11 +46,19 @@ object SeedAutonomyEngine {
         val expected = profile?.viabilityYears ?: 3
         val age = (currentYear - lot.harvestYear).coerceAtLeast(0)
         val remaining = expected - age
-        val status = when {
-            remaining >= 2 -> SeedViabilityStatus.FRESH
-            remaining == 1 -> SeedViabilityStatus.USE_SOON
-            remaining == 0 -> SeedViabilityStatus.TEST_GERMINATION
-            else -> SeedViabilityStatus.EXPIRED
+        val status = if (profile?.pollination == PollinationType.VEGETATIVE) {
+            when {
+                age == 0 -> SeedViabilityStatus.FRESH
+                age == 1 -> SeedViabilityStatus.USE_SOON
+                else -> SeedViabilityStatus.EXPIRED
+            }
+        } else {
+            when {
+                remaining >= 2 -> SeedViabilityStatus.FRESH
+                remaining == 1 -> SeedViabilityStatus.USE_SOON
+                remaining == 0 -> SeedViabilityStatus.TEST_GERMINATION
+                else -> SeedViabilityStatus.EXPIRED
+            }
         }
         return SeedViabilityAssessment(
             lot = lot,
@@ -80,13 +89,17 @@ object SeedAutonomyEngine {
         val covered = plantedIds.intersect(activeSeedIds)
         val easyToSave = plantedIds
             .filter { id ->
+                val profile = VegetableCatalog.getById(id)?.let(SeedSavingCatalog::forVegetable)
                 id !in activeSeedIds &&
-                    VegetableCatalog.getById(id)?.let(SeedSavingCatalog::forVegetable)?.difficulty == SeedDifficulty.FACILE
+                    profile != null &&
+                    profile.pollination != PollinationType.VEGETATIVE &&
+                    profile.difficulty == SeedDifficulty.FACILE
             }
             .toSet()
 
         val toResow = assessments.filter {
-            it.status == SeedViabilityStatus.USE_SOON || it.status == SeedViabilityStatus.TEST_GERMINATION || it.status == SeedViabilityStatus.EXPIRED
+            it.profile?.pollination != PollinationType.VEGETATIVE &&
+                (it.status == SeedViabilityStatus.USE_SOON || it.status == SeedViabilityStatus.TEST_GERMINATION || it.status == SeedViabilityStatus.EXPIRED)
         }.sortedBy { it.remainingYears }
 
         val percent = if (plantedIds.isEmpty()) 0 else ((covered.size * 100) / plantedIds.size).coerceIn(0, 100)

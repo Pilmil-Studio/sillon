@@ -32,6 +32,7 @@ data class PhotoAnalysis(
     val verdict: PhotoVerdict,
     val rawProbabilities: FloatArray,
     val detectedBox: DetectedBox?,
+    val usedCrop: Boolean = false,
 )
 
 sealed interface PhotoDetailedResult {
@@ -91,14 +92,15 @@ class PhotoClassifier private constructor(
         val fullVerdict = PhotoDiagnosis.interpret(fullProbs, spec, plantFamily)
         val box = leafDetector?.detectBestBox(bitmap)
         if (box == null || box.area >= 0.85f) {
-            return PhotoAnalysis(fullVerdict, fullProbs, box)
+            return PhotoAnalysis(fullVerdict, fullProbs, box, usedCrop = false)
         }
         val cropped = LeafDetector.cropWithMargin(bitmap, box)
-        val cropProbs = classifySingleProbs(cropped) ?: return PhotoAnalysis(fullVerdict, fullProbs, box)
+        val cropProbs = classifySingleProbs(cropped) ?: return PhotoAnalysis(fullVerdict, fullProbs, box, usedCrop = false)
         val cropVerdict = PhotoDiagnosis.interpret(cropProbs, spec, plantFamily)
         val bestVerdict = selectBestVerdict(fullVerdict, cropVerdict)
-        val bestProbs = if (bestVerdict === cropVerdict) cropProbs else fullProbs
-        return PhotoAnalysis(bestVerdict, bestProbs, box)
+        val usedCrop = bestVerdict === cropVerdict
+        val bestProbs = if (usedCrop) cropProbs else fullProbs
+        return PhotoAnalysis(bestVerdict, bestProbs, box, usedCrop = usedCrop)
     }
 
     private fun classifySingleProbs(bitmap: Bitmap): FloatArray? {

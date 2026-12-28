@@ -18,6 +18,7 @@ object SeedSavingCatalog {
 
     private const val SOURCE_EXTENSION_SSE = "Iowa State / Colorado State Extension & Seed Savers Exchange"
     private const val SOURCE_VEGETATIVE = "Multiplication végétative (tubercules, caïeux, éclats ou boutures) — ITAB / INRAE"
+    private const val SOURCE_FAMILY_DEFAULT = "Repère général par famille botanique"
 
     private val SPECIFIC_PROFILES: Map<String, SeedSavingProfile> = listOf(
         // Solanacées autogames faciles (tomate, tomate cerise, piment, poivron)
@@ -385,6 +386,54 @@ object SeedSavingCatalog {
             storageTip = "2 ans au sec et au frais.",
             source = SOURCE_EXTENSION_SSE,
         ),
+        SeedSavingProfile(
+            vegetableId = "chouchou",
+            pollination = PollinationType.VEGETATIVE,
+            difficulty = SeedDifficulty.FACILE,
+            viabilityYears = 1,
+            isolationMeters = 0,
+            minSeedPlants = 1,
+            harvestStage = "Laisser le fruit mûrir à cœur jusqu'au début de germination naturelle à l'apex.",
+            extractionMethod = "Conserver le fruit entier (la graine ne se sèche pas) dans un endroit frais, aéré et hors gel puis le planter à moitié enterré.",
+            storageTip = "À replanter à la saison suivante (fruit entier, pas de graine sèche).",
+            source = SOURCE_VEGETATIVE,
+        ),
+        SeedSavingProfile(
+            vegetableId = "tournesol",
+            pollination = PollinationType.ALLOGAME,
+            difficulty = SeedDifficulty.INTERMEDIAIRE,
+            viabilityYears = 4,
+            isolationMeters = 500,
+            minSeedPlants = 20,
+            harvestStage = "Récolter le capitule quand le dos jaunit et brunit et que les graines sont pleines et fermes.",
+            extractionMethod = "Protéger des oiseaux avec un filet ou voile, sécher le capitule à l'ombre puis frotter les graines.",
+            storageTip = "4 ans en bocal hermétique au sec et au frais.",
+            source = SOURCE_EXTENSION_SSE,
+        ),
+        SeedSavingProfile(
+            vegetableId = "souci",
+            pollination = PollinationType.ALLOGAME,
+            difficulty = SeedDifficulty.INTERMEDIAIRE,
+            viabilityYears = 4,
+            isolationMeters = 100,
+            minSeedPlants = 10,
+            harvestStage = "Récolter les fleurs fanées quand les graines courbées sèchent et brunissent (pollinisation par les insectes).",
+            extractionMethod = "Sécher les capitules quelques jours à plat puis égrener à la main.",
+            storageTip = "4 ans au sec et au frais.",
+            source = SOURCE_FAMILY_DEFAULT,
+        ),
+        SeedSavingProfile(
+            vegetableId = "tagete",
+            pollination = PollinationType.ALLOGAME,
+            difficulty = SeedDifficulty.INTERMEDIAIRE,
+            viabilityYears = 3,
+            isolationMeters = 100,
+            minSeedPlants = 10,
+            harvestStage = "Récolter les réceptacles secs et beiges en fin de saison (pollinisation entomophile entre variétés).",
+            extractionMethod = "Ouvrir les capsules sèches, séparer les graines fines noires et blanches puis finir le séchage à l'ombre.",
+            storageTip = "3 ans en bocal hermétique au sec et au frais.",
+            source = SOURCE_FAMILY_DEFAULT,
+        ),
     ).associateBy { it.vegetableId }
 
     private val VEGETATIVE_IDS = setOf(
@@ -442,7 +491,7 @@ object SeedSavingCatalog {
             harvestStage = "Laisser les gousses sécher complètement sur le plant avant de récolter.",
             extractionMethod = "Écosser à sec, sécher 1 semaine puis passer 48 h au congélateur (en sachet étanche) contre les bruches.",
             storageTip = "3 ans en bocal hermétique au sec et au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         BotanicalFamily.SOLANACEAE -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -454,7 +503,7 @@ object SeedSavingCatalog {
             harvestStage = "Récolter des fruits parfaitement mûrs sur des plants sains.",
             extractionMethod = "Extraire, laver (ou fermenter si pulpe gélatineuse) et sécher à l'ombre.",
             storageTip = "3 ans en bocal hermétique au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         BotanicalFamily.BRASSICACEAE -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -467,7 +516,7 @@ object SeedSavingCatalog {
             harvestStage = "Récolter les siliques sèches et beiges avant leur ouverture spontanée.",
             extractionMethod = "Sécher sur un drap à l'ombre, battre les siliques et vanner.",
             storageTip = "Très bonne longévité (5 ans) au sec et au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         BotanicalFamily.CUCURBITACEAE -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -479,7 +528,7 @@ object SeedSavingCatalog {
             harvestStage = "Laisser le fruit mûrir bien au-delà du stade de consommation.",
             extractionMethod = "Rincer les graines à l'eau claire (écarter celles qui flottent) et sécher 2 semaines.",
             storageTip = "4 ans au sec et au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         BotanicalFamily.ASTERACEAE, BotanicalFamily.VALERIANACEAE -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -491,7 +540,7 @@ object SeedSavingCatalog {
             harvestStage = "Récolter les capitules secs à maturité avant dispersion par le vent.",
             extractionMethod = "Secouer dans un sac papier et vanner délicatement.",
             storageTip = "4 ans en bocal hermétique au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         BotanicalFamily.APIACEAE -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -504,7 +553,7 @@ object SeedSavingCatalog {
             harvestStage = "Récolter les ombelles sèches et brunes à maturité.",
             extractionMethod = "Sécher en bouquet puis frotter pour détacher les graines.",
             storageTip = "2 ans au frais et au sec.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
         else -> SeedSavingProfile(
             vegetableId = vegetable.id,
@@ -516,7 +565,7 @@ object SeedSavingCatalog {
             harvestStage = "Récolter les fruits ou capsules bien secs sur des plants sains et vigoureux.",
             extractionMethod = "Nettoyer à sec (ou rincer si fruit charnu) puis sécher complètement à l'ombre avant mise en bocal.",
             storageTip = "3 ans en bocal hermétique au sec et au frais.",
-            source = SOURCE_EXTENSION_SSE,
+            source = SOURCE_FAMILY_DEFAULT,
         )
     }
 }

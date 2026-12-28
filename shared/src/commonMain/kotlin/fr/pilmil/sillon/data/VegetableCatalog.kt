@@ -2147,7 +2147,7 @@ object VegetableCatalog {
         "feve" to listOf("Aquadulce", "Aguadulce à très longue cosse"),
         "carotte" to listOf("Nantaise améliorée", "De Colmar à cœur rouge", "Touchon"),
         "panais" to listOf("Demi-long de Guernesey"),
-        "courgette" to listOf("Verte noire maraîchère", "Ronde de Nice", "Jaune Gold Rush (F1 à éviter pour graines, préférer Orilia)"),
+        "courgette" to listOf("Verte noire maraîchère", "Ronde de Nice", "Orilia"),
         "concombre" to listOf("Vert long maraîcher", "Marketmore", "Tanaka"),
         "melon" to listOf("Charentais", "Petit Gris de Rennes", "Noir des Carmes"),
         "courge_butternut" to listOf("Waltham Butternut"),

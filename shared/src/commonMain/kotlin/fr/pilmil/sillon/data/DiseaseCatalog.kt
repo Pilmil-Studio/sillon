@@ -359,6 +359,7 @@ object DiseaseCatalog {
             BotanicalFamily.FABACEAE,
             BotanicalFamily.ASTERACEAE,
             BotanicalFamily.CUCURBITACEAE,
+            BotanicalFamily.ROSACEAE,
         ),
         preventiveMeasures = listOf(
             "Éviter les tailles par temps pluvieux ou très humide",
@@ -371,6 +372,7 @@ object DiseaseCatalog {
                 BotanicalFamily.FABACEAE,
                 BotanicalFamily.ASTERACEAE,
                 BotanicalFamily.CUCURBITACEAE,
+                BotanicalFamily.ROSACEAE,
             ),
             source = "UMass Extension (Botrytis / Gray Mold) : 2 à 3 ans hors cultures sensibles et élimination des débris (valeur basse retenue : 2 ans)",
         ),
@@ -687,7 +689,7 @@ object DiseaseCatalog {
         id = "hernie_chou",
         name = "Hernie du chou",
         latinName = "Plasmodiophora brassicae",
-        pathogenType = PathogenType.FUNGUS,
+        pathogenType = PathogenType.PROTIST,
         affectedOrgans = listOf(PlantOrgan.ROOT, PlantOrgan.LEAF),
         symptoms = listOf(
             "Galles et renflements irréguliers déformant les racines et le collet (aspect en doigt ou massue)",

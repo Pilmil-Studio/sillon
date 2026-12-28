@@ -19,6 +19,7 @@ enum class PathogenType(val frenchLabel: String) {
     PHYSIOLOGICAL("Désordre physiologique / abiotique"),
     BACTERIA("Bactérie"),
     VIRUS("Virus"),
+    PROTIST("Protiste tellurique (plasmodiophoride)"),
 }
 
 /**

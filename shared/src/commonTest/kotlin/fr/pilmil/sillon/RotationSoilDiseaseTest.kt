@@ -4,11 +4,13 @@ import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.RotationEngine
 import fr.pilmil.sillon.engine.RotationSeverity
+import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.JournalStatus
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.PathogenType
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -86,6 +88,9 @@ class RotationSoilDiseaseTest {
 
         assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isNotEmpty())
         assertTrue(soilIssues("laitue", 2027, listOf(note("botrytis"))).isNotEmpty())
+        assertTrue(soilIssues("fraise", 2027, listOf(note("botrytis"))).isNotEmpty())
+        assertEquals(PathogenType.PROTIST, DiseaseCatalog.HERNIE_CHOU.pathogenType)
+        assertTrue(BotanicalFamily.ROSACEAE in DiseaseCatalog.BOTRYTIS.targetFamilies)
     }
 
     @Test

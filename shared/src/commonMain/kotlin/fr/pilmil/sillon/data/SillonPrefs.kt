@@ -18,9 +18,6 @@ interface SillonPrefs {
     var visitedDoctor: Boolean
         get() = false
         set(_) {}
-    var voluntaryPhotoDonation: Boolean
-        get() = false
-        set(_) {}
 
     val department: DepartmentFrost?
         get() = departmentCode?.let(FrenchFrostCatalog::getByCode)

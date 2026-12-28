@@ -110,6 +110,15 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     var detectorCropped by remember { mutableStateOf(false) }
     var addingSecondView by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var secondViewFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(plantFamily) {
+        verdict = null
+        viewProbabilities = emptyList()
+        detectorCropped = false
+        addingSecondView = false
+        failed = false
+        secondViewFailed = false
+    }
     // Incrémenté à chaque analyse terminée : ramène le résultat à l'écran, même s'il est identique au précédent.
     var resultVersion by remember { mutableStateOf(0) }
     val resultRequester = remember { BringIntoViewRequester() }
@@ -120,7 +129,8 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     fun analyse(uri: Uri, appendView: Boolean = false) {
         val active = classifier ?: return
         busy = true
-        failed = false
+        if (!appendView) failed = false
+        secondViewFailed = false
         scope.launch {
             // Que l'analyse réussisse, échoue ou soit interrompue (écran quitté), la photo ne reste pas dans le cache.
             try {
@@ -139,15 +149,19 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                         } else {
                             analysis.verdict
                         }
-                        detectorCropped = (analysis.detectedBox != null && analysis.detectedBox.area < 0.85f) ||
-                            (appendView && detectorCropped)
+                        detectorCropped = analysis.usedCrop || (appendView && detectorCropped)
                         failed = false
+                        secondViewFailed = false
                         resultVersion++
                     }
                     is PhotoDetailedResult.Cancelled -> Unit
                     is PhotoDetailedResult.DecodeFailed, is PhotoDetailedResult.InferenceFailed -> {
-                        if (!appendView) verdict = null
-                        failed = true
+                        if (appendView && verdict != null) {
+                            secondViewFailed = true
+                        } else {
+                            verdict = null
+                            failed = true
+                        }
                         resultVersion++
                     }
                 }
@@ -206,7 +220,10 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
 
     if (showSmartViewfinder) {
         Dialog(
-            onDismissRequest = { showSmartViewfinder = false },
+            onDismissRequest = {
+                addingSecondView = false
+                showSmartViewfinder = false
+            },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             SmartCameraViewfinder(
@@ -288,7 +305,19 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                             )
                         }
                         VerdictText(currentVerdict, threshold, onOpenDisease, onOpenKey, resultVersion)
+                        if (secondViewFailed) {
+                            Text(
+                                text = stringResource(Res.string.photo_second_view_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         if (viewProbabilities.size == 1 && (currentVerdict is PhotoVerdict.Unsure || currentVerdict is PhotoVerdict.Healthy)) {
+                            Text(
+                                text = stringResource(Res.string.photo_second_view_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             OutlinedButton(
                                 onClick = { launchCamera(secondView = true) },
                                 modifier = Modifier.fillMaxWidth(),

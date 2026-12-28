@@ -88,6 +88,7 @@ fun PathogenType.localizedLabel(languageCode: String = currentLanguageCode()): S
         PathogenType.PHYSIOLOGICAL -> "Physiological / abiotic disorder"
         PathogenType.BACTERIA -> "Bacteria"
         PathogenType.VIRUS -> "Virus"
+        PathogenType.PROTIST -> "Soil-borne protist (plasmodiophorid)"
     }
 
 fun GrowthStage.localizedLabel(languageCode: String = currentLanguageCode()): String =

@@ -41,10 +41,6 @@ class AndroidSillonPrefs(context: Context) : SillonPrefs {
         get() = prefs.getBoolean(KEY_VISITED_DOCTOR, false)
         set(value) = prefs.edit().putBoolean(KEY_VISITED_DOCTOR, value).apply()
 
-    override var voluntaryPhotoDonation: Boolean
-        get() = prefs.getBoolean(KEY_PHOTO_DONATION, false)
-        set(value) = prefs.edit().putBoolean(KEY_PHOTO_DONATION, value).apply()
-
     private companion object {
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_DEPARTMENT = "department"
@@ -54,7 +50,6 @@ class AndroidSillonPrefs(context: Context) : SillonPrefs {
         const val KEY_DISCOVERY_DISMISSED = "discovery_dismissed"
         const val KEY_VISITED_CATALOG = "visited_catalog"
         const val KEY_VISITED_DOCTOR = "visited_doctor"
-        const val KEY_PHOTO_DONATION = "voluntary_photo_donation"
     }
 }
 

@@ -33,6 +33,9 @@ object GardenCodec {
     const val SCHEMA_VERSION = 4
     const val MAX_JOURNAL_ENTRIES = 1000
     const val MAX_SEED_LOTS = 500
+    const val MAX_SEED_VARIETY_CHARS = 120
+    const val MAX_SEED_QTY_CHARS = 80
+    const val MAX_SEED_NOTES_CHARS = 500
     const val MAX_PARCELS = 100
     const val MAX_SIDE = 50
     const val MAX_FILE_CHARS = 5_000_000
@@ -77,8 +80,27 @@ object GardenCodec {
     internal fun migrate(root: JsonObject, from: Int): JsonObject {
         val dated = if (from < 2) JsonObject(root - setOf("customFrostDate", "useCustomFrost")) else root
         val journaled = if (from < 3) JsonObject(dated - "diagnosticJournal") else dated
-        val seeded = if (from < 4) JsonObject(journaled - "seedLots") else journaled
+        val seeded = if (from < 4) stripV4Fields(journaled) else journaled
         return renameLegacyVegetableIds(seeded) as JsonObject
+    }
+
+    private fun stripV4Fields(root: JsonObject): JsonObject {
+        val withoutLots = root - "seedLots"
+        val parcels = withoutLots["parcels"] as? JsonArray ?: return JsonObject(withoutLots)
+        val cleanedParcels = JsonArray(
+            parcels.map { parcelEl ->
+                val parcelObj = parcelEl as? JsonObject ?: return@map parcelEl
+                val slots = parcelObj["slots"] as? JsonArray ?: return@map parcelObj
+                val cleanedSlots = JsonArray(
+                    slots.map { slotEl ->
+                        val slotObj = slotEl as? JsonObject ?: return@map slotEl
+                        JsonObject(slotObj - "seedBearing")
+                    },
+                )
+                JsonObject(parcelObj + ("slots" to cleanedSlots))
+            },
+        )
+        return JsonObject(withoutLots + ("parcels" to cleanedParcels))
     }
 
     /** Remplace toute valeur de champ `vegetableId` (cases et historique de cultures) par l'identifiant courant. */
@@ -167,6 +189,9 @@ object GardenCodec {
         lots.forEach { lot ->
             if (VegetableCatalog.getById(lot.vegetableId) == null) refuse("plante inconnue « ${lot.vegetableId} » dans la grainothèque.")
             if (lot.harvestYear !in 1990..2100) refuse("année de récolte invalide (${lot.harvestYear}) dans la grainothèque.")
+            if (lot.varietyName.length > MAX_SEED_VARIETY_CHARS) refuse("nom de variété trop long dans la grainothèque.")
+            if (lot.quantityNote.length > MAX_SEED_QTY_CHARS) refuse("note de quantité trop longue dans la grainothèque.")
+            if (lot.notes.length > MAX_SEED_NOTES_CHARS) refuse("note de semence trop longue dans la grainothèque.")
             lot.germinationRatePercent?.let { rate ->
                 if (rate !in 0..100) refuse("taux de germination invalide ($rate %) dans la grainothèque.")
             }

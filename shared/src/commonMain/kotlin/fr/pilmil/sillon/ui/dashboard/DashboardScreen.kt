@@ -38,8 +38,10 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.foundation.clickable
 import fr.pilmil.sillon.engine.GardenSeedAutonomy
 import fr.pilmil.sillon.ui.components.SillonOutlinedButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,6 +69,7 @@ import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.components.SillonBadge
 import fr.pilmil.sillon.ui.components.SillonCard
+import fr.pilmil.sillon.ui.seeds.AutonomyGaugeCanvas
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import kotlinx.coroutines.launch
 import fr.pilmil.sillon.ui.formatDayMonth
@@ -390,11 +394,19 @@ fun DashboardScreen(
 
         if (discoverySteps.isNotEmpty()) {
             item {
-                SillonCard(
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    borderColor = MaterialTheme.colorScheme.outline,
+                val doneLabel = stringResource(Res.string.discovery_state_done)
+                val todoLabel = stringResource(Res.string.discovery_state_todo)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -407,18 +419,25 @@ fun DashboardScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.semantics { heading() },
                             )
-                            TextButton(onClick = onDismissDiscovery) {
+                            TextButton(
+                                onClick = onDismissDiscovery,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
                                 Text(stringResource(Res.string.discovery_dismiss))
                             }
                         }
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                         discoverySteps.forEach { step ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .minimumInteractiveComponentSize()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable(onClick = step.onClick)
-                                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .clickable(role = Role.Button, onClick = step.onClick)
+                                    .semantics(mergeDescendants = true) {
+                                        stateDescription = if (step.done) doneLabel else todoLabel
+                                    }
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
@@ -443,11 +462,17 @@ fun DashboardScreen(
 
         if (seedAutonomy != null) {
             item {
-                SillonCard(
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    borderColor = MaterialTheme.colorScheme.outline,
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -466,6 +491,7 @@ fun DashboardScreen(
                                 textColor = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
+                        AutonomyGaugeCanvas(percent = seedAutonomy.autonomyPercent)
                         Text(
                             text = if (seedAutonomy.lotsToResowSoon.isNotEmpty()) {
                                 pluralStringResource(
@@ -479,6 +505,7 @@ fun DashboardScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                         SillonOutlinedButton(
                             text = stringResource(Res.string.seedbank_open_button),
                             icon = Icons.Filled.Spa,

@@ -503,4 +503,27 @@ internal val DISEASE_EN: Map<String, DiseaseText> = mapOf(
             "Lightly loosen crusted soil before watering",
         ),
     ),
+    "hernie_chou" to DiseaseText(
+        name = "Clubroot",
+        symptoms = listOf(
+            "Irregular galls and swollen, distorted roots and stem base (club-like shape)",
+            "Sudden wilting of foliage during warm daytime hours, recovering overnight at first",
+            "Outer leaves turning yellow or purplish with stunted growth",
+        ),
+        causes = listOf(
+            "Acidic (pH < 6.5), wet and poorly drained soil favoring resting spore germination",
+            "Repeated brassica crops (cabbage, radish, turnip, arugula) in the same bed",
+            "Spread via soil clinging to tools, boots or transplants",
+        ),
+        organicRemedies = listOf(
+            "Pull up and discard affected plants with galls (never compost them)",
+            "Apply agricultural lime or maerl carefully to raise soil pH toward 6.8–7.2",
+            "Improve drainage and grow on raised beds",
+        ),
+        preventiveMeasures = listOf(
+            "Keep a long break of at least 7 years without brassicas",
+            "Clean tools and avoid moving soil from an affected bed",
+            "Remove brassica weeds (shepherd's purse, wild mustard) that maintain inoculum",
+        ),
+    ),
 )

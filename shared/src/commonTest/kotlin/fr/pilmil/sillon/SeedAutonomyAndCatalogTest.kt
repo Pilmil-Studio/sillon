@@ -1,5 +1,8 @@
 package fr.pilmil.sillon
 
+import fr.pilmil.sillon.data.GardenLoad
+import fr.pilmil.sillon.data.GardenStore
+import fr.pilmil.sillon.data.PlatformGardenStorage
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.SeedAutonomyEngine
@@ -50,6 +53,46 @@ class SeedAutonomyAndCatalogTest {
 
         val potato = SeedSavingCatalog.getById("pomme_de_terre")!!
         assertEquals(PollinationType.VEGETATIVE, potato.pollination)
+
+        val chayote = SeedSavingCatalog.getById("chouchou")!!
+        assertEquals(PollinationType.VEGETATIVE, chayote.pollination)
+
+        for (id in listOf("tournesol", "souci", "tagete")) {
+            assertEquals(PollinationType.ALLOGAME, SeedSavingCatalog.getById(id)!!.pollination, id)
+        }
+    }
+
+    @Test
+    fun vegetativeLotsAreExcludedFromSeedFiltersAndGerminationAlerts() {
+        val garlic = SeedLot("v1", "ail", "Rose", harvestYear = 2026)
+        assertEquals(SeedViabilityStatus.FRESH, SeedAutonomyEngine.evaluateViability(garlic, 2026).status)
+        assertEquals(SeedViabilityStatus.USE_SOON, SeedAutonomyEngine.evaluateViability(garlic, 2027).status)
+        assertEquals(SeedViabilityStatus.EXPIRED, SeedAutonomyEngine.evaluateViability(garlic, 2028).status)
+
+        val garden = Garden(
+            id = "g-veg",
+            name = "Végétatif",
+            frostDate = FrostDate(5, 1),
+            parcels = listOf(
+                Parcel(
+                    id = "p1",
+                    name = "Carré",
+                    type = ParcelType.RAISED_BED_SQUARES,
+                    rows = 1,
+                    cols = 2,
+                    slots = listOf(
+                        ParcelSlot(0, 0, "pomme_de_terre"),
+                        ParcelSlot(0, 1, "chouchou"),
+                    ),
+                ),
+            ),
+            seedLots = listOf(
+                SeedLot("v2", "ail", "Blanc", harvestYear = 2024),
+            ),
+        )
+        val autonomy = SeedAutonomyEngine.analyze(garden, currentYear = 2026)
+        assertTrue(autonomy.easyToSavePlanted.isEmpty())
+        assertTrue(autonomy.lotsToResowSoon.isEmpty())
     }
 
     @Test
@@ -115,5 +158,57 @@ class SeedAutonomyAndCatalogTest {
         assertEquals(0, autonomy.autonomyPercent)
         assertTrue(autonomy.plantedVegetableIds.isEmpty())
         assertTrue(autonomy.lotsToResowSoon.isEmpty())
+    }
+
+    @Test
+    fun heirloomVarietiesContainOnlyCleanCultivarNames() {
+        for (veg in VegetableCatalog.ALL_VEGETABLES) {
+            for (variety in veg.heirloomVarieties) {
+                assertFalse(variety.contains("F1", ignoreCase = true), "${veg.id}: $variety")
+                assertFalse(variety.contains("éviter", ignoreCase = true), "${veg.id}: $variety")
+            }
+        }
+    }
+
+    @Test
+    fun gardenStorePersistsSeedBearingAndSeedLots() {
+        val mem = object : PlatformGardenStorage {
+            private var data: String? = null
+            override fun exists(): Boolean = data != null
+            override fun readText(): String? = data
+            override fun writeTextAtomic(content: String): Boolean {
+                data = content
+                return true
+            }
+            override fun quarantineCorrupt() {
+                data = null
+            }
+        }
+        val store = GardenStore(mem)
+        val ready = store.load() as GardenLoad.Ready
+        val parcelId = ready.garden.parcels.first().id
+        store.updateSlot(parcelId, 0, 0, "tomate")
+
+        val withSeedBearer = store.setSlotSeedBearing(parcelId, 0, 0, true)
+        assertTrue(withSeedBearer.saved)
+        assertTrue(withSeedBearer.garden.parcels.first().getSlot(0, 0)!!.seedBearing)
+
+        // Replanter une autre plante remet seedBearing à false
+        val replanted = store.updateSlot(parcelId, 0, 0, "laitue")
+        assertFalse(replanted.garden.parcels.first().getSlot(0, 0)!!.seedBearing)
+
+        val added = store.addSeedLot(
+            SeedLot(
+                id = "lot-test",
+                vegetableId = "oeillet_d_inde",
+                varietyName = "Nain double",
+                harvestYear = 2026,
+            ),
+        )
+        assertEquals(1, added.garden.seedLots.size)
+        assertEquals("tagete", added.garden.seedLots.single().vegetableId)
+
+        val removed = store.removeSeedLot("lot-test")
+        assertTrue(removed.garden.seedLots.isEmpty())
     }
 }

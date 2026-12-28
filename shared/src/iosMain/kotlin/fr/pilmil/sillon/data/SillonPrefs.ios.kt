@@ -60,12 +60,6 @@ class IosSillonPrefs : SillonPrefs {
             defaults.setBool(value, forKey = KEY_VISITED_DOCTOR)
         }
 
-    override var voluntaryPhotoDonation: Boolean
-        get() = defaults.boolForKey(KEY_PHOTO_DONATION)
-        set(value) {
-            defaults.setBool(value, forKey = KEY_PHOTO_DONATION)
-        }
-
     private companion object {
         const val KEY_ONBOARDED = "sillon_onboarded"
         const val KEY_DEPARTMENT = "sillon_department"
@@ -75,7 +69,6 @@ class IosSillonPrefs : SillonPrefs {
         const val KEY_DISCOVERY_DISMISSED = "sillon_discovery_dismissed"
         const val KEY_VISITED_CATALOG = "sillon_visited_catalog"
         const val KEY_VISITED_DOCTOR = "sillon_visited_doctor"
-        const val KEY_PHOTO_DONATION = "sillon_voluntary_photo_donation"
     }
 }
 

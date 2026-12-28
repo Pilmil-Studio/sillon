@@ -39,7 +39,7 @@ object DiagnosticJournal {
         null -> DAYS_UNCERTAIN
         PathogenType.PEST -> DAYS_PEST
         PathogenType.PHYSIOLOGICAL -> DAYS_PHYSIOLOGICAL
-        PathogenType.FUNGUS, PathogenType.BACTERIA, PathogenType.VIRUS -> DAYS_DISEASE
+        PathogenType.FUNGUS, PathogenType.BACTERIA, PathogenType.VIRUS, PathogenType.PROTIST -> DAYS_DISEASE
     }
 
     /**
