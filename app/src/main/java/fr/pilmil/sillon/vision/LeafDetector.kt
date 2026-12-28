@@ -40,10 +40,12 @@ class LeafDetector private constructor(
 
     fun detectBestBox(bitmap: Bitmap, minScore: Float = DEFAULT_MIN_SCORE): DetectedBox? {
         val inTensor = interpreter.getInputTensor(0)
-        val inShape = inTensor.shape() // [1, H, W, 3]
-        if (inShape.size < 4) return null
-        val inputH = inShape[1]
-        val inputW = inShape[2]
+        val inShape = inTensor.shape()
+        if (inShape.size != 4 || inShape[0] != 1) return null
+        val channelsFirst = inShape[3] != 3 && inShape[1] == 3
+        if (!channelsFirst && inShape[3] != 3) return null
+        val inputH = inShape[if (channelsFirst) 2 else 1]
+        val inputW = inShape[if (channelsFirst) 3 else 2]
 
         val scaled = Bitmap.createScaledBitmap(bitmap, inputW, inputH, true)
         val pixels = IntArray(inputW * inputH)
@@ -51,7 +53,7 @@ class LeafDetector private constructor(
 
         val inType = inTensor.dataType()
         val inQuant = inTensor.quantizationParams()
-        val inputBuffer = buildInputBuffer(pixels, inType, inQuant.scale, inQuant.zeroPoint)
+        val inputBuffer = buildInputBuffer(pixels, inType, inQuant.scale, inQuant.zeroPoint, channelsFirst)
 
         val outTensor = interpreter.getOutputTensor(0)
         val outShape = outTensor.shape() // [1, channels, boxes] or [1, boxes, channels]
@@ -116,39 +118,25 @@ class LeafDetector private constructor(
                 }
             }
 
-        private fun buildInputBuffer(
+        internal fun buildInputBuffer(
             pixels: IntArray,
             dataType: DataType,
             scale: Float,
             zeroPoint: Int,
+            channelsFirst: Boolean,
         ): ByteBuffer {
             val buf = ByteBuffer.allocateDirect(pixels.size * 3 * dataType.byteSize()).order(ByteOrder.nativeOrder())
-            when (dataType) {
-                DataType.FLOAT32 -> {
-                    val fb = buf.asFloatBuffer()
-                    for (px in pixels) {
-                        fb.put(((px ushr 16) and 0xFF) / 255f)
-                        fb.put(((px ushr 8) and 0xFF) / 255f)
-                        fb.put((px and 0xFF) / 255f)
-                    }
+            val quantScale = if (scale > 0f) scale else 1f / 255f
+            for (index in 0 until pixels.size * 3) {
+                val pixel = pixels[if (channelsFirst) index % pixels.size else index / 3]
+                val channel = if (channelsFirst) index / pixels.size else index % 3
+                val value = ((pixel ushr (16 - channel * 8)) and 0xFF) / 255f
+                when (dataType) {
+                    DataType.FLOAT32 -> buf.putFloat(value)
+                    DataType.INT8 -> buf.put(((value / quantScale).roundToInt() + zeroPoint).coerceIn(-128, 127).toByte())
+                    DataType.UINT8 -> buf.put(((value / quantScale).roundToInt() + zeroPoint).coerceIn(0, 255).toByte())
+                    else -> error("Type d'entrée du détecteur non pris en charge : $dataType")
                 }
-                DataType.INT8 -> {
-                    val s = if (scale > 0f) scale else (1f / 255f)
-                    for (px in pixels) {
-                        buf.put((((((px ushr 16) and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(-128, 127).toByte())
-                        buf.put((((((px ushr 8) and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(-128, 127).toByte())
-                        buf.put(((((px and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(-128, 127).toByte())
-                    }
-                }
-                DataType.UINT8 -> {
-                    val s = if (scale > 0f) scale else (1f / 255f)
-                    for (px in pixels) {
-                        buf.put((((((px ushr 16) and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(0, 255).toByte())
-                        buf.put((((((px ushr 8) and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(0, 255).toByte())
-                        buf.put(((((px and 0xFF) / 255f) / s).roundToInt() + zeroPoint).coerceIn(0, 255).toByte())
-                    }
-                }
-                else -> Unit
             }
             buf.rewind()
             return buf

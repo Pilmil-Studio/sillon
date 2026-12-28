@@ -113,14 +113,25 @@ class PhotoClassifier private constructor(
         private fun verdictScore(verdict: PhotoVerdict): Float = when (verdict) {
             is PhotoVerdict.Disease -> verdict.confidence
             is PhotoVerdict.Healthy -> verdict.confidence
-            is PhotoVerdict.Unsure -> verdict.leads.firstOrNull()?.second ?: 0f
+            is PhotoVerdict.Unsure -> verdict.confidence
         }
 
-        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict = when {
-            full is PhotoVerdict.Unsure && cropped !is PhotoVerdict.Unsure -> cropped
-            cropped is PhotoVerdict.Disease && full !is PhotoVerdict.Disease && cropped.confidence >= verdictScore(full) -> cropped
-            verdictScore(cropped) > verdictScore(full) -> cropped
-            else -> full
+        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict {
+            if (full is PhotoVerdict.Unsure && cropped is PhotoVerdict.Unsure) {
+                val cropAddsUnsupportedLeads = full.leads.isEmpty() && cropped.leads.isNotEmpty()
+                val selected = if (cropped.confidence > full.confidence && !cropAddsUnsupportedLeads) cropped else full
+                return selected.copy(healthyPossible = full.healthyPossible || cropped.healthyPossible)
+            }
+            if (cropped is PhotoVerdict.Unsure || verdictScore(cropped) <= verdictScore(full)) return full
+            val fullSuggestsHealthy = full is PhotoVerdict.Healthy || full is PhotoVerdict.Unsure && full.healthyPossible
+            val fullAbstains = full is PhotoVerdict.Unsure && full.leads.isEmpty()
+            if (cropped is PhotoVerdict.Disease && (fullSuggestsHealthy || fullAbstains)) {
+                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy)
+            }
+            if (full is PhotoVerdict.Disease && cropped is PhotoVerdict.Healthy) {
+                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true)
+            }
+            return cropped
         }
 
         fun isAvailable(context: Context): Boolean =
