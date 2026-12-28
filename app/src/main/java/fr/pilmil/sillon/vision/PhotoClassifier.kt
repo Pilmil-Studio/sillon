@@ -116,11 +116,17 @@ class PhotoClassifier private constructor(
             is PhotoVerdict.Unsure -> verdict.leads.firstOrNull()?.second ?: 0f
         }
 
-        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict = when {
-            full is PhotoVerdict.Unsure && cropped !is PhotoVerdict.Unsure -> cropped
-            cropped is PhotoVerdict.Disease && full !is PhotoVerdict.Disease && cropped.confidence >= verdictScore(full) -> cropped
-            verdictScore(cropped) > verdictScore(full) -> cropped
-            else -> full
+        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict {
+            val selected = when {
+                full is PhotoVerdict.Unsure && cropped !is PhotoVerdict.Unsure -> cropped
+                cropped is PhotoVerdict.Disease && full !is PhotoVerdict.Disease && cropped.confidence >= verdictScore(full) -> cropped
+                verdictScore(cropped) > verdictScore(full) -> cropped
+                else -> full
+            }
+            if (selected is PhotoVerdict.Unsure && full is PhotoVerdict.Unsure && cropped is PhotoVerdict.Unsure) {
+                return selected.copy(healthyPossible = full.healthyPossible || cropped.healthyPossible)
+            }
+            return selected
         }
 
         fun isAvailable(context: Context): Boolean =

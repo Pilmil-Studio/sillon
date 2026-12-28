@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -25,8 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,9 +70,6 @@ import fr.pilmil.sillon.engine.SubstrateMoisture
 import fr.pilmil.sillon.engine.TriageAnswer
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.shared.resources.*
-import fr.pilmil.sillon.ui.components.SillonButton
-import fr.pilmil.sillon.ui.components.SillonCard
-import fr.pilmil.sillon.ui.components.SillonOutlinedButton
 import fr.pilmil.sillon.vision.PhotoClassifier
 import fr.pilmil.sillon.vision.PhotoResult
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +92,10 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     var classifier by remember { mutableStateOf<PhotoClassifier?>(null) }
     LaunchedEffect(Unit) { classifier = withContext(Dispatchers.IO) { PhotoClassifier.load(context) } }
     // close() attend la fin d'une éventuelle analyse en cours, puis rend toute analyse suivante « annulée ».
-    DisposableEffect(classifier) { onDispose { classifier?.close() } }
+    DisposableEffect(classifier) {
+        val active = classifier
+        onDispose { active?.close() }
+    }
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var verdict by remember { mutableStateOf<PhotoVerdict?>(null) }
@@ -177,47 +183,57 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
         }
     }
 
-    SillonCard(backgroundColor = MaterialTheme.colorScheme.surface, borderColor = MaterialTheme.colorScheme.outline) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(Res.string.photo_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(
-                stringResource(Res.string.photo_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            SillonButton(
-                text = stringResource(Res.string.photo_take),
-                icon = Icons.Filled.CameraAlt,
-                enabled = !busy,
-                onClick = { launchCamera() },
-            )
-            SillonOutlinedButton(
-                text = stringResource(Res.string.photo_pick),
-                icon = Icons.Filled.PhotoLibrary,
-                onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            )
-
-            Column(
-                Modifier
-                    .bringIntoViewRequester(resultRequester)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-            ) {
-                when {
-                    busy -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(Res.string.photo_busy), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    failed -> Text(stringResource(Res.string.photo_failed), style = MaterialTheme.typography.bodyMedium)
-                    else -> verdict?.let { VerdictText(it, threshold, onOpenDisease, onOpenKey) }
-                }
-            }
-            Text(
-                stringResource(Res.string.photo_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        Text(stringResource(Res.string.photo_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(Res.string.photo_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            onClick = { launchCamera() },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(4.dp),
+            elevation = null,
+            enabled = !busy,
+        ) {
+            Icon(Icons.Filled.CameraAlt, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(Res.string.photo_take))
         }
+        OutlinedButton(
+            onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(4.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            enabled = !busy,
+        ) {
+            Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(Res.string.photo_pick))
+        }
+
+        Column(
+            Modifier
+                .bringIntoViewRequester(resultRequester)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            when {
+                busy -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(Res.string.photo_busy), style = MaterialTheme.typography.bodyMedium)
+                }
+                failed -> Text(stringResource(Res.string.photo_failed), style = MaterialTheme.typography.bodyMedium)
+                else -> verdict?.let { VerdictText(it, threshold, onOpenDisease, onOpenKey, resultVersion) }
+            }
+        }
+        Text(
+            stringResource(Res.string.photo_disclaimer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -228,7 +244,18 @@ private fun VerdictText(
     threshold: Float,
     onOpenDisease: (String) -> Unit,
     onOpenKey: () -> Unit,
+    resultVersion: Int,
 ) {
+    val buttonShape = RoundedCornerShape(4.dp)
+    var noSymptoms by remember(resultVersion) { mutableStateOf(false) }
+    if (noSymptoms) {
+        Text(stringResource(Res.string.photo_no_symptoms_observed), style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClick = { noSymptoms = false }, shape = buttonShape) {
+            Text(stringResource(Res.string.photo_review))
+        }
+        return
+    }
+
     val tierProbable = stringResource(Res.string.photo_tier_probable)
     val tierPossible = stringResource(Res.string.photo_tier_possible)
     val tierUnsure = stringResource(Res.string.photo_tier_unsure)
@@ -239,7 +266,12 @@ private fun VerdictText(
     }
     // Le verdict, même sûr, reste une piste : la clé de diagnostic est toujours proposée.
     val keyButton: @Composable () -> Unit = {
-        TextButton(onClick = onOpenKey) { Text(stringResource(Res.string.photo_open_key)) }
+        TextButton(onClick = onOpenKey, shape = buttonShape) { Text(stringResource(Res.string.photo_open_key)) }
+    }
+    val noSymptomsButton: @Composable () -> Unit = {
+        TextButton(onClick = { noSymptoms = true }, shape = buttonShape) {
+            Text(stringResource(Res.string.photo_no_symptoms))
+        }
     }
     when (verdict) {
         is PhotoVerdict.Healthy -> {
@@ -247,11 +279,6 @@ private fun VerdictText(
                 stringResource(Res.string.photo_healthy, tier(verdict.confidence)),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                stringResource(Res.string.photo_healthy_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             keyButton()
         }
@@ -262,7 +289,10 @@ private fun VerdictText(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            TextButton(onClick = { onOpenDisease(verdict.catalogId) }) { Text(stringResource(Res.string.photo_open_sheet, name)) }
+            noSymptomsButton()
+            TextButton(onClick = { onOpenDisease(verdict.catalogId) }, shape = buttonShape) {
+                Text(stringResource(Res.string.photo_open_sheet, name))
+            }
             keyButton()
         }
         is PhotoVerdict.Unsure -> {
@@ -285,6 +315,10 @@ private fun VerdictText(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
+                if (verdict.healthyPossible) {
+                    Text(stringResource(Res.string.photo_healthy_possible), style = MaterialTheme.typography.bodyMedium)
+                }
+                noSymptomsButton()
                 // Mildiou et alternariose trop proches : deux questions sur des signes visibles, puis une mise à jour des pistes.
                 var answers by remember(verdict) { mutableStateOf(emptyMap<LeafSpotQuestion, TriageAnswer>()) }
                 val triage = remember(verdict) { LeafSpotTriage.needsTriage(verdict.leads) }
@@ -292,9 +326,11 @@ private fun VerdictText(
                     LeafSpotTriageBlock(answers = answers, onAnswer = { question, answer -> answers = answers + (question to answer) })
                 }
                 val shownLeads = if (triage) LeafSpotTriage.updatedLeads(verdict.leads, answers) else verdict.leads
-                shownLeads.forEach { (id, p) ->
+                shownLeads.forEach { (id, _) ->
                     val name = DiseaseCatalog.getById(id)?.localizedName() ?: id
-                    TextButton(onClick = { onOpenDisease(id) }) { Text(stringResource(Res.string.photo_lead, tier(p), name)) }
+                    TextButton(onClick = { onOpenDisease(id) }, shape = buttonShape) {
+                        Text(stringResource(Res.string.photo_lead, tierPossible, name))
+                    }
                 }
                 if (triage && answers.values.any { it != TriageAnswer.UNKNOWN }) {
                     shownLeads.firstOrNull()?.let { (id, _) ->
@@ -327,7 +363,7 @@ private fun VerdictText(
                             modifier = Modifier.clickable {
                                 selectedMoisture = if (selected) null else m
                             },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = buttonShape,
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                             border = BorderStroke(
                                 1.dp,
@@ -360,7 +396,7 @@ private fun VerdictText(
                             modifier = Modifier.clickable {
                                 selectedHint = if (selected) null else h
                             },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = buttonShape,
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                             border = BorderStroke(
                                 1.dp,
@@ -380,7 +416,7 @@ private fun VerdictText(
 
                 abioticLeads.forEach { id ->
                     val name = DiseaseCatalog.getById(id)?.localizedName() ?: id
-                    TextButton(onClick = { onOpenDisease(id) }) {
+                    TextButton(onClick = { onOpenDisease(id) }, shape = buttonShape) {
                         Text(stringResource(Res.string.photo_recommended, name), fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -432,7 +468,7 @@ private fun LeafSpotTriageBlock(
                     val selected = answers[question] == answer
                     Surface(
                         modifier = Modifier.clickable { onAnswer(question, answer) },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
                     ) {

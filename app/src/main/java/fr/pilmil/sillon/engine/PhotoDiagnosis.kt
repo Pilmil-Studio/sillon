@@ -50,7 +50,10 @@ sealed interface PhotoVerdict {
      * Pas assez sûr, ou un problème que le modèle ne sait pas nommer :
      * on renvoie vers la clé de diagnostic, avec les pistes les plus probables s'il y en a.
      */
-    data class Unsure(val leads: List<Pair<String, Float>>) : PhotoVerdict
+    data class Unsure(
+        val leads: List<Pair<String, Float>>,
+        val healthyPossible: Boolean = false,
+    ) : PhotoVerdict
 }
 
 /** État du substrat à 2–3 cm de profondeur pour départager les stress hydriques qu'une photo seule ne distingue pas. */
@@ -122,28 +125,35 @@ object PhotoDiagnosis {
     }
 
     /**
-     * Probabilités du modèle -> verdict, avec le seuil calibré sur des photos de terrain. Le seuil n'est pas
-     * recalibré pour l'a priori de [family] : il reste celui du modèle (voir specs/modele-diagnostic-ia.md).
+     * L'hôte affine le classement, sans augmenter la confiance issue de la photo au-delà du score brut.
      */
     fun interpret(rawProbabilities: FloatArray, spec: PhotoModelSpec, family: BotanicalFamily? = null): PhotoVerdict {
         require(rawProbabilities.size == spec.classes.size) { "le modèle et sa description ne correspondent pas" }
         val probabilities = applyHostPrior(rawProbabilities, spec, family)
+        fun evidence(i: Int) = minOf(rawProbabilities[i], probabilities[i])
         val ranked = probabilities.indices.sortedByDescending { probabilities[it] }
         val best = ranked.first()
-        val confidence = probabilities[best]
+        val confidence = evidence(best)
         val bestClass = spec.classes[best]
-        // Classe fusionnée : jamais un verdict unique, les fiches du groupe sont proposées ensemble.
-        bestClass.groupMembers?.takeIf { it.isNotEmpty() }?.let { members ->
-            return PhotoVerdict.Unsure(members.map { it to confidence / members.size })
-        }
         if (confidence >= spec.threshold) {
             if (bestClass.label == HEALTHY_LABEL) return PhotoVerdict.Healthy(confidence)
             bestClass.catalogId?.let { return PhotoVerdict.Disease(it, confidence) }
         }
+
+        val healthyPossible = ranked.any { i ->
+            spec.classes[i].label == HEALTHY_LABEL && evidence(i) >= MIN_LEAD
+        }
+        val members = bestClass.groupMembers.orEmpty()
+        if (members.isNotEmpty() && confidence >= MIN_LEAD) {
+            return PhotoVerdict.Unsure(members.map { it to confidence / members.size }, healthyPossible)
+        }
+        if (bestClass.catalogId == null || bestClass.label == HEALTHY_LABEL) {
+            return PhotoVerdict.Unsure(emptyList(), healthyPossible)
+        }
         val leads = ranked
-            .filter { probabilities[it] >= MIN_LEAD }
+            .filter { evidence(it) >= MIN_LEAD }
             .mapNotNull { i -> spec.classes[i].catalogId?.let { it to probabilities[i] } }
-        return PhotoVerdict.Unsure(leads)
+        return PhotoVerdict.Unsure(leads, healthyPossible)
     }
 
     /**
@@ -154,35 +164,17 @@ object PhotoDiagnosis {
         moisture: SubstrateMoisture?,
         hint: AbioticSymptomHint?,
     ): List<String> {
-        val suggestions = linkedSetOf<String>()
-        when (hint) {
-            AbioticSymptomHint.STRETCHED_PALE_STEMS -> suggestions.add("etiolement")
-            AbioticSymptomHint.GNATS_FROM_SOIL -> {
-                suggestions.add("moucherons_terreau")
-                suggestions.add("exces_eau_racines")
-            }
-            AbioticSymptomHint.TINY_WEBS_OR_SPECKS -> suggestions.add("tetranyques")
+        return when (hint) {
+            AbioticSymptomHint.STRETCHED_PALE_STEMS -> listOf("etiolement")
+            AbioticSymptomHint.GNATS_FROM_SOIL -> listOf("moucherons_terreau")
+            AbioticSymptomHint.TINY_WEBS_OR_SPECKS -> listOf("tetranyques")
             AbioticSymptomHint.WILTED_OR_DROOPING -> when (moisture) {
-                SubstrateMoisture.DRY -> suggestions.add("manque_eau")
-                SubstrateMoisture.WATERLOGGED -> suggestions.add("exces_eau_racines")
-                SubstrateMoisture.MOIST, null -> {
-                    suggestions.add("manque_eau")
-                    suggestions.add("exces_eau_racines")
-                }
+                SubstrateMoisture.DRY -> listOf("manque_eau")
+                SubstrateMoisture.WATERLOGGED -> listOf("exces_eau_racines")
+                SubstrateMoisture.MOIST, null -> emptyList()
             }
-            null -> Unit
+            null -> emptyList()
         }
-        when (moisture) {
-            SubstrateMoisture.WATERLOGGED -> {
-                suggestions.add("exces_eau_racines")
-                suggestions.add("moucherons_terreau")
-            }
-            SubstrateMoisture.DRY -> {
-                suggestions.add("manque_eau")
-            }
-            SubstrateMoisture.MOIST, null -> Unit
-        }
-        return suggestions.toList()
     }
 
     /** Miroir horizontal d'une image ARGB déjà mise à la taille cible, pour TTA 2 vues sans réallocation Bitmap. */

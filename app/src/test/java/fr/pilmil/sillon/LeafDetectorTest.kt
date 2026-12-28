@@ -3,12 +3,25 @@ package fr.pilmil.sillon
 import fr.pilmil.sillon.engine.PhotoVerdict
 import fr.pilmil.sillon.vision.LeafDetector
 import fr.pilmil.sillon.vision.PhotoClassifier
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.tensorflow.lite.DataType
 
 class LeafDetectorTest {
+
+    @Test
+    fun detectorInputMatchesBothRgbTensorLayouts() {
+        val pixels = intArrayOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt())
+        val interleaved = FloatArray(6)
+        val planar = FloatArray(6)
+        LeafDetector.buildInputBuffer(pixels, DataType.FLOAT32, 0f, 0, channelsFirst = false).asFloatBuffer().get(interleaved)
+        LeafDetector.buildInputBuffer(pixels, DataType.FLOAT32, 0f, 0, channelsFirst = true).asFloatBuffer().get(planar)
+        assertArrayEquals(floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f), interleaved, 0f)
+        assertArrayEquals(floatArrayOf(1f, 0f, 0f, 1f, 0f, 0f), planar, 0f)
+    }
 
     @Test
     fun parseBestBox_handlesChannelsFirstNormalizedBoxes() {
@@ -64,5 +77,12 @@ class LeafDetectorTest {
         val unsure = PhotoVerdict.Unsure(leads = listOf("mildiou" to 0.42f))
         val croppedDisease = PhotoVerdict.Disease(catalogId = "mildiou", confidence = 0.78f)
         assertEquals(croppedDisease, PhotoClassifier.selectBestVerdict(unsure, croppedDisease))
+    }
+
+    @Test
+    fun uncertainCropKeepsTheHealthyPossibilityFromTheFullPhoto() {
+        val full = PhotoVerdict.Unsure(emptyList(), healthyPossible = true)
+        val cropped = PhotoVerdict.Unsure(listOf("mildiou" to 0.4f))
+        assertEquals(cropped.copy(healthyPossible = true), PhotoClassifier.selectBestVerdict(full, cropped))
     }
 }

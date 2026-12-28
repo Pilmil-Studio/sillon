@@ -26,8 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -100,6 +99,8 @@ fun DoctorScreen(
     var selectedOrgan by remember { mutableStateOf<PlantOrgan?>(null) }
     var selectedDiseaseId by remember { mutableStateOf<String?>(null) }
     var showOthers by remember { mutableStateOf(false) }
+    var manualKeyOpened by remember { mutableStateOf(false) }
+    val showKey = photoDiagnosisContent == null || manualKeyOpened
     // Cause en cours de notation (null : aucune fenêtre ouverte).
     var noting by remember { mutableStateOf<NoteTarget?>(null) }
 
@@ -109,7 +110,12 @@ fun DoctorScreen(
     val others = if (showOthers) ranked.others else emptyList()
 
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    var scrollTarget by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(scrollTarget) {
+        val index = scrollTarget ?: return@LaunchedEffect
+        listState.animateScrollToItem(index)
+        scrollTarget = null
+    }
     val contextItems = if (context != null) 1 else 0
     val photoItems = if (photoDiagnosisContent != null) 1 else 0
     // En-tête, carte photo, sélecteur d'organe et titre : éléments qui précèdent la liste des causes.
@@ -138,12 +144,14 @@ fun DoctorScreen(
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(Res.string.doctor_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (photoDiagnosisContent == null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.doctor_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
@@ -166,10 +174,15 @@ fun DoctorScreen(
                         }
                         else -> -1
                     }
-                    if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+                    if (index >= 0) {
+                        manualKeyOpened = true
+                        scrollTarget = index
+                    }
                 },
-                // Amène le sélecteur d'organe, premier pas de la clé de diagnostic.
-                { scope.launch { listState.animateScrollToItem(keyStartIndex) } },
+                {
+                    manualKeyOpened = true
+                    scrollTarget = keyStartIndex
+                },
                 context?.family,
             )
         }
@@ -177,6 +190,15 @@ fun DoctorScreen(
         // Sélecteur d'organe touché
         item {
             Column {
+                if (photoDiagnosisContent != null) {
+                    TextButton(
+                        onClick = { manualKeyOpened = !manualKeyOpened },
+                        shape = RoundedCornerShape(4.dp),
+                    ) {
+                        Text(stringResource(if (showKey) Res.string.doctor_hide_key else Res.string.doctor_manual_key))
+                    }
+                }
+                if (!showKey) return@Column
                 Text(
                     text = stringResource(Res.string.doctor_step_organ),
                     style = MaterialTheme.typography.titleMedium,
@@ -201,7 +223,7 @@ fun DoctorScreen(
                         val isSelected = selectedOrgan == organ
                         Surface(
                             modifier = Modifier.clickable { selectedOrgan = organ },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(4.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
@@ -222,7 +244,7 @@ fun DoctorScreen(
         }
 
         // Titre liste affections
-        item {
+        if (showKey) item {
             Text(
                 text = if (context != null) {
                     stringResource(Res.string.doctor_likely_title, ranked.likely.size)
@@ -236,7 +258,7 @@ fun DoctorScreen(
         }
 
         // Liste des maladies identifiées
-        items(ranked.likely, key = { it.id }) { disease ->
+        items(if (showKey) ranked.likely else emptyList(), key = { it.id }) { disease ->
             val isExpanded = selectedDiseaseId == disease.id
             DiseaseCard(
                 disease = disease,
@@ -249,7 +271,7 @@ fun DoctorScreen(
         }
 
         // Autres causes : moins fréquentes sur cette plante, mais jamais cachées pour de bon.
-        if (context != null && ranked.others.isNotEmpty()) item(key = "others-header") {
+        if (showKey && context != null && ranked.others.isNotEmpty()) item(key = "others-header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -267,7 +289,7 @@ fun DoctorScreen(
                 }
             }
         }
-        items(others, key = { "other-" + it.id }) { disease ->
+        items(if (showKey) others else emptyList(), key = { "other-" + it.id }) { disease ->
             val isExpanded = selectedDiseaseId == disease.id
             DiseaseCard(
                 disease = disease,

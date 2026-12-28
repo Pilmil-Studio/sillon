@@ -63,6 +63,27 @@ class PhotoDiagnosisTest {
     }
 
     @Test
+    fun uncertainHealthyLeafDoesNotPromoteTheRunnerUpDisease() {
+        val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.45f, 0.4f, 0.05f, 0.05f, 0.05f), spec)
+        assertEquals(PhotoVerdict.Unsure(emptyList(), healthyPossible = true), verdict)
+    }
+
+    @Test
+    fun healthyCanRemainPossibleAlongsideADiseaseLead() {
+        val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.35f, 0.5f, 0.05f, 0.05f, 0.05f), spec)
+        assertEquals(PhotoVerdict.Unsure(listOf("mildiou" to 0.5f), healthyPossible = true), verdict)
+    }
+
+    @Test
+    fun unknownOrOffTopicPhotoDoesNotPromoteTheRunnerUpDisease() {
+        val probabilities = floatArrayOf(0.1f, 0.35f, 0f, 0f, 0.55f)
+        val offTopicSpec = spec.copy(classes = spec.classes.dropLast(1) + PhotoModelSpec.ModelClass("hors_sujet"))
+        for (description in listOf(spec, offTopicSpec)) {
+            assertEquals(PhotoVerdict.Unsure(emptyList()), PhotoDiagnosis.interpret(probabilities, description))
+        }
+    }
+
+    @Test
     fun otherProblemNeverPretendsToKnow() {
         val verdict = PhotoDiagnosis.interpret(floatArrayOf(0.02f, 0.03f, 0.02f, 0.03f, 0.9f), spec)
         assertEquals(PhotoVerdict.Unsure(emptyList()), verdict)
@@ -78,12 +99,12 @@ class PhotoDiagnosisTest {
         assertEquals(listOf("manque_eau"), dryWilted)
         assertNotNull(DiseaseCatalog.getById("manque_eau"))
 
-        // Feuilles molles + terreau détrempé -> asphyxie racinaire (excès d'eau) + moucherons
+        // Feuilles molles + terreau détrempé -> asphyxie racinaire (excès d'eau)
         val wetWilted = PhotoDiagnosis.resolveAbioticTriage(
             moisture = SubstrateMoisture.WATERLOGGED,
             hint = AbioticSymptomHint.WILTED_OR_DROOPING,
         )
-        assertEquals("exces_eau_racines", wetWilted.first())
+        assertEquals(listOf("exces_eau_racines"), wetWilted)
         assertNotNull(DiseaseCatalog.getById("exces_eau_racines"))
 
         // Tiges longues et pâles -> étiolement
@@ -94,12 +115,12 @@ class PhotoDiagnosisTest {
         assertEquals(listOf("etiolement"), stretched)
         assertNotNull(DiseaseCatalog.getById("etiolement"))
 
-        // Moucherons sur terreau -> moucherons_terreau + exces_eau_racines
+        // Moucherons sur terreau -> moucherons_terreau
         val gnats = PhotoDiagnosis.resolveAbioticTriage(
             moisture = SubstrateMoisture.MOIST,
             hint = AbioticSymptomHint.GNATS_FROM_SOIL,
         )
-        assertEquals(listOf("moucherons_terreau", "exces_eau_racines"), gnats)
+        assertEquals(listOf("moucherons_terreau"), gnats)
         assertNotNull(DiseaseCatalog.getById("moucherons_terreau"))
 
         // Fines toiles / piquetage -> tétranyques
@@ -110,26 +131,19 @@ class PhotoDiagnosisTest {
         assertEquals(listOf("tetranyques"), mites)
         assertNotNull(DiseaseCatalog.getById("tetranyques"))
 
-        // Feuilles molles + terreau frais -> deux pistes conservées
+        // Feuilles molles + terreau frais -> aucune piste d’arrosage étayée
         val moistWilted = PhotoDiagnosis.resolveAbioticTriage(
             moisture = SubstrateMoisture.MOIST,
             hint = AbioticSymptomHint.WILTED_OR_DROOPING,
         )
-        assertEquals(listOf("manque_eau", "exces_eau_racines"), moistWilted)
+        assertEquals(emptyList<String>(), moistWilted)
+    }
 
-        // Substrat seul sans indice visuel
-        assertEquals(
-            listOf("exces_eau_racines", "moucherons_terreau"),
-            PhotoDiagnosis.resolveAbioticTriage(SubstrateMoisture.WATERLOGGED, null),
-        )
-        assertEquals(
-            listOf("manque_eau"),
-            PhotoDiagnosis.resolveAbioticTriage(SubstrateMoisture.DRY, null),
-        )
-        assertEquals(
-            emptyList<String>(),
-            PhotoDiagnosis.resolveAbioticTriage(SubstrateMoisture.MOIST, null),
-        )
+    @Test
+    fun substrateAloneDoesNotSuggestAProblem() {
+        for (moisture in SubstrateMoisture.entries) {
+            assertEquals(emptyList<String>(), PhotoDiagnosis.resolveAbioticTriage(moisture, null))
+        }
     }
 
     @Test

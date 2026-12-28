@@ -108,13 +108,15 @@ class PhotoHostPriorTest {
         val p = probs("pieride_chou" to 0.42f, "doryphore" to 0.40f, "autre" to 0.18f)
         val none = PhotoDiagnosis.interpret(p, spec) as PhotoVerdict.Unsure
         assertEquals("pieride_chou", none.leads.first().first)
-        val onPotato = PhotoDiagnosis.interpret(p, spec, BotanicalFamily.SOLANACEAE)
-        assertTrue(onPotato is PhotoVerdict.Disease && onPotato.catalogId == "doryphore")
+        val onPotato = PhotoDiagnosis.interpret(p, spec, BotanicalFamily.SOLANACEAE) as PhotoVerdict.Unsure
+        assertEquals(listOf("doryphore"), onPotato.leads.map { it.first })
     }
 
     @Test
-    fun priorKeepsTheModelThresholdUnchanged() {
-        assertEquals(0.65f, spec.threshold, 0f)
+    fun hostPriorCannotTurnAWeakHealthyScoreIntoAConfidentVerdict() {
+        val p = probs("pieride_chou" to 0.65f, "sain" to 0.35f)
+        val verdict = PhotoDiagnosis.interpret(p, spec, BotanicalFamily.SOLANACEAE)
+        assertEquals(PhotoVerdict.Unsure(emptyList(), healthyPossible = true), verdict)
     }
 
     @Test
