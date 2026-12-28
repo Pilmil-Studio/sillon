@@ -794,7 +794,14 @@ fun GardenScreen(
                 }
 
                 items(vegetables) { veg ->
-                    val rotationIssues = remember(veg.id, slotHistory, today.year, garden.diagnosticJournal) {
+                    val rotationIssues = remember(
+                        veg.id,
+                        slotHistory,
+                        today.year,
+                        garden.diagnosticJournal,
+                        activeParcel.isPerennial,
+                        garden.rotationYears,
+                    ) {
                         rotationEngine.checkRotation(
                             veg,
                             activeParcel.id,

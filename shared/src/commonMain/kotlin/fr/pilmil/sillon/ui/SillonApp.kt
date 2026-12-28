@@ -553,7 +553,7 @@ fun SillonApp(
                         update { store.addParcel(parcel) }
                     },
                     onTogglePerennial = { pId, perennial ->
-                        update { store.updateParcelMeta(pId, perennial, null) }
+                        update { store.setParcelPerennial(pId, perennial) }
                     },
                     onLogHarvest = { entry ->
                         update { store.addHarvestEntry(entry) }

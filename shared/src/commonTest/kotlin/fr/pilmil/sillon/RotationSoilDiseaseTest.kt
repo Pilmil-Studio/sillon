@@ -87,7 +87,10 @@ class RotationSoilDiseaseTest {
         assertTrue(soilIssues("carotte", 2030, listOf(note("mouche_carotte"))).isEmpty())
 
         assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isNotEmpty())
+        assertTrue(soilIssues("laitue", 2027, listOf(note("botrytis"))).isNotEmpty())
+        assertTrue(soilIssues("fraise", 2027, listOf(note("botrytis"))).isNotEmpty())
         assertEquals(PathogenType.PROTIST, DiseaseCatalog.HERNIE_CHOU.pathogenType)
+        assertTrue(BotanicalFamily.ROSACEAE in DiseaseCatalog.BOTRYTIS.targetFamilies)
     }
 
     @Test

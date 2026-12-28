@@ -311,15 +311,15 @@ class GardenStore(private val storage: PlatformGardenStorage) {
     }
 
     fun updateAgronomySettings(
-        soilType: SoilType? = null,
-        wateringSystem: WateringSystem? = null,
-        hasShelterWeeksGain: Int? = null,
-        rotationYears: Int? = null,
+        soilType: SoilType?,
+        wateringSystem: WateringSystem,
+        hasShelterWeeksGain: Int,
+        rotationYears: Int?,
     ): GardenUpdate = mutate { current ->
         current.copy(
-            soilType = soilType ?: current.soilType,
-            wateringSystem = wateringSystem ?: current.wateringSystem,
-            hasShelterWeeksGain = (hasShelterWeeksGain ?: current.hasShelterWeeksGain).coerceIn(0, 6),
+            soilType = soilType,
+            wateringSystem = wateringSystem,
+            hasShelterWeeksGain = hasShelterWeeksGain.coerceIn(0, 6),
             rotationYears = rotationYears?.coerceIn(3, 5),
         )
     }
@@ -333,10 +333,10 @@ class GardenStore(private val storage: PlatformGardenStorage) {
         current.copy(parcels = current.parcels + parcel.copy(id = uniqueId))
     }
 
-    fun updateParcelMeta(parcelId: String, isPerennial: Boolean, note: String?): GardenUpdate = mutate { current ->
+    fun setParcelPerennial(parcelId: String, isPerennial: Boolean): GardenUpdate = mutate { current ->
         current.copy(
             parcels = current.parcels.map { p ->
-                if (p.id == parcelId) p.copy(isPerennial = isPerennial, note = note?.takeIf { it.isNotBlank() }) else p
+                if (p.id == parcelId) p.copy(isPerennial = isPerennial) else p
             },
         )
     }
