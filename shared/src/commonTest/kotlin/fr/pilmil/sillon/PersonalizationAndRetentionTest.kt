@@ -22,12 +22,13 @@ import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
-import fr.pilmil.sillon.model.SeedPacket
+import fr.pilmil.sillon.model.SeedLot
 import fr.pilmil.sillon.model.SeedlingStage
 import fr.pilmil.sillon.model.SeedlingTray
 import fr.pilmil.sillon.model.SoilType
 import fr.pilmil.sillon.model.WateringSystem
 import kotlinx.datetime.LocalDate
+import kotlin.test.assertNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,26 +64,26 @@ class PersonalizationAndRetentionTest {
         """.trimIndent()
         val migrated = GardenCodec.decodeAndValidate(v3Json)
         assertEquals(WateringSystem.MANUAL, migrated.wateringSystem)
-        assertTrue(migrated.seedBox.isEmpty())
+        assertNull(migrated.rotationYears)
         assertTrue(migrated.seedlingTrays.isEmpty())
         assertTrue(migrated.harvestLog.isEmpty())
 
-        val v4Garden = migrated.copy(
+        val v5Garden = migrated.copy(
             soilType = SoilType.SANDY,
             wateringSystem = WateringSystem.OLLA,
             hasShelterWeeksGain = 2,
             rotationYears = 5,
-            seedBox = listOf(SeedPacket("sp1", "radis", "18 jours", 2024, expiryYear = 2026)),
+            seedLots = listOf(SeedLot("sl1", "radis", harvestYear = 2025)),
             seedlingTrays = listOf(SeedlingTray("st1", "tomate", sownDateEpochDay = 20000L, stage = SeedlingStage.READY_TO_TRANSPLANT)),
             harvestLog = listOf(HarvestLogEntry("h1", "p1", 0, 0, "radis", 2026, 20100L, HarvestRating.ABUNDANT)),
         )
-        val encoded = GardenCodec.encode(v4Garden)
+        val encoded = GardenCodec.encode(v5Garden)
         val decoded = GardenCodec.decodeAndValidate(encoded)
         assertEquals(SoilType.SANDY, decoded.soilType)
         assertEquals(WateringSystem.OLLA, decoded.wateringSystem)
         assertEquals(2, decoded.hasShelterWeeksGain)
         assertEquals(5, decoded.rotationYears)
-        assertEquals(1, decoded.seedBox.size)
+        assertEquals(1, decoded.seedLots.size)
         assertEquals(1, decoded.seedlingTrays.size)
         assertEquals(1, decoded.harvestLog.size)
 
@@ -91,6 +92,19 @@ class PersonalizationAndRetentionTest {
         val parcelDecoded = GardenCodec.decodeAndValidateParcel(parcelEncoded)
         assertEquals(parcel.name, parcelDecoded.name)
         assertEquals(parcel.slots.size, parcelDecoded.slots.size)
+    }
+
+    @Test
+    fun v4FileKeepsItsSeedBankAndDropsFieldsUnknownToV4() {
+        val json = """
+            {"schemaVersion":4,"id":"g","name":"v4","frostDate":{"month":5,"day":10},"parcels":[],
+             "seedLots":[{"id":"sl1","vegetableId":"radis","harvestYear":2025}],
+             "rotationYears":9,"seedlingTrays":"illisible"}
+        """.trimIndent()
+        val garden = GardenCodec.decodeAndValidate(json)
+        assertEquals(1, garden.seedLots.size)
+        assertNull(garden.rotationYears)
+        assertTrue(garden.seedlingTrays.isEmpty())
     }
 
     @Test
@@ -103,18 +117,13 @@ class PersonalizationAndRetentionTest {
             wateringSystem = WateringSystem.OLLA,
             hasShelterWeeksGain = 2,
             localWeather = LocalWeather.HEATWAVE,
-            seedBox = listOf(SeedPacket("s1", "radis", harvestOrPurchaseYear = 2023, expiryYear = 2026)),
             seedlingTrays = listOf(SeedlingTray("t1", "tomate", sownDateEpochDay = 20000L, stage = SeedlingStage.READY_TO_TRANSPLANT)),
         )
         val plan = DashboardPlanner.plan(
             garden = garden,
             today = LocalDate(2026, 5, 1),
-            enableSeedBox = true,
-            enableSeedlingTrays = true,
             enableStaggeredSowing = true,
         )
-        assertEquals(1, plan.expiringSeedPacketsCount)
-        assertEquals(1, plan.readyToTransplantCount)
         assertTrue(plan.wateringReminderNote?.contains("Sol sableux") == true)
         assertTrue(plan.wateringReminderNote?.contains("Oyas") == true)
         assertTrue(plan.wateringReminderNote?.contains("Canicule") == true)
@@ -150,10 +159,10 @@ class PersonalizationAndRetentionTest {
         assertTrue(companion.evaluatePair(tomate, carotte, CompanionEvidenceFilter.ALL_WITH_BADGE).isBeneficial)
         assertFalse(companion.evaluatePair(tomate, carotte, CompanionEvidenceFilter.SCIENTIFIC_ONLY).isBeneficial)
 
-        val hernie = DiseaseCatalog.getById("hernie_du_chou")
+        val hernie = DiseaseCatalog.getById("hernie_chou")
         assertNotNull(hernie)
         assertEquals(7, hernie.soilCarryover?.years)
-        assertEquals(3, DiseaseCatalog.getById("anthracnose")?.soilCarryover?.years)
+        assertEquals(2, DiseaseCatalog.getById("anthracnose")?.soilCarryover?.years)
         assertEquals(3, DiseaseCatalog.getById("mouche_carotte")?.soilCarryover?.years)
 
         val csv = """

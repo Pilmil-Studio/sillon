@@ -4,11 +4,13 @@ import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.RotationEngine
 import fr.pilmil.sillon.engine.RotationSeverity
+import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.JournalStatus
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.PathogenType
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,9 +70,24 @@ class RotationSoilDiseaseTest {
     @Test
     fun uncertainCauseAndDiseasesWithoutSourcedDurationNeverWarn() {
         assertTrue(soilIssues("tomate", 2027, listOf(note(null))).isEmpty())
-        assertNull(DiseaseCatalog.BOTRYTIS.soilCarryover)
-        assertTrue(soilIssues("tomate", 2027, listOf(note("botrytis"))).isEmpty())
+        assertNull(DiseaseCatalog.FONTE_DES_SEMIS.soilCarryover)
+        assertTrue(soilIssues("tomate", 2027, listOf(note("fonte_des_semis"))).isEmpty())
         assertTrue(soilIssues("tomate", 2027, listOf(note("pucerons"))).isEmpty())
+    }
+
+    @Test
+    fun newlySourcedDiseasesWarnForTheirExactCarryoverWindow() {
+        val clubrootYears = DiseaseCatalog.HERNIE_CHOU.soilCarryover!!.years
+        assertEquals(7, clubrootYears)
+        assertTrue(soilIssues("chou_pomme", 2027, listOf(note("hernie_chou"))).isNotEmpty())
+        assertTrue(soilIssues("chou_pomme", 2026 + clubrootYears, listOf(note("hernie_chou"))).isNotEmpty())
+        assertTrue(soilIssues("chou_pomme", 2026 + clubrootYears + 1, listOf(note("hernie_chou"))).isEmpty())
+
+        assertTrue(soilIssues("carotte", 2027, listOf(note("mouche_carotte"))).isNotEmpty())
+        assertTrue(soilIssues("carotte", 2030, listOf(note("mouche_carotte"))).isEmpty())
+
+        assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isNotEmpty())
+        assertEquals(PathogenType.PROTIST, DiseaseCatalog.HERNIE_CHOU.pathogenType)
     }
 
     @Test

@@ -28,6 +28,20 @@ sealed interface PhotoResult {
     data object Cancelled : PhotoResult
 }
 
+data class PhotoAnalysis(
+    val verdict: PhotoVerdict,
+    val rawProbabilities: FloatArray,
+    val detectedBox: DetectedBox?,
+    val usedCrop: Boolean = false,
+)
+
+sealed interface PhotoDetailedResult {
+    data class Success(val analysis: PhotoAnalysis) : PhotoDetailedResult
+    data class DecodeFailed(val cause: Throwable?) : PhotoDetailedResult
+    data class InferenceFailed(val cause: Throwable) : PhotoDetailedResult
+    data object Cancelled : PhotoDetailedResult
+}
+
 /**
  * Diagnostic photo sur le téléphone : la photo ne quitte jamais l'appareil.
  * Le modèle est optionnel : tant qu'aucun sillon_disease.tflite n'est embarqué dans les assets,
@@ -47,31 +61,48 @@ class PhotoClassifier private constructor(
      * Décode la photo puis l'analyse ; ne lève jamais d'exception. [plantFamily] est la famille de la plante
      * quand le diagnostic part d'une plantation (a priori de plausibilité), null pour l'écran docteur autonome.
      */
-    fun analyse(context: Context, uri: Uri, plantFamily: BotanicalFamily? = null): PhotoResult {
+    fun analyse(context: Context, uri: Uri, plantFamily: BotanicalFamily? = null): PhotoResult =
+        when (val detailed = analyseDetailed(context, uri, plantFamily)) {
+            is PhotoDetailedResult.Success -> PhotoResult.Success(detailed.analysis.verdict)
+            is PhotoDetailedResult.DecodeFailed -> PhotoResult.DecodeFailed(detailed.cause)
+            is PhotoDetailedResult.InferenceFailed -> PhotoResult.InferenceFailed(detailed.cause)
+            PhotoDetailedResult.Cancelled -> PhotoResult.Cancelled
+        }
+
+    fun analyseDetailed(context: Context, uri: Uri, plantFamily: BotanicalFamily? = null): PhotoDetailedResult {
         val bitmap = try {
             decode(context, uri)
         } catch (e: Exception) {
-            return PhotoResult.DecodeFailed(e)
+            return PhotoDetailedResult.DecodeFailed(e)
         }
         return try {
-            classify(bitmap, plantFamily)?.let { PhotoResult.Success(it) } ?: PhotoResult.Cancelled
+            classifyDetailed(bitmap, plantFamily)?.let { PhotoDetailedResult.Success(it) }
+                ?: PhotoDetailedResult.Cancelled
         } catch (e: Exception) {
-            PhotoResult.InferenceFailed(e)
+            PhotoDetailedResult.InferenceFailed(e)
         }
     }
 
     /** Verdict du modèle (avec pré-cadrage YOLO optionnel si une zone suspecte est repérée), ou null si fermé. */
-    fun classify(bitmap: Bitmap, plantFamily: BotanicalFamily? = null): PhotoVerdict? {
-        val full = classifySingle(bitmap, plantFamily) ?: return null
-        val box = leafDetector?.detectBestBox(bitmap) ?: return full
-        // Si la boîte couvre quasiment toute l'image, inutile de re-classifier.
-        if (box.area >= 0.85f) return full
+    fun classify(bitmap: Bitmap, plantFamily: BotanicalFamily? = null): PhotoVerdict? =
+        classifyDetailed(bitmap, plantFamily)?.verdict
+
+    fun classifyDetailed(bitmap: Bitmap, plantFamily: BotanicalFamily? = null): PhotoAnalysis? {
+        val fullProbs = classifySingleProbs(bitmap) ?: return null
+        val fullVerdict = PhotoDiagnosis.interpret(fullProbs, spec, plantFamily)
+        val box = leafDetector?.detectBestBox(bitmap)
+        if (box == null || box.area >= 0.85f) {
+            return PhotoAnalysis(fullVerdict, fullProbs, box, usedCrop = false)
+        }
         val cropped = LeafDetector.cropWithMargin(bitmap, box)
-        val cropVerdict = classifySingle(cropped, plantFamily) ?: return full
-        return selectBestVerdict(full, cropVerdict)
+        val cropProbs = classifySingleProbs(cropped) ?: return PhotoAnalysis(fullVerdict, fullProbs, box, usedCrop = false)
+        val cropVerdict = PhotoDiagnosis.interpret(cropProbs, spec, plantFamily)
+        val (bestVerdict, usedCrop) = selectBestVerdictWithOrigin(fullVerdict, cropVerdict)
+        val bestProbs = if (usedCrop) cropProbs else fullProbs
+        return PhotoAnalysis(bestVerdict, bestProbs, box, usedCrop = usedCrop)
     }
 
-    private fun classifySingle(bitmap: Bitmap, plantFamily: BotanicalFamily?): PhotoVerdict? {
+    private fun classifySingleProbs(bitmap: Bitmap): FloatArray? {
         val w = spec.input.width
         val h = spec.input.height
         val square = centerSquare(bitmap)
@@ -81,8 +112,7 @@ class PhotoClassifier private constructor(
 
         val directProbs = runInference(pixels, w, h) ?: return null
         val flippedProbs = runInference(PhotoDiagnosis.flipHorizontal(pixels, w, h), w, h) ?: return null
-        val avgProbs = PhotoDiagnosis.averageProbabilities(listOf(directProbs, flippedProbs))
-        return PhotoDiagnosis.interpret(avgProbs, spec, plantFamily)
+        return PhotoDiagnosis.averageProbabilities(listOf(directProbs, flippedProbs))
     }
 
     private fun runInference(argb: IntArray, width: Int, height: Int): FloatArray? {
@@ -113,15 +143,30 @@ class PhotoClassifier private constructor(
         private fun verdictScore(verdict: PhotoVerdict): Float = when (verdict) {
             is PhotoVerdict.Disease -> verdict.confidence
             is PhotoVerdict.Healthy -> verdict.confidence
-            is PhotoVerdict.Unsure -> verdict.leads.firstOrNull()?.second ?: 0f
+            is PhotoVerdict.Unsure -> verdict.confidence
         }
 
-        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict = when {
-            full is PhotoVerdict.Unsure && cropped !is PhotoVerdict.Unsure -> cropped
-            cropped is PhotoVerdict.Disease && full !is PhotoVerdict.Disease && cropped.confidence >= verdictScore(full) -> cropped
-            verdictScore(cropped) > verdictScore(full) -> cropped
-            else -> full
+        internal fun selectBestVerdictWithOrigin(full: PhotoVerdict, cropped: PhotoVerdict): Pair<PhotoVerdict, Boolean> {
+            if (full is PhotoVerdict.Unsure && cropped is PhotoVerdict.Unsure) {
+                val cropAddsUnsupportedLeads = full.leads.isEmpty() && cropped.leads.isNotEmpty()
+                val chooseCrop = cropped.confidence > full.confidence && !cropAddsUnsupportedLeads
+                val selected = if (chooseCrop) cropped else full
+                return selected.copy(healthyPossible = full.healthyPossible || cropped.healthyPossible) to chooseCrop
+            }
+            if (cropped is PhotoVerdict.Unsure || verdictScore(cropped) <= verdictScore(full)) return full to false
+            val fullSuggestsHealthy = full is PhotoVerdict.Healthy || full is PhotoVerdict.Unsure && full.healthyPossible
+            val fullAbstains = full is PhotoVerdict.Unsure && full.leads.isEmpty()
+            if (cropped is PhotoVerdict.Disease && (fullSuggestsHealthy || fullAbstains)) {
+                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy) to true
+            }
+            if (full is PhotoVerdict.Disease && cropped is PhotoVerdict.Healthy) {
+                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true) to false
+            }
+            return cropped to true
         }
+
+        fun selectBestVerdict(full: PhotoVerdict, cropped: PhotoVerdict): PhotoVerdict =
+            selectBestVerdictWithOrigin(full, cropped).first
 
         fun isAvailable(context: Context): Boolean =
             runCatching { context.assets.list("models")?.contains("sillon_disease.tflite") == true }.getOrDefault(false)

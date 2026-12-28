@@ -176,7 +176,7 @@ fun OnboardingScreen(
                     },
                 )
                 SillonOutlinedButton(
-                    text = "Hors de France (régions DE, BE, NL, UK, ES, IT…)",
+                    text = stringResource(Res.string.custom_region_button),
                     onClick = { pickingInternational = true },
                 )
                 SillonOutlinedButton(
@@ -192,74 +192,11 @@ fun OnboardingScreen(
                 )
             }
             2 -> {
-                Title("Choisissez votre niveau d'accompagnement")
-                Text(
-                    "Vous pourrez activer ou désactiver chaque module à tout moment dans les Réglages.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                SillonCard(
-                    backgroundColor = if (selectedMode == ExperienceMode.ESSENTIAL) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-                    borderColor = if (selectedMode == ExperienceMode.ESSENTIAL) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outline
-                    },
-                    onClick = { selectedMode = ExperienceMode.ESSENTIAL },
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            "Mode Essentiel (recommandé pour démarrer)",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            "• Travaux de la quinzaine calés sur les gelées\n" +
-                                "• Plan du potager, compagnonnage et rotation sur 4 ans\n" +
-                                "• Diagnostic photo hors-ligne et journal des problèmes",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                SillonCard(
-                    backgroundColor = if (selectedMode == ExperienceMode.COMPLETE) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-                    borderColor = if (selectedMode == ExperienceMode.COMPLETE) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outline
-                    },
-                    onClick = { selectedMode = ExperienceMode.COMPLETE },
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            "Mode Complet (toute la saison)",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            "Tout le mode Essentiel, plus :\n" +
-                                "• Boîte à graines et alertes de péremption\n" +
-                                "• Suivi des terrines & godets avant repiquage\n" +
-                                "• Semis échelonnés et bilan des récoltes en fin de saison",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                Title(stringResource(Res.string.custom_mode_title))
+                ExperienceModeChoices(selectedMode) { selectedMode = it }
                 Spacer(Modifier.weight(1f))
                 SillonButton(
-                    text = "Continuer avec le mode ${selectedMode.frenchLabel}",
+                    text = stringResource(Res.string.custom_continue),
                     onClick = {
                         onSelectExperienceMode(selectedMode)
                         step = 3
@@ -387,13 +324,13 @@ private fun InternationalRegionDialog(
     val regions = remember(query) { InternationalFrostCatalog.search(query) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choisir une région hors de France") },
+        title = { Text(stringResource(Res.string.custom_region_title)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Ville ou pays (DE, BE, NL, UK, ES, IT…)") },
+                    label = { Text(stringResource(Res.string.custom_region_search)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )

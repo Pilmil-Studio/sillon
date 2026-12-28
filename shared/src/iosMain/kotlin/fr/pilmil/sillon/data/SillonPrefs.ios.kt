@@ -48,17 +48,6 @@ class IosSillonPrefs : SillonPrefs {
             defaults.setObject(value.name, forKey = KEY_EXPERIENCE_MODE)
         }
 
-    override var preferredUnit: SpacingUnit
-        get() = enumValueOrDefault(defaults.stringForKey(KEY_PREFERRED_UNIT), SpacingUnit.SQUARES)
-        set(value) {
-            defaults.setObject(value.name, forKey = KEY_PREFERRED_UNIT)
-        }
-
-    override var preferredGardeningDayOfWeek: Int?
-        get() = defaults.integerForKey(KEY_GARDENING_DAY).toInt().takeIf { it in 1..7 }
-        set(value) {
-            defaults.setInteger((value?.takeIf { it in 1..7 } ?: 0).toLong(), forKey = KEY_GARDENING_DAY)
-        }
 
     override var companionEvidenceFilter: CompanionEvidenceFilter
         get() = enumValueOrDefault(defaults.stringForKey(KEY_COMPANION_FILTER), CompanionEvidenceFilter.ALL_WITH_BADGE)
@@ -72,11 +61,6 @@ class IosSillonPrefs : SillonPrefs {
             defaults.setObject(value.name, forKey = KEY_DOCTOR_ENTRY)
         }
 
-    override var enableSeedBox: Boolean
-        get() = defaults.boolForKey(KEY_ENABLE_SEED_BOX)
-        set(value) {
-            defaults.setBool(value, forKey = KEY_ENABLE_SEED_BOX)
-        }
 
     override var enableSeedlingTrays: Boolean
         get() = defaults.boolForKey(KEY_ENABLE_SEEDLING_TRAYS)
@@ -96,14 +80,27 @@ class IosSillonPrefs : SillonPrefs {
             defaults.setBool(value, forKey = KEY_ENABLE_STAGGERED_SOWING)
         }
 
-    override var voluntaryPhotoDonationEnabled: Boolean
-        get() = defaults.boolForKey(KEY_PHOTO_DONATION)
-        set(value) {
-            defaults.setBool(value, forKey = KEY_PHOTO_DONATION)
-        }
 
     private inline fun <reified T : Enum<T>> enumValueOrDefault(raw: String?, fallback: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: fallback
+
+    override var discoveryDismissed: Boolean
+        get() = defaults.boolForKey(KEY_DISCOVERY_DISMISSED)
+        set(value) {
+            defaults.setBool(value, forKey = KEY_DISCOVERY_DISMISSED)
+        }
+
+    override var visitedCatalog: Boolean
+        get() = defaults.boolForKey(KEY_VISITED_CATALOG)
+        set(value) {
+            defaults.setBool(value, forKey = KEY_VISITED_CATALOG)
+        }
+
+    override var visitedDoctor: Boolean
+        get() = defaults.boolForKey(KEY_VISITED_DOCTOR)
+        set(value) {
+            defaults.setBool(value, forKey = KEY_VISITED_DOCTOR)
+        }
 
     private companion object {
         const val KEY_ONBOARDED = "sillon_onboarded"
@@ -112,15 +109,14 @@ class IosSillonPrefs : SillonPrefs {
         const val KEY_SMART_VIEWFINDER = "sillon_smart_viewfinder"
         const val KEY_DASHBOARD_VISITS = "sillon_dashboard_visits"
         const val KEY_EXPERIENCE_MODE = "sillon_experience_mode"
-        const val KEY_PREFERRED_UNIT = "sillon_preferred_unit"
-        const val KEY_GARDENING_DAY = "sillon_gardening_day"
         const val KEY_COMPANION_FILTER = "sillon_companion_filter"
         const val KEY_DOCTOR_ENTRY = "sillon_doctor_entry"
-        const val KEY_ENABLE_SEED_BOX = "sillon_enable_seed_box"
         const val KEY_ENABLE_SEEDLING_TRAYS = "sillon_enable_seedling_trays"
         const val KEY_ENABLE_HARVEST_LOG = "sillon_enable_harvest_log"
         const val KEY_ENABLE_STAGGERED_SOWING = "sillon_enable_staggered_sowing"
-        const val KEY_PHOTO_DONATION = "sillon_photo_donation"
+        const val KEY_DISCOVERY_DISMISSED = "sillon_discovery_dismissed"
+        const val KEY_VISITED_CATALOG = "sillon_visited_catalog"
+        const val KEY_VISITED_DOCTOR = "sillon_visited_doctor"
     }
 }
 

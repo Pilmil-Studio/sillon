@@ -48,22 +48,25 @@ import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Warning
-import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.ParcelTemplate
 import fr.pilmil.sillon.data.ParcelTemplates
-import fr.pilmil.sillon.data.SpacingUnit
+import fr.pilmil.sillon.ui.components.ToggleRow
 import fr.pilmil.sillon.model.HarvestLogEntry
-import fr.pilmil.sillon.model.HarvestRating
 import fr.pilmil.sillon.model.SeedlingStage
 import fr.pilmil.sillon.model.SeedlingTray
 import fr.pilmil.sillon.model.nowEpochMillis
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,16 +87,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.Growth
 import fr.pilmil.sillon.engine.GrowthEngine
@@ -108,13 +117,18 @@ import fr.pilmil.sillon.model.FollowUpAnswer
 import fr.pilmil.sillon.model.JournalStatus
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
+import fr.pilmil.sillon.data.localizedLabel
+import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedSummary
 import fr.pilmil.sillon.ui.formatDayMonth
 import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.SeedLot
 import fr.pilmil.sillon.model.Vegetable
+import fr.pilmil.sillon.ui.seeds.HarvestSeedDialog
 import fr.pilmil.sillon.model.badRelationsWith
 import fr.pilmil.sillon.model.goodRelationsWith
 import fr.pilmil.sillon.shared.resources.*
@@ -157,10 +171,11 @@ fun GardenScreen(
     skyClock: SkyClock? = null,
     onReportProblem: (parcelId: String, row: Int, col: Int) -> Unit = { _, _, _ -> },
     onAnswerFollowUp: (entryId: String, answer: FollowUpAnswer) -> Unit = { _, _ -> },
+    onSetSlotSeedBearing: (parcelId: String, row: Int, col: Int, seedBearing: Boolean) -> Unit = { _, _, _, _ -> },
+    onAddSeedLot: (SeedLot) -> Unit = {},
+    onOpenSeedBank: () -> Unit = {},
     focus: GardenFocus? = null,
     onFocusConsumed: () -> Unit = {},
-    preferredUnit: SpacingUnit = SpacingUnit.SQUARES,
-    companionEvidenceFilter: CompanionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE,
     enableSeedlingTrays: Boolean = false,
     enableHarvestLog: Boolean = false,
     onAddParcelFromTemplate: (Parcel) -> Unit = {},
@@ -181,6 +196,20 @@ fun GardenScreen(
     val reduceMotion = rememberReduceMotion()
     val skyPlace = remember(departmentCode) { SkyPlace.forDepartment(departmentCode) }
     var showAddParcelDialog by remember { mutableStateOf(false) }
+    var harvestingSeedVeg by remember { mutableStateOf<Pair<Vegetable, String>?>(null) }
+
+    harvestingSeedVeg?.let { (veg, parcelId) ->
+        HarvestSeedDialog(
+            vegetable = veg,
+            parcelId = parcelId,
+            currentYear = today.year,
+            onSave = { lot ->
+                onAddSeedLot(lot)
+                harvestingSeedVeg = null
+            },
+            onDismiss = { harvestingSeedVeg = null },
+        )
+    }
 
     val activeParcelIndex = resolveParcelIndex(garden.parcels, selectedParcelId, localParcelIndex)
     val activeParcel = garden.parcels.getOrNull(activeParcelIndex)
@@ -250,6 +279,33 @@ fun GardenScreen(
                         selected = activeViewMode == GardenViewMode.LIST,
                         onClick = { selectViewMode(GardenViewMode.LIST) },
                     )
+                    Surface(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable(role = Role.Button, onClick = onOpenSeedBank),
+                        shape = RoundedCornerShape(4.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Spa,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(Res.string.seedbank_open_button),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -322,7 +378,7 @@ fun GardenScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SillonBadge(
-                        text = activeParcel.type.frenchLabel,
+                        text = activeParcel.type.localizedLabel(),
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         textColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -339,6 +395,70 @@ fun GardenScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+            }
+
+            if (activeParcel.slots.none { it.vegetableId != null }) {
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(0.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.garden_empty_discovery_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(Res.string.garden_empty_discovery_text),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                            OutlinedButton(
+                                onClick = {
+                                    val starter = if (garden.environment == GrowingEnvironment.INDOOR) {
+                                        listOf("basilic", "persil", "laitue", "radis")
+                                    } else {
+                                        listOf("tomate", "basilic", "laitue", "radis")
+                                    }
+                                    var idx = 0
+                                    for (r in 0 until activeParcel.rows) {
+                                        for (c in 0 until activeParcel.cols) {
+                                            if (idx < starter.size) {
+                                                val candidate = starter[idx]
+                                                if (vegetables.any { it.id == candidate }) {
+                                                    onUpdateSlot(activeParcel.id, r, c, candidate)
+                                                }
+                                                idx++
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Icon(Icons.Filled.Eco, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(Res.string.garden_empty_starter_button))
+                            }
+                        }
                     }
                 }
             }
@@ -440,22 +560,23 @@ fun GardenScreen(
 
             item { NeighborhoodCard(activeParcel, vegetables) }
 
+            if (!activeParcel.type.isContainerBased) {
+                item {
+                    ToggleRow(stringResource(Res.string.season_perennial), activeParcel.isPerennial) {
+                        onTogglePerennial(activeParcel.id, it)
+                    }
+                }
+            }
+
             if (enableSeedlingTrays) {
                 item {
-                    SeedlingTraysSummaryCard(
-                        trays = garden.seedlingTrays,
-                        vegetables = vegetables,
-                        onAdvance = onUpdateSeedlingStage,
-                    )
+                    SeedlingTraysSection(garden.seedlingTrays, vegetables, today, onAddSeedlingTray, onUpdateSeedlingStage)
                 }
             }
 
             if (enableHarvestLog) {
                 item {
-                    HarvestSummaryCard(
-                        entries = garden.harvestLog,
-                        vegetables = vegetables,
-                    )
+                    HarvestSection(garden.harvestLog, activeParcel, vegetables, today, onLogHarvest)
                 }
             }
         } else {
@@ -518,7 +639,7 @@ fun GardenScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = if (currentVeg != null) {
-                                stringResource(Res.string.garden_slot_current, currentVeg.name)
+                                stringResource(Res.string.garden_slot_current, currentVeg.localizedName())
                             } else {
                                 stringResource(Res.string.garden_slot_empty)
                             },
@@ -533,7 +654,7 @@ fun GardenScreen(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = currentGrowth.summary(),
+                                        text = currentGrowth.localizedSummary(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -554,6 +675,73 @@ fun GardenScreen(
                                     selectedSlotCoord = null
                                 },
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val haptics = LocalHapticFeedback.current
+                            val isSeedBearing = currentSlot?.seedBearing == true
+                            val seedBearingState = stringResource(
+                                if (isSeedBearing) Res.string.garden_slot_seed_bearing_active
+                                else Res.string.garden_slot_seed_bearing_inactive
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .toggleable(
+                                            value = isSeedBearing,
+                                            role = Role.Switch,
+                                            onValueChange = { next ->
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                onSetSlotSeedBearing(activeParcel.id, row, col, next)
+                                            },
+                                        )
+                                        .semantics { stateDescription = seedBearingState },
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = if (isSeedBearing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    ),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Spa,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.garden_slot_seed_bearing_label),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isSeedBearing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        harvestingSeedVeg = currentVeg to activeParcel.id
+                                        selectedSlotCoord = null
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize(),
+                                    shape = RoundedCornerShape(4.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(Res.string.garden_slot_harvest_seeds))
+                                }
+                            }
                         }
 
                         SlotJournal(
@@ -585,7 +773,7 @@ fun GardenScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         if (slotHistory.isNotEmpty()) {
                             val historyText = slotHistory.take(3).joinToString(", ") {
-                                val label = vegetables.find { v -> v.id == it.vegetableId }?.name ?: it.vegetableId
+                                val label = vegetables.find { v -> v.id == it.vegetableId }?.localizedName() ?: it.vegetableId
                                 "$label (${it.year})"
                             }
                             Text(
@@ -607,7 +795,16 @@ fun GardenScreen(
 
                 items(vegetables) { veg ->
                     val rotationIssues = remember(veg.id, slotHistory, today.year, garden.diagnosticJournal) {
-                        rotationEngine.checkRotation(veg, activeParcel.id, row, col, today.year, slotHistory, garden.diagnosticJournal)
+                        rotationEngine.checkRotation(
+                            veg,
+                            activeParcel.id,
+                            row,
+                            col,
+                            today.year,
+                            if (activeParcel.isPerennial) emptyList() else slotHistory,
+                            garden.diagnosticJournal,
+                            garden.rotationYears,
+                        )
                             .sortedBy { if (it.severity == RotationSeverity.SOIL_DISEASE) 0 else 1 }
                     }
                     Surface(
@@ -636,13 +833,13 @@ fun GardenScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = veg.name,
+                                    text = veg.localizedName(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
                                 Text(
-                                    text = "${veg.family.frenchLabel} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
+                                    text = "${veg.family.localizedLabel()} • ${stringResource(Res.string.catalog_density, veg.squareFootDensity)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -672,7 +869,7 @@ fun GardenScreen(
                                         text = if (issue.severity == RotationSeverity.SOIL_DISEASE) {
                                             stringResource(Res.string.rotation_soil_label)
                                         } else {
-                                            issue.severity.frenchLabel
+                                            issue.severity.localizedLabel()
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = issueColor,
@@ -724,23 +921,24 @@ fun GardenScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Modèles prêts à l'emploi",
+                        text = stringResource(Res.string.season_templates),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(ParcelTemplates.ALL) { template ->
+                            val templateName = stringResource(template.nameRes())
                             Surface(
-                                modifier = Modifier.clickable {
-                                    onAddParcelFromTemplate(template.instantiate("parcel_${nowEpochMillis()}"))
+                                modifier = Modifier.minimumInteractiveComponentSize().clickable {
+                                    onAddParcelFromTemplate(template.instantiate("parcel_${nowEpochMillis()}", templateName))
                                     showAddParcelDialog = false
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(4.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
                             ) {
                                 Text(
-                                    text = template.name,
+                                    text = templateName,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -767,7 +965,7 @@ fun GardenScreen(
                                 ),
                             ) {
                                 Text(
-                                    text = type.frenchLabel,
+                                    text = type.localizedLabel(),
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
@@ -953,11 +1151,12 @@ private fun ParcelGridView(
                             it.isOpen && it.parcelId == parcel.id && it.row == r && it.col == c && it.concerns(slot)
                         }
                         val problemLabel = openProblem?.let { entry ->
-                            entry.diseaseId?.let { DiseaseCatalog.getById(it)?.name } ?: stringResource(Res.string.journal_cause_uncertain)
+                            entry.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() } ?: stringResource(Res.string.journal_cause_uncertain)
                         }
 
                         SlotCell(
                             vegetable = veg,
+                            seedBearing = slot?.seedBearing == true,
                             problemLabel = problemLabel,
                             growth = slotGrowth(slot, veg, today),
                             hasGoodCompanion = hasGoodCompanion,
@@ -978,6 +1177,7 @@ private fun ParcelGridView(
 @Composable
 private fun SlotCell(
     vegetable: Vegetable?,
+    seedBearing: Boolean = false,
     problemLabel: String?,
     growth: Growth?,
     hasGoodCompanion: Boolean,
@@ -989,9 +1189,10 @@ private fun SlotCell(
     // Un seul énoncé pour les lecteurs d'écran : nom, stade et délai, sans dépendre du pictogramme.
     val description = when {
         vegetable == null -> stringResource(Res.string.garden_slot_free)
-        growth != null -> "${vegetable.name}. ${growth.summary()}"
-        else -> vegetable.name
-    }.let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
+        growth != null -> "${vegetable.localizedName()}. ${growth.localizedSummary()}"
+        else -> vegetable.localizedName()
+    }.let { base -> if (seedBearing) "$base. ${stringResource(Res.string.garden_slot_seed_bearing_badge)}" else base }
+        .let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
         .let { base -> if (problemLabel != null) "$base. ${stringResource(Res.string.garden_slot_problem_open, problemLabel)}" else base }
     val neighborBadge = slotNeighborBadge(
         hasGoodCompanion = hasGoodCompanion,
@@ -1038,12 +1239,19 @@ private fun SlotCell(
                 SlotNeighborBadge.NONE -> Unit
             }
 
-            // Marque discrète d'un problème en cours ; le texte de la case le dit aussi, l'icône ne porte rien seule.
+            // Marque discrète d'un problème en cours ou d'un plant porte-graine.
             if (problemLabel != null) {
                 Icon(
                     imageVector = Icons.Filled.Healing,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                    modifier = Modifier.align(Alignment.TopStart).size(12.dp),
+                )
+            } else if (seedBearing) {
+                Icon(
+                    imageVector = Icons.Filled.Spa,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.align(Alignment.TopStart).size(12.dp),
                 )
             }
@@ -1060,7 +1268,7 @@ private fun SlotCell(
                         emojiSize = if (growth?.stage == GrowthStage.SETTLING) 16.sp else 22.sp,
                     )
                     Text(
-                        text = vegetable.name,
+                        text = vegetable.localizedName(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1233,7 +1441,7 @@ private fun ParcelListView(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = item.vegetable?.name ?: stringResource(Res.string.garden_slot_free),
+                            text = item.vegetable?.localizedName() ?: stringResource(Res.string.garden_slot_free),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = titleColor,
@@ -1242,10 +1450,10 @@ private fun ParcelListView(
                             val stageText = when {
                                 item.growth == null -> "×${item.vegetable.squareFootDensity}"
                                 item.growth.stage == GrowthStage.READY ->
-                                    "${stringResource(Res.string.garden_stage_ready)} · ${item.growth.summary()}"
+                                    "${stringResource(Res.string.garden_stage_ready)} · ${item.growth.localizedSummary()}"
                                 item.growth.stage == GrowthStage.FINISHED ->
-                                    "${stringResource(Res.string.garden_stage_finished)} · ${item.growth.summary()}"
-                                else -> item.growth.summary()
+                                    "${stringResource(Res.string.garden_stage_finished)} · ${item.growth.localizedSummary()}"
+                                else -> item.growth.localizedSummary()
                             }
                             Text(
                                 text = stageText,
@@ -1290,7 +1498,7 @@ private fun ParcelListView(
                             }
                         }
                         item.openProblem?.let { problem ->
-                            val cause = problem.diseaseId?.let { DiseaseCatalog.getById(it)?.name }
+                            val cause = problem.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() }
                                 ?: stringResource(Res.string.journal_cause_uncertain)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1406,8 +1614,8 @@ private fun NeighborhoodCard(parcel: Parcel, vegetables: List<Vegetable>) {
                 )
             }
             for (link in links.take(6)) {
-                val second = link.second.name.replaceFirstChar { it.lowercase() }
-                val sentence = stringResource(link.sentenceRes(), link.first.name, second)
+                val second = link.second.localizedName().replaceFirstChar { it.lowercase() }
+                val sentence = stringResource(link.sentenceRes(), link.first.localizedName(), second)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -1504,14 +1712,14 @@ private fun SlotJournal(
         val examples = VegetableCatalog.ALL_VEGETABLES
             .filter { it.family in warning.families && it.climates.contains(Climate.TEMPERATE) }
             .take(3)
-            .joinToString(", ") { it.name.lowercase() }
+            .joinToString(", ") { it.localizedName().lowercase() }
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(
                 Res.string.rotation_soil_warning,
-                warning.disease.name,
+                warning.disease.localizedName(),
                 warning.notedYear,
-                warning.families.joinToString(", ") { it.frenchLabel },
+                warning.families.joinToString(", ") { it.localizedLabel() },
                 examples,
                 warning.untilYear,
             ),
@@ -1543,7 +1751,7 @@ private fun JournalEntryCard(
     now: LocalDateTime,
     onAnswer: (entryId: String, answer: FollowUpAnswer) -> Unit,
 ) {
-    val cause = entry.diseaseId?.let { DiseaseCatalog.getById(it)?.name } ?: stringResource(Res.string.journal_cause_uncertain)
+    val cause = entry.diseaseId?.let { DiseaseCatalog.getById(it)?.localizedName() } ?: stringResource(Res.string.journal_cause_uncertain)
     val status = stringResource(
         when (entry.status) {
             JournalStatus.OPEN -> Res.string.journal_status_open
@@ -1563,7 +1771,7 @@ private fun JournalEntryCard(
                 text = stringResource(
                     Res.string.journal_entry_line,
                     cause,
-                    VegetableCatalog.getById(entry.vegetableId)?.name ?: entry.vegetableId,
+                    VegetableCatalog.getById(entry.vegetableId)?.localizedName() ?: entry.vegetableId,
                     formatDayMonth(entry.noticedOn),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1607,100 +1815,10 @@ private fun JournalEntryCard(
     }
 }
 
-@Composable
-private fun SeedlingTraysSummaryCard(
-    trays: List<SeedlingTray>,
-    vegetables: List<Vegetable>,
-    onAdvance: (String, SeedlingStage) -> Unit,
-) {
-    val active = trays.filter { it.stage != SeedlingStage.PLANTED_OUT }
-    SillonCard(
-        backgroundColor = MaterialTheme.colorScheme.surface,
-        borderColor = MaterialTheme.colorScheme.outline,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "Terrines & Godets (${active.size} en cours)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (active.isEmpty()) {
-                Text(
-                    text = "Aucun semis en godet enregistré pour l'instant.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                active.take(5).forEach { tray ->
-                    val vegName = vegetables.find { it.id == tray.vegetableId }?.name ?: tray.vegetableId
-                    val nextStage = when (tray.stage) {
-                        SeedlingStage.SOWN -> SeedlingStage.EMERGED
-                        SeedlingStage.EMERGED -> SeedlingStage.READY_TO_TRANSPLANT
-                        SeedlingStage.READY_TO_TRANSPLANT -> SeedlingStage.PLANTED_OUT
-                        SeedlingStage.PLANTED_OUT -> null
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "$vegName · ${tray.stage.frenchLabel}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (nextStage != null) {
-                            TextButton(onClick = { onAdvance(tray.id, nextStage) }) {
-                                Text(nextStage.frenchLabel)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
-@Composable
-private fun HarvestSummaryCard(
-    entries: List<HarvestLogEntry>,
-    vegetables: List<Vegetable>,
-) {
-    SillonCard(
-        backgroundColor = MaterialTheme.colorScheme.surface,
-        borderColor = MaterialTheme.colorScheme.outline,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "Bilan des récoltes (${entries.size} notes)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (entries.isEmpty()) {
-                Text(
-                    text = "Aucune récolte notée cette saison.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                val byRating = entries.groupingBy { it.rating }.eachCount()
-                Text(
-                    text = "Abondantes : ${byRating[HarvestRating.ABUNDANT] ?: 0} · Correctes : ${byRating[HarvestRating.OK] ?: 0} · Décevantes : ${byRating[HarvestRating.POOR] ?: 0}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                entries.takeLast(3).reversed().forEach { entry ->
-                    val vegName = vegetables.find { it.id == entry.vegetableId }?.name ?: entry.vegetableId
-                    Text(
-                        text = "• $vegName : ${entry.rating.frenchLabel}${entry.quantityNote?.let { " ($it)" } ?: ""}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        }
-    }
+private fun ParcelTemplate.nameRes() = when (id) {
+    ParcelTemplates.BEGINNER_SQUARE.id -> Res.string.season_template_beginner
+    ParcelTemplates.SALAD_AND_RADISH.id -> Res.string.season_template_salad
+    ParcelTemplates.BALCONY_HERBS.id -> Res.string.season_template_balcony
+    else -> Res.string.season_template_perennial
 }

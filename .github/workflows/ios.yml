@@ -12,21 +12,21 @@ jobs:
   ios:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
-      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/wrapper-validation@v6
 
       - name: Choisir Xcode 16
         run: |
           sudo xcode-select -s /Applications/Xcode_16.4.app
           xcodebuild -version
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Lancer les tests communs sur le simulateur iPhone
         run: |
@@ -51,8 +51,9 @@ jobs:
           cd iosApp/build/Build/Products/Debug-iphonesimulator
           zip -qr "$GITHUB_WORKSPACE/Sillon-simulateur.zip" Sillon.app
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sillon-simulateur-ios
+          retention-days: 3
           path: Sillon-simulateur.zip
           if-no-files-found: error

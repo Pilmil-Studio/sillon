@@ -6,6 +6,10 @@
 
 ---
 
+## État au 28 décembre 2026
+
+La boîte à graines (`SeedPacket`) décrite ci-dessous est abandonnée : la grainothèque (`SeedLot`, schéma 4) livrée par la découverte guidée couvre le besoin. Les godets, le journal des récoltes et les champs de terrain sont en schéma 5. Reste à faire : bilan annuel par surface, digest hebdomadaire unique, suppression d'une entrée depuis l'interface.
+
 ## 1. Boîte à graines locale (`SeedPacket`)
 
 ### 1.1 Besoin couvert

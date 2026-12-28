@@ -239,10 +239,14 @@ Le tableau 4.2 donne des ordres de grandeur non sourcés ligne par ligne : le mo
 |---|---|:---:|---|
 | Mildiou (*Phytophthora infestans*) | Solanacées | 3 ans | Cornell Vegetable Program, fiche « Late Blight » : rotation hors solanacées pendant 3 ans |
 | Alternariose (*Alternaria solani*) | Solanacées | 2 ans | UMass Extension, fiche « Solanaceous Early Blight » : 2 ans hors tomates ; NDSU PP1892 indique 3 ans (la valeur la plus basse est retenue) |
+| Hernie du chou (*Plasmodiophora brassicae*) | Brassicacées | 7 ans | Cornell Vegetable Pathology, fiche « Clubroot » : rotation minimale de 7 ans hors Brassicacées (spores de repos très persistantes) |
+| Mouche de la carotte (*Psila rosae*) | Apiacées | 3 ans | WSU Extension / Rutgers NJAES : rotation minimale de 3 ans hors Apiacées (pupes hivernant dans le sol), à compléter par un voile anti-insectes |
+| Botrytis (*Botrytis cinerea*) | Solanacées, Fabacées, Astéracées, Cucurbitacées, Rosacées | 2 ans | UMass Extension, fiche « Botrytis / Gray Mold » : 2 à 3 ans hors cultures sensibles et élimination des débris (valeur basse retenue : 2 ans) |
+| Anthracnose (*Colletotrichum* spp.) | Fabacées, Cucurbitacées | 2 ans | UMass Extension / East-West Seed : 2 à 3 ans hors hôtes sensibles (valeur basse retenue : 2 ans) |
 
 Réserves : le tableau 4.2 indique 4 ans pour le mildiou, ce qui dépasse la source retenue ici ; la persistance réelle dépend du climat, des débris de culture et des repousses de pommes de terre. Les durées sont comptées en années civiles à partir de l'année de la note, le détail est dans `RotationEngine.soilWarnings`. L'avertissement s'affiche l'année suivante et jusqu'à l'échéance, quel que soit le dénouement (« Ça va mieux » ou plant perdu), car l'inoculum reste.
 
-Non sourcé, donc sans durée ni avertissement (`TODO(sources)` en tête de `DiseaseCatalog.kt`) : anthracnose, fonte des semis (seulement signalée comme maladie de plantules), botrytis, mouche de la carotte. La hernie du chou (*Plasmodiophora brassicae*) n'a pas de fiche dans le catalogue ; l'ajouter permettrait de la couvrir une fois sourcée.
+Sans durée universelle retenue : la fonte des semis (*Pythium*, *Rhizoctonia*), pathogène ubiquiste de plantules signalé comme maladie de plantules (`seedlingStageOnly = true`).
 
 ---
 
@@ -374,7 +378,7 @@ Les principes scientifiques décrits ci-dessus sont transcrits au sein d'une arc
 
 1. **INRAE (Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement) :**
    - *Uvah, I. I. I., & Coaker, T. H. (1984).* « Effect of mixed cropping on some insect pests of carrots and onions. » *Entomologia Experimentalis et Applicata*, 36(2), 159-167.
-   - *Finch, S., & Collier, R. H. (2000).* Théorie des atterrissages appropriés et inappropriés chez les insectes ravageurs des crucifères. *Entomologia Experimentalis et Applicata*, 96, 91-102 (titre exact à reporter depuis l'article).
+   - *Finch, S., & Collier, R. H. (2000).* « Host-plant selection by insects – a theory based on 'appropriate/inappropriate landings' by pest insects of cruciferous plants. » *Entomologia Experimentalis et Applicata*, 96, 91-102.
    - *Finch, S., Billiald, H., & Collier, R. H. (2003).* « Companion planting - do aromatic plants disrupt host-plant finding by the cabbage root fly and the onion fly more effectively than non-aromatic plants? » *Entomologia Experimentalis et Applicata*, 109(3), 183-195.
    - *Finch, S., & Collier, R. H. (2012).* « The influence of host and non-host companion plants on the behaviour of pest insects in field crops. » *Entomologia Experimentalis et Applicata*, 142(2), 87-96.
    - *Thoyer, S. et al. (2018).* « Pratiques agroécologiques et gestion intégrée de la santé des cultures. » *Innovations Agronomiques*, 65, 45-62.

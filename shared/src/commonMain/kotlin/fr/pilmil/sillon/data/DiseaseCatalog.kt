@@ -11,8 +11,8 @@ import fr.pilmil.sillon.model.SoilCarryover
  * Détail, réserves et renvois : docs/scientific-foundations.md, section 4.3. Les valeurs du tableau de la section 4.2
  * ne sont pas sourcées et ne servent pas au moteur.
  *
- * Sans [SoilCarryover] par nature polyphage / ubiquiste : fonte des semis (Pythium, Rhizoctonia) et botrytis
- * (sclérotes aériens/polyphages sans durée de rotation spécifique unique).
+ * Fonte des semis (Pythium, Rhizoctonia) : pathogènes ubiquistes de plantules sans durée de rotation universelle
+ * retenue (`seedlingStageOnly = true`).
  */
 object DiseaseCatalog {
 
@@ -271,9 +271,9 @@ object DiseaseCatalog {
             "Association étroite avec les Alliacées pour créer une confusion olfactive mutuelle",
         ),
         soilCarryover = SoilCarryover(
-            families = listOf(BotanicalFamily.APIACEAE),
             years = 3,
-            source = "Rutgers / USU Extension : pupes hivernant au sol, rotation de 3 ans hors Apiacées",
+            families = listOf(BotanicalFamily.APIACEAE),
+            source = "WSU Extension / Rutgers NJAES : rotation minimale de 3 ans hors Apiacées (pupes hivernant dans le sol)",
         ),
         sourceRef = "Rutgers NJAES & USU Extension (Psila rosae)",
     )
@@ -363,10 +363,22 @@ object DiseaseCatalog {
             BotanicalFamily.FABACEAE,
             BotanicalFamily.ASTERACEAE,
             BotanicalFamily.CUCURBITACEAE,
+            BotanicalFamily.ROSACEAE,
         ),
         preventiveMeasures = listOf(
             "Éviter les tailles par temps pluvieux ou très humide",
             "Ramasser scrupuleusement tous les déchets végétaux au sol",
+        ),
+        soilCarryover = SoilCarryover(
+            years = 2,
+            families = listOf(
+                BotanicalFamily.SOLANACEAE,
+                BotanicalFamily.FABACEAE,
+                BotanicalFamily.ASTERACEAE,
+                BotanicalFamily.CUCURBITACEAE,
+                BotanicalFamily.ROSACEAE,
+            ),
+            source = "UMass Extension (Botrytis / Gray Mold) : 2 à 3 ans hors cultures sensibles et élimination des débris (valeur basse retenue : 2 ans)",
         ),
     )
 
@@ -456,9 +468,9 @@ object DiseaseCatalog {
             "Respecter une rotation de 3 ans",
         ),
         soilCarryover = SoilCarryover(
+            years = 2,
             families = listOf(BotanicalFamily.FABACEAE, BotanicalFamily.CUCURBITACEAE),
-            years = 3,
-            source = "Cornell / UMass Extension : survie sur débris, rotation de 3 à 4 ans hors hôtes",
+            source = "UMass Extension / East-West Seed : 2 à 3 ans hors hôtes sensibles (valeur basse retenue : 2 ans)",
         ),
         pollinatorWarning = "Ne pas pulvériser de cuivre pendant la floraison des haricots.",
         preHarvestIntervalDays = 5,
@@ -680,35 +692,37 @@ object DiseaseCatalog {
         ),
     )
 
-    val HERNIE_DU_CHOU = Disease(
-        id = "hernie_du_chou",
+    val HERNIE_CHOU = Disease(
+        id = "hernie_chou",
         name = "Hernie du chou",
         latinName = "Plasmodiophora brassicae",
-        pathogenType = PathogenType.FUNGUS,
+        pathogenType = PathogenType.PROTIST,
         affectedOrgans = listOf(PlantOrgan.ROOT, PlantOrgan.LEAF),
         symptoms = listOf(
-            "Flétrissement brutal des plants aux heures chaudes malgré un sol humide",
-            "Feuillage jaunissant ou prenant une teinte violacée",
-            "Galles et renflements caractéristiques sur les racines (doigts déformés)",
+            "Galles et renflements irréguliers déformant les racines et le collet (aspect en doigt ou massue)",
+            "Flétrissement brutal du feuillage aux heures chaudes de la journée, reprenant le soir au début",
+            "Feuilles externes qui jaunissent ou prennent une teinte violacée, croissance bloquée",
         ),
         causes = listOf(
-            "Sol acide (pH inférieur à 6,5) et humide favorisant la germination des spores durables",
-            "Retour trop fréquent de Brassicacées ou présence d'adventices crucifères (capselle, moutarde)",
+            "Sol acide (pH < 6,5), humide et mal drainé favorisant la germination des spores de repos",
+            "Retour trop fréquent de Brassicacées (choux, radis, navets, roquette) au même endroit",
+            "Propagation par la terre collée aux outils, bottes ou plants repiqués",
         ),
         organicRemedies = listOf(
-            "Arracher et éliminer les plants atteints sans les mettre au compost domestique",
-            "Corriger progressivement le pH du sol vers 7,0–7,2 (amendement calcaire modéré avant culture)",
-            "Nettoyer outils et bottes pour éviter de déplacer de la terre contaminée vers d'autres carrés",
+            "Arracher et détruire les plants atteints avec leurs galles sans les mettre au compost",
+            "Chauler légèrement ou apporter du lithothamne pour remonter le pH du sol autour de 6,8–7,2",
+            "Drainer les planches lourdes et cultiver sur buttes surélevées",
         ),
         targetFamilies = listOf(BotanicalFamily.BRASSICACEAE),
         preventiveMeasures = listOf(
-            "Utiliser des plants élevés en terreau sain (jamais en sol suspect)",
-            "Éliminer les adventices de la famille des Brassicacées et éviter les engrais verts de moutarde sur parcelle touchée",
+            "Respecter une rotation longue d'au moins 7 ans sans Brassicacées (choux, radis, navets, roquette)",
+            "Désinfecter les outils et ne pas déplacer de terre d'une parcelle atteinte",
+            "Éliminer les adventices Brassicacées (capselle, moutarde sauvage) qui maintiennent l'inoculum",
         ),
         soilCarryover = SoilCarryover(
-            families = listOf(BotanicalFamily.BRASSICACEAE),
             years = 7,
-            source = "Cornell / UConn IPM : spores de résistance persistantes, rotation étendue de 7 à 10 ans",
+            families = listOf(BotanicalFamily.BRASSICACEAE),
+            source = "Cornell Vegetable Pathology (Clubroot) : rotation minimale de 7 ans hors Brassicacées (spores de repos très persistantes)",
         ),
         sourceRef = "Cornell & UConn Extension (Plasmodiophora brassicae)",
     )
@@ -729,7 +743,7 @@ object DiseaseCatalog {
         FONTE_DES_SEMIS,
         DORYPHORE,
         ANTHRACNOSE,
-        HERNIE_DU_CHOU,
+        HERNIE_CHOU,
         MOUCHERONS_TERREAU,
         TETRANYQUES,
         COCHENILLES,

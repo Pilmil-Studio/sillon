@@ -6,6 +6,10 @@
 
 ---
 
+## État au 28 décembre 2026
+
+Livré : durées de persistance au sol et table de gelées hors de France. Non livré : don de photos (un interrupteur sans export a été retiré), validation iOS sur appareil, F-Droid, modèles de vision.
+
 ## 1. Don volontaire de photos sans serveur
 
 ### 1.1 Problème résolu

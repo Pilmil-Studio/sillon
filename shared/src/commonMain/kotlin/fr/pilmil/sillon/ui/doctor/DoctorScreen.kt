@@ -1,5 +1,10 @@
 package fr.pilmil.sillon.ui.doctor
 
+import fr.pilmil.sillon.data.localizedLabel
+import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedOrganicRemedies
+import fr.pilmil.sillon.data.localizedPreventiveMeasures
+import fr.pilmil.sillon.data.localizedSymptoms
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,8 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -59,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.localizedPollinatorWarning
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticEngine
 import fr.pilmil.sillon.engine.Season
@@ -99,6 +104,8 @@ fun DoctorScreen(
     var selectedOrgan by remember { mutableStateOf<PlantOrgan?>(null) }
     var selectedDiseaseId by remember { mutableStateOf<String?>(null) }
     var showOthers by remember { mutableStateOf(false) }
+    var manualKeyOpened by remember { mutableStateOf(false) }
+    val showKey = photoDiagnosisContent == null || manualKeyOpened
     // Cause en cours de notation (null : aucune fenêtre ouverte).
     var noting by remember { mutableStateOf<NoteTarget?>(null) }
 
@@ -108,12 +115,27 @@ fun DoctorScreen(
     val others = if (showOthers) ranked.others else emptyList()
 
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    var scrollTarget by remember { mutableStateOf<DoctorScrollRequest?>(null) }
+    LaunchedEffect(scrollTarget) {
+        val request = scrollTarget ?: return@LaunchedEffect
+        try {
+            listState.animateScrollToItem(request.index)
+        } finally {
+            if (scrollTarget === request) scrollTarget = null
+        }
+    }
     val contextItems = if (context != null) 1 else 0
     val photoItems = if (photoDiagnosisContent != null) 1 else 0
     // En-tête, carte photo, sélecteur d'organe et titre : éléments qui précèdent la liste des causes.
     val keyStartIndex = contextItems + 1 + photoItems
     val listOffset = keyStartIndex + 2
+    // Préférence « clé d'abord » : on ouvre directement sur le choix de l'organe.
+    LaunchedEffect(Unit) {
+        if (entryPreference == DoctorEntryPreference.KEY_FIRST && context == null) {
+            manualKeyOpened = true
+            listState.scrollToItem(keyStartIndex)
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -137,12 +159,14 @@ fun DoctorScreen(
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(Res.string.doctor_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (photoDiagnosisContent == null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.doctor_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
@@ -165,10 +189,15 @@ fun DoctorScreen(
                         }
                         else -> -1
                     }
-                    if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+                    if (index >= 0) {
+                        manualKeyOpened = true
+                        scrollTarget = DoctorScrollRequest(index)
+                    }
                 },
-                // Amène le sélecteur d'organe, premier pas de la clé de diagnostic.
-                { scope.launch { listState.animateScrollToItem(keyStartIndex) } },
+                {
+                    manualKeyOpened = true
+                    scrollTarget = DoctorScrollRequest(keyStartIndex)
+                },
                 context?.family,
             )
         }
@@ -176,6 +205,15 @@ fun DoctorScreen(
         // Sélecteur d'organe touché
         item {
             Column {
+                if (photoDiagnosisContent != null) {
+                    TextButton(
+                        onClick = { manualKeyOpened = !manualKeyOpened },
+                        shape = RoundedCornerShape(4.dp),
+                    ) {
+                        Text(stringResource(if (showKey) Res.string.doctor_hide_key else Res.string.doctor_manual_key))
+                    }
+                }
+                if (!showKey) return@Column
                 Text(
                     text = stringResource(Res.string.doctor_step_organ),
                     style = MaterialTheme.typography.titleMedium,
@@ -200,7 +238,7 @@ fun DoctorScreen(
                         val isSelected = selectedOrgan == organ
                         Surface(
                             modifier = Modifier.clickable { selectedOrgan = organ },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(4.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
@@ -221,7 +259,7 @@ fun DoctorScreen(
         }
 
         // Titre liste affections
-        item {
+        if (showKey) item {
             Text(
                 text = if (context != null) {
                     stringResource(Res.string.doctor_likely_title, ranked.likely.size)
@@ -235,7 +273,7 @@ fun DoctorScreen(
         }
 
         // Liste des maladies identifiées
-        items(ranked.likely, key = { it.id }) { disease ->
+        items(if (showKey) ranked.likely else emptyList(), key = { it.id }) { disease ->
             val isExpanded = selectedDiseaseId == disease.id
             DiseaseCard(
                 disease = disease,
@@ -248,7 +286,7 @@ fun DoctorScreen(
         }
 
         // Autres causes : moins fréquentes sur cette plante, mais jamais cachées pour de bon.
-        if (context != null && ranked.others.isNotEmpty()) item(key = "others-header") {
+        if (showKey && context != null && ranked.others.isNotEmpty()) item(key = "others-header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -266,7 +304,7 @@ fun DoctorScreen(
                 }
             }
         }
-        items(others, key = { "other-" + it.id }) { disease ->
+        items(if (showKey) others else emptyList(), key = { "other-" + it.id }) { disease ->
             val isExpanded = selectedDiseaseId == disease.id
             DiseaseCard(
                 disease = disease,
@@ -303,6 +341,8 @@ fun DoctorScreen(
     }
 }
 
+private class DoctorScrollRequest(val index: Int)
+
 /** Ce que la personne note : une cause du catalogue, ou null pour « cause incertaine ». */
 private class NoteTarget(val disease: Disease?)
 
@@ -317,7 +357,7 @@ private fun ContextCard(context: DiagnosticContext, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = stringResource(Res.string.doctor_context_plant, context.vegetable.name, context.family.frenchLabel),
+                text = stringResource(Res.string.doctor_context_plant, context.vegetable.localizedName(), context.family.localizedLabel()),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -406,7 +446,7 @@ private fun DiseaseCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = disease.name,
+                        text = disease.localizedName(),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
@@ -422,7 +462,7 @@ private fun DiseaseCard(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 SillonBadge(
-                    text = disease.pathogenType.frenchLabel,
+                    text = disease.pathogenType.localizedLabel(),
                     modifier = Modifier.widthIn(max = 132.dp), // laisse la place au nom de la maladie
                     maxLines = 1,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -439,7 +479,7 @@ private fun DiseaseCard(
             ) {
                 disease.affectedOrgans.forEach { organ ->
                     SillonBadge(
-                        text = organ.frenchLabel,
+                        text = organ.localizedLabel(),
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -457,7 +497,7 @@ private fun DiseaseCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    disease.symptoms.forEach { symptom ->
+                    disease.localizedSymptoms().forEach { symptom ->
                         Text(
                             text = "• $symptom",
                             style = MaterialTheme.typography.bodySmall,
@@ -476,7 +516,7 @@ private fun DiseaseCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    disease.organicRemedies.forEach { remedy ->
+                    disease.localizedOrganicRemedies().forEach { remedy ->
                         Row(modifier = Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = Icons.Filled.Check,
@@ -514,7 +554,7 @@ private fun DiseaseCard(
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        disease.preventiveMeasures.forEach { prev ->
+                        disease.localizedPreventiveMeasures().forEach { prev ->
                             Text(
                                 text = "→ $prev",
                                 style = MaterialTheme.typography.bodySmall,
@@ -525,17 +565,15 @@ private fun DiseaseCard(
                     }
 
                     // Garde-fous sécurité & traçabilité
-                    val safetyNotes = buildList {
-                        disease.pollinatorWarning?.let { add("Abeilles : $it") }
-                        disease.petSafetyNote?.let { add("Animaux : $it") }
-                        disease.preHarvestIntervalDays?.let { add("Délai avant récolte : $it j") }
-                        disease.sourceRef?.let { add("Source : $it") }
-                    }
+                    val pollinator = disease.localizedPollinatorWarning()?.let { stringResource(Res.string.safety_pollinators, it) }
+                    val preHarvest = disease.preHarvestIntervalDays?.let { stringResource(Res.string.safety_pre_harvest, it) }
+                    val sourceLine = disease.sourceRef?.let { stringResource(Res.string.safety_source, it) }
+                    val safetyNotes = listOfNotNull(pollinator, preHarvest, sourceLine)
                     if (safetyNotes.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         safetyNotes.forEach { note ->
                             Text(
-                                text = "• $note",
+                                text = note,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

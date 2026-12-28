@@ -1,20 +1,17 @@
 # Sillon
 
 <p align="center">
-  <img src="docs/marketing/out/en/readme_banner.png" alt="Sillon — Living vegetable garden & agronomic calendar. Offline." width="100%">
+  <img src="docs/marketing/out/en/readme_banner.png" alt="Sillon — Offline vegetable garden planner and frost-based sowing calendar." width="100%">
 </p>
 
-Sillon is a free, open-source vegetable-garden planner for Android and iOS. Its offline calendar uses local last-frost dates to plan sowing, transplanting and harvesting. It also includes garden-bed planning, companion planting, crop rotation and on-device plant-health guidance.
+Sillon is a free, open-source vegetable garden planner for Android (with shared Kotlin Multiplatform logic for iOS). It calculates sowing, transplanting and harvest windows from your local last-frost date, plans beds and balcony pots, checks evidence-tagged companion planting, tracks 4-year crop rotations and screens common leaf issues offline on your device.
 
-From a plant in the garden, open a diagnosis, record the result in that bed square's journal and schedule a follow-up reminder. The rotation planner uses recorded cases of downy mildew and early blight to warn about later plantings.
+No account, no ads, no trackers and no Internet permission.
 
-Photo-based plant guidance is indicative and is not a substitute for expert advice.
-
-- **English documentation:** [README.en.md](README.en.md)
-- **Documentation en français :** [README.fr.md](README.fr.md)
-- **Website:** https://sillon.pilmil.org/
-- **Architecture:** [documentation/ARCHITECTURE.md](documentation/ARCHITECTURE.md)
+- **Website:** [sillon.pilmil.org](https://sillon.pilmil.org/) · [English](https://sillon.pilmil.org/en/)
+- **Google Play:** [Install Sillon](https://play.google.com/store/apps/details?id=fr.pilmil.sillon) · [Latest APK](https://github.com/Pilmil-Studio/sillon/releases/latest)
+- **Full docs:** [Français](README.fr.md) · [English](README.en.md)
+- **Sources & limits:** [docs/sources.html](docs/sources.html) · [docs/limites-des-donnees.md](docs/limites-des-donnees.md)
 - **License:** [MPL-2.0](LICENSE)
-- **Build:** `./gradlew assembleDebug`
 
-Sillon works offline and requires no account or ads.
+Build & test: `./gradlew testDebugUnitTest :app:lintDebug`.

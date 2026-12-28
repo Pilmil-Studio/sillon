@@ -6,6 +6,10 @@
 
 ---
 
+## État au 28 décembre 2026
+
+Livré : choix Essentiel / Complet, modules godets, récoltes et semis échelonnés, filtre de compagnonnage, entrée du Docteur, sol, arrosage, abri, pause de rotation, parcelles vivaces, modèles. Non retenu pour l'instant, faute d'effet ou d'écran : unité d'espacement, jour de jardinage, interrupteur de boîte à graines. Sans écran : import CSV des relevés (`LocalWeatherCsvImporter`) et partage d'une parcelle (`GardenCodec.encodeParcel`).
+
 ## 1. Onboarding comparatif & personnalisation modulaire
 
 ### 1.1 Choix du profil à l’onboarding (`OnboardingScreen`)

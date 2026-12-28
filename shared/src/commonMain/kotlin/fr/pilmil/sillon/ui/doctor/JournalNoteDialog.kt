@@ -1,5 +1,6 @@
 package fr.pilmil.sillon.ui.doctor
 
+import fr.pilmil.sillon.data.localizedName
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticJournal
+import fr.pilmil.sillon.engine.DiagnosticJournalLocation
 import fr.pilmil.sillon.model.Disease
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.nowEpochMillis
@@ -74,6 +76,8 @@ fun JournalNoteDialog(
 
     if (noted == null) {
         AlertDialog(
+            shape = RoundedCornerShape(4.dp),
+            tonalElevation = 0.dp,
             onDismissRequest = onCancel,
             title = {
                 Text(
@@ -87,11 +91,11 @@ fun JournalNoteDialog(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.name)
+                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.localizedName())
                     Text(
                         text = stringResource(
                             Res.string.journal_sheet_cause,
-                            disease?.name ?: stringResource(Res.string.journal_cause_uncertain),
+                            disease?.localizedName() ?: stringResource(Res.string.journal_cause_uncertain),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -125,6 +129,8 @@ fun JournalNoteDialog(
         )
     } else {
         AlertDialog(
+            shape = RoundedCornerShape(4.dp),
+            tonalElevation = 0.dp,
             onDismissRequest = { onDone(noted) },
             title = {
                 Text(
@@ -138,7 +144,7 @@ fun JournalNoteDialog(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.name)
+                    SpatialLandmarkChip(location = locationLabel, plantName = context.vegetable.localizedName())
                     Text(
                         text = pluralStringResource(Res.plurals.followup_question, days, days),
                         style = MaterialTheme.typography.bodyLarge,
@@ -150,28 +156,28 @@ fun JournalNoteDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         DiagnosticJournal.FOLLOW_UP_CHOICES.forEach { choice ->
-                            val selected = choice == days
+                            val selectedChoice = choice == days
                             Surface(
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .selectable(
-                                        selected = selected,
+                                        selected = selectedChoice,
                                         role = Role.RadioButton,
                                         onClick = { days = choice },
                                     ),
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
+                                shape = RoundedCornerShape(4.dp),
+                                color = if (selectedChoice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    if (selectedChoice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                 ),
                             ) {
                                 Text(
                                     text = pluralStringResource(Res.plurals.followup_days_chip, choice, choice),
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (selectedChoice) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (selectedChoice) FontWeight.Bold else FontWeight.Normal,
                                 )
                             }
                         }
@@ -203,7 +209,7 @@ fun JournalNoteDialog(
 private fun SpatialLandmarkChip(location: String, plantName: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(4.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
     ) {

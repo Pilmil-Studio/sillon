@@ -83,6 +83,7 @@ data class ParcelSlot(
     val vegetableId: String? = null,
     val plantedDate: Long? = null,
     val notes: String? = null,
+    val seedBearing: Boolean = false,
 )
 
 @Serializable
@@ -122,17 +123,6 @@ enum class WateringSystem(val frenchLabel: String) {
     DRIP("Goutte-à-goutte"),
     OLLA("Oyas / poterie enterrée"),
 }
-
-@Serializable
-data class SeedPacket(
-    val id: String,
-    val vegetableId: String,
-    val varietyName: String? = null,
-    val harvestOrPurchaseYear: Int,
-    val expiryYear: Int? = null,
-    val quantityNote: String? = null,
-    val selfSaved: Boolean = false,
-)
 
 @Serializable
 enum class SeedlingStage(val frenchLabel: String) {
@@ -192,13 +182,15 @@ data class Garden(
     val history: List<CropHistoryEntry> = emptyList(),
     /** Problèmes notés sur les plantes (schéma 3). Les potagers plus anciens n'en ont aucun. */
     val diagnosticJournal: List<DiagnosticJournalEntry> = emptyList(),
+    /** Lots de semences et plants conservés dans la grainothèque (schéma 4). */
+    val seedLots: List<SeedLot> = emptyList(),
     val mulched: Boolean = false,
     val localWeather: LocalWeather = LocalWeather.NORMAL,
     val soilType: SoilType? = null,
     val wateringSystem: WateringSystem = WateringSystem.MANUAL,
     val hasShelterWeeksGain: Int = 0,
-    val rotationYears: Int = 4,
-    val seedBox: List<SeedPacket> = emptyList(),
+    /** Pause de rotation imposée ; null : celle de la famille botanique. */
+    val rotationYears: Int? = null,
     val seedlingTrays: List<SeedlingTray> = emptyList(),
     val harvestLog: List<HarvestLogEntry> = emptyList(),
 ) {

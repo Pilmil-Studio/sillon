@@ -6,7 +6,6 @@ import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
-import fr.pilmil.sillon.model.SeedlingStage
 import fr.pilmil.sillon.model.SoilType
 import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.daysBetween
@@ -43,8 +42,6 @@ data class DashboardPlan(
     val climate: Climate = Climate.TEMPERATE,
     /** Repère d'altitude (décalage de gelée en tempéré, fraîcheur en tropical). */
     val altitudeNote: String? = null,
-    val expiringSeedPacketsCount: Int = 0,
-    val readyToTransplantCount: Int = 0,
 ) {
     val isEmpty: Boolean
         get() = sowIndoors.isEmpty() && sowOutdoors.isEmpty() && transplant.isEmpty() && harvest.isEmpty() && gardenHarvest.isEmpty()
@@ -159,21 +156,8 @@ object DashboardPlanner {
         garden: Garden,
         today: LocalDate,
         engine: FrostEngine = FrostEngine(),
-        enableSeedBox: Boolean = false,
-        enableSeedlingTrays: Boolean = false,
         enableStaggeredSowing: Boolean = false,
     ): DashboardPlan {
-        val expiringSeeds = if (enableSeedBox) {
-            garden.seedBox.count { it.expiryYear != null && it.expiryYear <= today.year }
-        } else {
-            0
-        }
-        val readyTrays = if (enableSeedlingTrays) {
-            garden.seedlingTrays.count { it.stage == SeedlingStage.READY_TO_TRANSPLANT }
-        } else {
-            0
-        }
-
         if (garden.environment == GrowingEnvironment.INDOOR) {
             val indoorTasks = engine.getIndoorYearRoundTasks(today, TOLERANCE_DAYS)
             val gardenHarvest = engine.getGardenHarvestTasks(garden, today)
@@ -186,8 +170,6 @@ object DashboardPlanner {
                 gardenHarvest = gardenHarvest,
                 nextWorkFrom = null,
                 wateringReminderNote = wateringNoteFor(garden),
-                expiringSeedPacketsCount = expiringSeeds,
-                readyToTransplantCount = readyTrays,
             )
         }
 
@@ -217,8 +199,6 @@ object DashboardPlanner {
             wateringReminderNote = combinedWatering,
             climate = engine.climate,
             altitudeNote = altitudeNoteFor(garden.altitudeMeters, engine.climate),
-            expiringSeedPacketsCount = expiringSeeds,
-            readyToTransplantCount = readyTrays,
         )
     }
 

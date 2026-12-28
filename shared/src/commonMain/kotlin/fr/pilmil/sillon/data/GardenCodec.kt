@@ -29,11 +29,18 @@ object GardenCodec {
      * Version du format du fichier. Les fichiers sans champ `schemaVersion` sont en version 1.
      * La version 2 ajoute `customFrostDate` et `useCustomFrost` (dates de gelée saisies hors France).
      * La version 3 ajoute `diagnosticJournal` (problèmes notés sur les plantes).
-     * La version 4 ajoute la personnalisation terrain (`soilType`, `wateringSystem`, `hasShelterWeeksGain`, `rotationYears`)
-     * et les modules saisonniers (`seedBox`, `seedlingTrays`, `harvestLog`).
+     * La version 4 ajoute `seedLots` (grainothèque) et `seedBearing` sur les cases.
+     * La version 5 ajoute la personnalisation terrain (`soilType`, `wateringSystem`, `hasShelterWeeksGain`,
+     * `rotationYears`, parcelles vivaces) et les suivis de saison (`seedlingTrays`, `harvestLog`).
      */
-    const val SCHEMA_VERSION = 4
+    const val SCHEMA_VERSION = 5
     const val MAX_JOURNAL_ENTRIES = 1000
+    const val MAX_SEED_LOTS = 500
+    const val MAX_SEED_VARIETY_CHARS = 120
+    const val MAX_SEED_QTY_CHARS = 80
+    const val MAX_SEED_NOTES_CHARS = 500
+    const val MAX_SEEDLING_TRAYS = 500
+    const val MAX_HARVEST_ENTRIES = 5000
     const val MAX_PARCELS = 100
     const val MAX_SIDE = 50
     const val MAX_FILE_CHARS = 5_000_000
@@ -78,22 +85,44 @@ object GardenCodec {
     internal fun migrate(root: JsonObject, from: Int): JsonObject {
         val dated = if (from < 2) JsonObject(root - setOf("customFrostDate", "useCustomFrost")) else root
         val journaled = if (from < 3) JsonObject(dated - "diagnosticJournal") else dated
-        val v4 = if (from < 4) {
-            JsonObject(
-                journaled - setOf(
-                    "soilType",
-                    "wateringSystem",
-                    "hasShelterWeeksGain",
-                    "rotationYears",
-                    "seedBox",
-                    "seedlingTrays",
-                    "harvestLog",
-                ),
-            )
-        } else {
-            journaled
-        }
-        return renameLegacyVegetableIds(v4) as JsonObject
+        val seeded = if (from < 4) stripV4Fields(journaled) else journaled
+        val personalized = if (from < 5) stripV5Fields(seeded) else seeded
+        return renameLegacyVegetableIds(personalized) as JsonObject
+    }
+
+    private fun stripV5Fields(root: JsonObject): JsonObject {
+        val stripped = root - setOf(
+            "soilType",
+            "wateringSystem",
+            "hasShelterWeeksGain",
+            "rotationYears",
+            "seedlingTrays",
+            "harvestLog",
+        )
+        val parcels = stripped["parcels"] as? JsonArray ?: return JsonObject(stripped)
+        val cleaned = JsonArray(
+            parcels.map { parcel -> (parcel as? JsonObject)?.let { JsonObject(it - setOf("isPerennial", "note")) } ?: parcel },
+        )
+        return JsonObject(stripped + ("parcels" to cleaned))
+    }
+
+    private fun stripV4Fields(root: JsonObject): JsonObject {
+        val withoutLots = root - "seedLots"
+        val parcels = withoutLots["parcels"] as? JsonArray ?: return JsonObject(withoutLots)
+        val cleanedParcels = JsonArray(
+            parcels.map { parcelEl ->
+                val parcelObj = parcelEl as? JsonObject ?: return@map parcelEl
+                val slots = parcelObj["slots"] as? JsonArray ?: return@map parcelObj
+                val cleanedSlots = JsonArray(
+                    slots.map { slotEl ->
+                        val slotObj = slotEl as? JsonObject ?: return@map slotEl
+                        JsonObject(slotObj - "seedBearing")
+                    },
+                )
+                JsonObject(parcelObj + ("slots" to cleanedSlots))
+            },
+        )
+        return JsonObject(withoutLots + ("parcels" to cleanedParcels))
     }
 
     /** Remplace toute valeur de champ `vegetableId` (cases et historique de cultures) par l'identifiant courant. */
@@ -136,6 +165,8 @@ object GardenCodec {
             if (hours !in 1..24) refuse("durée d'éclairage invalide ($hours h/j, doit être entre 1 et 24).")
         }
         validateJournal(garden, ::refuse)
+        validateSeedLots(garden, ::refuse)
+        validateSeasonData(garden, ::refuse)
         garden.parcels.forEach { parcel ->
             if (parcel.rows !in 1..MAX_SIDE || parcel.cols !in 1..MAX_SIDE) {
                 refuse("la parcelle « ${parcel.name} » doit avoir entre 1 et $MAX_SIDE lignes et colonnes (reçu : ${parcel.rows} × ${parcel.cols}).")
@@ -171,6 +202,35 @@ object GardenCodec {
             }
             if ((entry.action?.length ?: 0) > DiagnosticJournal.MAX_ACTION_CHARS) refuse("une action du journal est trop longue.")
             if (entry.followUpDays?.let { it !in 1..60 } == true) refuse("intervalle de revérification invalide dans le journal.")
+        }
+    }
+
+    private fun validateSeasonData(garden: Garden, refuse: (String) -> Nothing) {
+        if (garden.rotationYears != null && garden.rotationYears !in 3..5) refuse("durée de rotation invalide (${garden.rotationYears} ans).")
+        if (garden.hasShelterWeeksGain !in 0..6) refuse("gain d'abri invalide (${garden.hasShelterWeeksGain} semaines).")
+        if (garden.seedlingTrays.size > MAX_SEEDLING_TRAYS) refuse("plus de $MAX_SEEDLING_TRAYS terrines suivies.")
+        if (garden.harvestLog.size > MAX_HARVEST_ENTRIES) refuse("plus de $MAX_HARVEST_ENTRIES récoltes notées.")
+        garden.seedlingTrays.forEach { tray ->
+            if (VegetableCatalog.getById(tray.vegetableId) == null) refuse("plante inconnue « ${tray.vegetableId} » dans les terrines.")
+        }
+        garden.harvestLog.forEach { entry ->
+            if (VegetableCatalog.getById(entry.vegetableId) == null) refuse("plante inconnue « ${entry.vegetableId} » dans les récoltes.")
+        }
+    }
+
+    private fun validateSeedLots(garden: Garden, refuse: (String) -> Nothing) {
+        val lots = garden.seedLots
+        if (lots.size > MAX_SEED_LOTS) refuse("plus de $MAX_SEED_LOTS lots dans la grainothèque.")
+        if (lots.map { it.id }.toSet().size != lots.size) refuse("deux lots de semences portent le même identifiant.")
+        lots.forEach { lot ->
+            if (VegetableCatalog.getById(lot.vegetableId) == null) refuse("plante inconnue « ${lot.vegetableId} » dans la grainothèque.")
+            if (lot.harvestYear !in 1990..2100) refuse("année de récolte invalide (${lot.harvestYear}) dans la grainothèque.")
+            if (lot.varietyName.length > MAX_SEED_VARIETY_CHARS) refuse("nom de variété trop long dans la grainothèque.")
+            if (lot.quantityNote.length > MAX_SEED_QTY_CHARS) refuse("note de quantité trop longue dans la grainothèque.")
+            if (lot.notes.length > MAX_SEED_NOTES_CHARS) refuse("note de semence trop longue dans la grainothèque.")
+            lot.germinationRatePercent?.let { rate ->
+                if (rate !in 0..100) refuse("taux de germination invalide ($rate %) dans la grainothèque.")
+            }
         }
     }
 

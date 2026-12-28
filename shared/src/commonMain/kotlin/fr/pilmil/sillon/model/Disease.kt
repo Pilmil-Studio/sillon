@@ -19,6 +19,7 @@ enum class PathogenType(val frenchLabel: String) {
     PHYSIOLOGICAL("Désordre physiologique / abiotique"),
     BACTERIA("Bactérie"),
     VIRUS("Virus"),
+    PROTIST("Protiste tellurique (plasmodiophoride)"),
 }
 
 /**
@@ -52,7 +53,6 @@ data class Disease(
     /** Vrai pour un mal qui ne touche que les semis et jeunes plants (fonte des semis). */
     val seedlingStageOnly: Boolean = false,
     val pollinatorWarning: String? = null,
-    val petSafetyNote: String? = null,
     val preHarvestIntervalDays: Int? = null,
     val sourceRef: String? = null,
 )
