@@ -329,9 +329,9 @@ fun DoctorScreen(
     }
 }
 
-/** Ce que la personne note : une cause du catalogue, ou null pour « cause incertaine ». */
 private class DoctorScrollRequest(val index: Int)
 
+/** Ce que la personne note : une cause du catalogue, ou null pour « cause incertaine ». */
 private class NoteTarget(val disease: Disease?)
 
 /** Carte de contexte : la plante, l'emplacement, la mise en place et la saison, avec le retour au potager. */

@@ -102,4 +102,20 @@ class LeafDetectorTest {
         val full = PhotoVerdict.Unsure(emptyList(), 0.9f)
         assertEquals(full, PhotoClassifier.selectBestVerdict(full, PhotoVerdict.Disease("mildiou", 0.8f)))
     }
+
+    @Test
+    fun aDiseaseSeenInTheCropAloneRemainsAPossibleLead() {
+        val full = PhotoVerdict.Unsure(emptyList(), 0.6f)
+        val crop = PhotoVerdict.Disease("mildiou", 0.66f)
+        val expected = PhotoVerdict.Unsure(listOf("mildiou" to 0.66f), 0.66f)
+        assertEquals(expected, PhotoClassifier.selectBestVerdict(full, crop))
+    }
+
+    @Test
+    fun aHealthyCropDoesNotEraseADiseaseSeenInTheFullPhoto() {
+        val full = PhotoVerdict.Disease("mildiou", 0.66f)
+        val crop = PhotoVerdict.Healthy(0.7f)
+        val expected = PhotoVerdict.Unsure(listOf("mildiou" to 0.66f), 0.7f, healthyPossible = true)
+        assertEquals(expected, PhotoClassifier.selectBestVerdict(full, crop))
+    }
 }

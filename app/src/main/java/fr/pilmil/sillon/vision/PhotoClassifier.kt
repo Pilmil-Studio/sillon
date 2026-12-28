@@ -124,8 +124,12 @@ class PhotoClassifier private constructor(
             }
             if (cropped is PhotoVerdict.Unsure || verdictScore(cropped) <= verdictScore(full)) return full
             val fullSuggestsHealthy = full is PhotoVerdict.Healthy || full is PhotoVerdict.Unsure && full.healthyPossible
-            if (cropped is PhotoVerdict.Disease && fullSuggestsHealthy) {
-                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, healthyPossible = true)
+            val fullAbstains = full is PhotoVerdict.Unsure && full.leads.isEmpty()
+            if (cropped is PhotoVerdict.Disease && (fullSuggestsHealthy || fullAbstains)) {
+                return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy)
+            }
+            if (full is PhotoVerdict.Disease && cropped is PhotoVerdict.Healthy) {
+                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true)
             }
             return cropped
         }
