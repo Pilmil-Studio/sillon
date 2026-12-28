@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,11 +55,17 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.LightEstimator
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.ExperienceMode
+import fr.pilmil.sillon.data.SpacingUnit
 import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.Orientation
+import fr.pilmil.sillon.model.SoilType
+import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.WindExposure
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.components.SillonBadge
@@ -115,6 +122,30 @@ fun SettingsScreen(
     onCloudBackupChange: (Boolean) -> Unit = {},
     smartViewfinderOn: Boolean = true,
     onSmartViewfinderChange: (Boolean) -> Unit = {},
+    experienceMode: ExperienceMode = ExperienceMode.ESSENTIAL,
+    onExperienceModeChange: (ExperienceMode) -> Unit = {},
+    enableSeedBox: Boolean = false,
+    onEnableSeedBoxChange: (Boolean) -> Unit = {},
+    enableSeedlingTrays: Boolean = false,
+    onEnableSeedlingTraysChange: (Boolean) -> Unit = {},
+    enableHarvestLog: Boolean = false,
+    onEnableHarvestLogChange: (Boolean) -> Unit = {},
+    enableStaggeredSowing: Boolean = false,
+    onEnableStaggeredSowingChange: (Boolean) -> Unit = {},
+    preferredUnit: SpacingUnit = SpacingUnit.SQUARES,
+    onPreferredUnitChange: (SpacingUnit) -> Unit = {},
+    companionEvidenceFilter: CompanionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE,
+    onCompanionEvidenceFilterChange: (CompanionEvidenceFilter) -> Unit = {},
+    doctorEntryPreference: DoctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST,
+    onDoctorEntryPreferenceChange: (DoctorEntryPreference) -> Unit = {},
+    soilType: SoilType? = null,
+    wateringSystem: WateringSystem = WateringSystem.MANUAL,
+    hasShelterWeeksGain: Int = 0,
+    rotationYears: Int = 4,
+    onAgronomyChange: (SoilType?, WateringSystem, Int, Int) -> Unit = { _, _, _, _ -> },
+    voluntaryPhotoDonationEnabled: Boolean = false,
+    onVoluntaryPhotoDonationChange: (Boolean) -> Unit = {},
+    onImportWeatherCsv: (() -> Unit)? = null,
 ) {
     val monthNames = stringArrayResource(Res.array.month_names)
     var pilmilDialogMode by remember { mutableStateOf<String?>(null) }
@@ -784,6 +815,146 @@ fun SettingsScreen(
             }
         }
 
+        // Section Personnalisation & Modules
+        item {
+            SillonCard(
+                backgroundColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.outline,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Personnalisation & Modules",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ExperienceMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = experienceMode == mode,
+                                onClick = { onExperienceModeChange(mode) },
+                                label = { Text("Mode ${mode.frenchLabel}") },
+                            )
+                        }
+                    }
+                    SettingToggleRow("Boîte à graines", enableSeedBox, onEnableSeedBoxChange)
+                    SettingToggleRow("Suivi terrines & godets", enableSeedlingTrays, onEnableSeedlingTraysChange)
+                    SettingToggleRow("Journal de récolte & bilan", enableHarvestLog, onEnableHarvestLogChange)
+                    SettingToggleRow("Semis échelonnés automatiques", enableStaggeredSowing, onEnableStaggeredSowingChange)
+                    SettingToggleRow(
+                        "Préparer des dons de photos anonymisés (sans serveur)",
+                        voluntaryPhotoDonationEnabled,
+                        onVoluntaryPhotoDonationChange,
+                    )
+                    Text(
+                        text = "Unité d'espacement",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SpacingUnit.entries.forEach { unit ->
+                            FilterChip(
+                                selected = preferredUnit == unit,
+                                onClick = { onPreferredUnitChange(unit) },
+                                label = { Text(unit.frenchLabel) },
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Compagnonnage",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CompanionEvidenceFilter.entries.forEach { filter ->
+                            FilterChip(
+                                selected = companionEvidenceFilter == filter,
+                                onClick = { onCompanionEvidenceFilterChange(filter) },
+                                label = { Text(filter.frenchLabel) },
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Entrée du Docteur",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DoctorEntryPreference.entries.forEach { pref ->
+                            FilterChip(
+                                selected = doctorEntryPreference == pref,
+                                onClick = { onDoctorEntryPreferenceChange(pref) },
+                                label = { Text(pref.frenchLabel) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Section Agronomie & Terrain (sol, arrosage, tunnel, rotation)
+        item {
+            SillonCard(
+                backgroundColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.outline,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Agronomie & Terrain",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text("Type de sol", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SoilType.entries.forEach { s ->
+                            FilterChip(
+                                selected = soilType == s,
+                                onClick = { onAgronomyChange(s, wateringSystem, hasShelterWeeksGain, rotationYears) },
+                                label = { Text(s.name.lowercase().replaceFirstChar { it.uppercase() } + " (${s.frenchLabel.substringBefore(' ')})") },
+                            )
+                        }
+                    }
+                    Text("Système d'arrosage", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        WateringSystem.entries.forEach { w ->
+                            FilterChip(
+                                selected = wateringSystem == w,
+                                onClick = { onAgronomyChange(soilType, w, hasShelterWeeksGain, rotationYears) },
+                                label = { Text(w.frenchLabel) },
+                            )
+                        }
+                    }
+                    Text("Avance sous serre / tunnel : +$hasShelterWeeksGain sem.", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0, 2, 3, 4).forEach { w ->
+                            FilterChip(
+                                selected = hasShelterWeeksGain == w,
+                                onClick = { onAgronomyChange(soilType, wateringSystem, w, rotationYears) },
+                                label = { Text(if (w == 0) "Aucun abri" else "+$w sem.") },
+                            )
+                        }
+                    }
+                    Text("Cycle de rotation : $rotationYears ans", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(3, 4, 5).forEach { y ->
+                            FilterChip(
+                                selected = rotationYears == y,
+                                onClick = { onAgronomyChange(soilType, wateringSystem, hasShelterWeeksGain, y) },
+                                label = { Text("$y ans") },
+                            )
+                        }
+                    }
+                    if (onImportWeatherCsv != null) {
+                        SillonOutlinedButton(
+                            text = "Importer relevés météo locaux (CSV)",
+                            onClick = onImportWeatherCsv,
+                        )
+                    }
+                }
+            }
+        }
+
         // Section Philosophie & Mentions légales Pilmil Studio
         item {
             SillonCard(
@@ -851,6 +1022,27 @@ private fun LightSource.labelRes(): StringResource = when (this) {
 
 private fun LocalWeather.labelRes(): StringResource = when (this) {
     LocalWeather.NORMAL -> Res.string.weather_normal
-    LocalWeather.DRY_HOT -> Res.string.weather_dry_hot
+    LocalWeather.DRY_HOT, LocalWeather.HEATWAVE -> Res.string.weather_dry_hot
     LocalWeather.RAINY -> Res.string.weather_rainy
+}
+
+@Composable
+private fun SettingToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
 }

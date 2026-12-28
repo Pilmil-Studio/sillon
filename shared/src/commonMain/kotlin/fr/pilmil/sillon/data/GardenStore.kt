@@ -8,6 +8,7 @@ import fr.pilmil.sillon.model.FollowUpAnswer
 import fr.pilmil.sillon.model.FrostDate
 import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.GrowingEnvironment
+import fr.pilmil.sillon.model.HarvestLogEntry
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
@@ -15,6 +16,11 @@ import fr.pilmil.sillon.model.Orientation
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.SeedPacket
+import fr.pilmil.sillon.model.SeedlingStage
+import fr.pilmil.sillon.model.SeedlingTray
+import fr.pilmil.sillon.model.SoilType
+import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.WindExposure
 import fr.pilmil.sillon.model.epochMillisToLocalDate
 import fr.pilmil.sillon.model.nowEpochMillis
@@ -266,6 +272,65 @@ class GardenStore(private val storage: PlatformGardenStorage) {
             mulched = mulched,
             localWeather = localWeather,
         )
+    }
+
+    fun updateAgronomySettings(
+        soilType: SoilType? = null,
+        wateringSystem: WateringSystem? = null,
+        hasShelterWeeksGain: Int? = null,
+        rotationYears: Int? = null,
+    ): GardenUpdate = mutate { current ->
+        current.copy(
+            soilType = soilType ?: current.soilType,
+            wateringSystem = wateringSystem ?: current.wateringSystem,
+            hasShelterWeeksGain = (hasShelterWeeksGain ?: current.hasShelterWeeksGain).coerceIn(0, 6),
+            rotationYears = (rotationYears ?: current.rotationYears).coerceIn(3, 5),
+        )
+    }
+
+    fun addParcel(parcel: Parcel): GardenUpdate = mutate { current ->
+        val uniqueId = if (current.parcels.any { it.id == parcel.id }) {
+            "${parcel.id}_${nowEpochMillis()}"
+        } else {
+            parcel.id
+        }
+        current.copy(parcels = current.parcels + parcel.copy(id = uniqueId))
+    }
+
+    fun updateParcelMeta(parcelId: String, isPerennial: Boolean, note: String?): GardenUpdate = mutate { current ->
+        current.copy(
+            parcels = current.parcels.map { p ->
+                if (p.id == parcelId) p.copy(isPerennial = isPerennial, note = note?.takeIf { it.isNotBlank() }) else p
+            },
+        )
+    }
+
+    fun addSeedPacket(packet: SeedPacket): GardenUpdate = mutate { current ->
+        current.copy(seedBox = current.seedBox + packet)
+    }
+
+    fun removeSeedPacket(packetId: String): GardenUpdate = mutate { current ->
+        current.copy(seedBox = current.seedBox.filterNot { it.id == packetId })
+    }
+
+    fun addSeedlingTray(tray: SeedlingTray): GardenUpdate = mutate { current ->
+        current.copy(seedlingTrays = current.seedlingTrays + tray)
+    }
+
+    fun updateSeedlingTrayStage(trayId: String, stage: SeedlingStage): GardenUpdate = mutate { current ->
+        current.copy(
+            seedlingTrays = current.seedlingTrays.map { t ->
+                if (t.id == trayId) t.copy(stage = stage) else t
+            },
+        )
+    }
+
+    fun removeSeedlingTray(trayId: String): GardenUpdate = mutate { current ->
+        current.copy(seedlingTrays = current.seedlingTrays.filterNot { it.id == trayId })
+    }
+
+    fun addHarvestEntry(entry: HarvestLogEntry): GardenUpdate = mutate { current ->
+        current.copy(harvestLog = current.harvestLog + entry)
     }
 
     /** Le tableur du potager en mémoire, ou null tant qu'aucune lecture n'a réussi. */

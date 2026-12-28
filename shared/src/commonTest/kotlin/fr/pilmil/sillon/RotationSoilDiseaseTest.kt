@@ -68,8 +68,8 @@ class RotationSoilDiseaseTest {
     @Test
     fun uncertainCauseAndDiseasesWithoutSourcedDurationNeverWarn() {
         assertTrue(soilIssues("tomate", 2027, listOf(note(null))).isEmpty())
-        assertNull(DiseaseCatalog.ANTHRACNOSE.soilCarryover)
-        assertTrue(soilIssues("haricot_nain", 2027, listOf(note("anthracnose"))).isEmpty())
+        assertNull(DiseaseCatalog.BOTRYTIS.soilCarryover)
+        assertTrue(soilIssues("tomate", 2027, listOf(note("botrytis"))).isEmpty())
         assertTrue(soilIssues("tomate", 2027, listOf(note("pucerons"))).isEmpty())
     }
 

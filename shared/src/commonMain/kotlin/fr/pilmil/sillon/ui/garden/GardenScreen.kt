@@ -49,6 +49,14 @@ import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Warning
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.ParcelTemplates
+import fr.pilmil.sillon.data.SpacingUnit
+import fr.pilmil.sillon.model.HarvestLogEntry
+import fr.pilmil.sillon.model.HarvestRating
+import fr.pilmil.sillon.model.SeedlingStage
+import fr.pilmil.sillon.model.SeedlingTray
+import fr.pilmil.sillon.model.nowEpochMillis
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -151,6 +159,15 @@ fun GardenScreen(
     onAnswerFollowUp: (entryId: String, answer: FollowUpAnswer) -> Unit = { _, _ -> },
     focus: GardenFocus? = null,
     onFocusConsumed: () -> Unit = {},
+    preferredUnit: SpacingUnit = SpacingUnit.SQUARES,
+    companionEvidenceFilter: CompanionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE,
+    enableSeedlingTrays: Boolean = false,
+    enableHarvestLog: Boolean = false,
+    onAddParcelFromTemplate: (Parcel) -> Unit = {},
+    onTogglePerennial: (parcelId: String, isPerennial: Boolean) -> Unit = { _, _ -> },
+    onLogHarvest: (HarvestLogEntry) -> Unit = {},
+    onAddSeedlingTray: (SeedlingTray) -> Unit = {},
+    onUpdateSeedlingStage: (trayId: String, stage: SeedlingStage) -> Unit = { _, _ -> },
 ) {
     var localParcelIndex by rememberSaveable { mutableStateOf(0) }
     var selectedSlotCoord by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -422,6 +439,25 @@ fun GardenScreen(
             }
 
             item { NeighborhoodCard(activeParcel, vegetables) }
+
+            if (enableSeedlingTrays) {
+                item {
+                    SeedlingTraysSummaryCard(
+                        trays = garden.seedlingTrays,
+                        vegetables = vegetables,
+                        onAdvance = onUpdateSeedlingStage,
+                    )
+                }
+            }
+
+            if (enableHarvestLog) {
+                item {
+                    HarvestSummaryCard(
+                        entries = garden.harvestLog,
+                        vegetables = vegetables,
+                    )
+                }
+            }
         } else {
             item {
                 Text(
@@ -687,6 +723,32 @@ fun GardenScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "Modèles prêts à l'emploi",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(ParcelTemplates.ALL) { template ->
+                            Surface(
+                                modifier = Modifier.clickable {
+                                    onAddParcelFromTemplate(template.instantiate("parcel_${nowEpochMillis()}"))
+                                    showAddParcelDialog = false
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
+                            ) {
+                                Text(
+                                    text = template.name,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = stringResource(Res.string.garden_new_type),
                         style = MaterialTheme.typography.labelMedium,
@@ -1539,6 +1601,104 @@ private fun JournalEntryCard(
                     TextButton(onClick = { onAnswer(entry.id, FollowUpAnswer.BETTER) }) { Text(stringResource(Res.string.journal_yes)) }
                     TextButton(onClick = { onAnswer(entry.id, FollowUpAnswer.NOT_BETTER) }) { Text(stringResource(Res.string.journal_no)) }
                     TextButton(onClick = { onAnswer(entry.id, FollowUpAnswer.LOST) }) { Text(stringResource(Res.string.journal_lost)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeedlingTraysSummaryCard(
+    trays: List<SeedlingTray>,
+    vegetables: List<Vegetable>,
+    onAdvance: (String, SeedlingStage) -> Unit,
+) {
+    val active = trays.filter { it.stage != SeedlingStage.PLANTED_OUT }
+    SillonCard(
+        backgroundColor = MaterialTheme.colorScheme.surface,
+        borderColor = MaterialTheme.colorScheme.outline,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "Terrines & Godets (${active.size} en cours)",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (active.isEmpty()) {
+                Text(
+                    text = "Aucun semis en godet enregistré pour l'instant.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                active.take(5).forEach { tray ->
+                    val vegName = vegetables.find { it.id == tray.vegetableId }?.name ?: tray.vegetableId
+                    val nextStage = when (tray.stage) {
+                        SeedlingStage.SOWN -> SeedlingStage.EMERGED
+                        SeedlingStage.EMERGED -> SeedlingStage.READY_TO_TRANSPLANT
+                        SeedlingStage.READY_TO_TRANSPLANT -> SeedlingStage.PLANTED_OUT
+                        SeedlingStage.PLANTED_OUT -> null
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "$vegName · ${tray.stage.frenchLabel}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (nextStage != null) {
+                            TextButton(onClick = { onAdvance(tray.id, nextStage) }) {
+                                Text(nextStage.frenchLabel)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HarvestSummaryCard(
+    entries: List<HarvestLogEntry>,
+    vegetables: List<Vegetable>,
+) {
+    SillonCard(
+        backgroundColor = MaterialTheme.colorScheme.surface,
+        borderColor = MaterialTheme.colorScheme.outline,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "Bilan des récoltes (${entries.size} notes)",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (entries.isEmpty()) {
+                Text(
+                    text = "Aucune récolte notée cette saison.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                val byRating = entries.groupingBy { it.rating }.eachCount()
+                Text(
+                    text = "Abondantes : ${byRating[HarvestRating.ABUNDANT] ?: 0} · Correctes : ${byRating[HarvestRating.OK] ?: 0} · Décevantes : ${byRating[HarvestRating.POOR] ?: 0}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                entries.takeLast(3).reversed().forEach { entry ->
+                    val vegName = vegetables.find { it.id == entry.vegetableId }?.name ?: entry.vegetableId
+                    Text(
+                        text = "• $vegName : ${entry.rating.frenchLabel}${entry.quantityNote?.let { " ($it)" } ?: ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }

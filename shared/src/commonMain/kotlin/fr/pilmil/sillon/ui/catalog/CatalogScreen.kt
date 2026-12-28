@@ -57,7 +57,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.model.BotanicalFamily
+import fr.pilmil.sillon.model.SeedPacket
+import fr.pilmil.sillon.model.ToleranceLevel
 import fr.pilmil.sillon.model.Vegetable
+import fr.pilmil.sillon.model.WaterNeed
 import fr.pilmil.sillon.model.incomingBad
 import fr.pilmil.sillon.model.incomingGood
 import fr.pilmil.sillon.shared.resources.*
@@ -74,20 +77,40 @@ import org.jetbrains.compose.resources.stringResource
 fun CatalogScreen(
     vegetables: List<Vegetable>,
     onSelectVegetable: (Vegetable) -> Unit = {},
+    seedBox: List<SeedPacket> = emptyList(),
+    enableSeedBox: Boolean = false,
+    onAddSeedPacket: (SeedPacket) -> Unit = {},
+    onRemoveSeedPacket: (String) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedFamily by remember { mutableStateOf<BotanicalFamily?>(null) }
     var onlyIndoorSuitable by remember { mutableStateOf(false) }
+    var onlyDroughtTolerant by remember { mutableStateOf(false) }
+    var onlyHeirloom by remember { mutableStateOf(false) }
+    var onlyInSeedBox by remember { mutableStateOf(false) }
     var expandedVegetableId by remember { mutableStateOf<String?>(null) }
+    val seedBoxVegIds = remember(seedBox) { seedBox.map { it.vegetableId }.toSet() }
 
-    val filteredVegetables = remember(vegetables, searchQuery, selectedFamily, onlyIndoorSuitable) {
+    val filteredVegetables = remember(
+        vegetables,
+        searchQuery,
+        selectedFamily,
+        onlyIndoorSuitable,
+        onlyDroughtTolerant,
+        onlyHeirloom,
+        onlyInSeedBox,
+        seedBoxVegIds,
+    ) {
         vegetables.filter { plant ->
             val matchesQuery = searchQuery.isBlank() ||
                     plant.name.contains(searchQuery, ignoreCase = true) ||
                     plant.latinName.contains(searchQuery, ignoreCase = true)
             val matchesFamily = selectedFamily == null || plant.family == selectedFamily
             val matchesIndoor = !onlyIndoorSuitable || plant.indoorSuitable
-            matchesQuery && matchesFamily && matchesIndoor
+            val matchesDrought = !onlyDroughtTolerant || plant.droughtTolerance == ToleranceLevel.HIGH || plant.waterNeed == WaterNeed.LOW
+            val matchesHeirloom = !onlyHeirloom || plant.heirloomVarieties.isNotEmpty()
+            val matchesSeedBox = !onlyInSeedBox || plant.id in seedBoxVegIds
+            matchesQuery && matchesFamily && matchesIndoor && matchesDrought && matchesHeirloom && matchesSeedBox
         }
     }
 
@@ -195,6 +218,17 @@ fun CatalogScreen(
                             color = if (onlyIndoorSuitable) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (onlyIndoorSuitable) FontWeight.Bold else FontWeight.Normal,
                         )
+                    }
+                }
+                item {
+                    CatalogTogglePill("Sobre en eau", onlyDroughtTolerant) { onlyDroughtTolerant = !onlyDroughtTolerant }
+                }
+                item {
+                    CatalogTogglePill("Variétés anciennes", onlyHeirloom) { onlyHeirloom = !onlyHeirloom }
+                }
+                if (enableSeedBox) {
+                    item {
+                        CatalogTogglePill("En stock (${seedBox.size})", onlyInSeedBox) { onlyInSeedBox = !onlyInSeedBox }
                     }
                 }
                 items(families) { (family, label) ->
@@ -440,3 +474,28 @@ private fun VegetableCard(
 /** Nom affiché d'une plante cible, ou son identifiant lisible si elle n'est pas au catalogue. */
 private fun companionName(id: String): String =
     VegetableCatalog.getById(id)?.name ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+
+@Composable
+private fun CatalogTogglePill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
+        ),
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        )
+    }
+}

@@ -118,6 +118,15 @@ fun SillonApp(
     var departmentCode by remember { mutableStateOf(prefs.departmentCode) }
     var remindersOn by remember { mutableStateOf(prefs.sowingReminders) }
     var smartViewfinderOn by remember { mutableStateOf(prefs.smartViewfinderEnabled) }
+    var experienceMode by remember { mutableStateOf(prefs.experienceMode) }
+    var preferredUnit by remember { mutableStateOf(prefs.preferredUnit) }
+    var companionEvidenceFilter by remember { mutableStateOf(prefs.companionEvidenceFilter) }
+    var doctorEntryPreference by remember { mutableStateOf(prefs.doctorEntryPreference) }
+    var enableSeedBox by remember { mutableStateOf(prefs.enableSeedBox) }
+    var enableSeedlingTrays by remember { mutableStateOf(prefs.enableSeedlingTrays) }
+    var enableHarvestLog by remember { mutableStateOf(prefs.enableHarvestLog) }
+    var enableStaggeredSowing by remember { mutableStateOf(prefs.enableStaggeredSowing) }
+    var voluntaryPhotoDonationEnabled by remember { mutableStateOf(prefs.voluntaryPhotoDonationEnabled) }
     var pickingDepartment by remember { mutableStateOf(false) }
     var loadProblem by remember { mutableStateOf<GardenLoad?>(null) }
     // Plante dont on diagnostique le problème (null : écran docteur autonome) et repère spatial conservé entre onglets.
@@ -256,6 +265,14 @@ fun SillonApp(
             onEnvironment = { env ->
                 update { store.updateEnvironment(environment = env) }
             },
+            onSelectExperienceMode = { mode ->
+                prefs.applyExperienceMode(mode)
+                experienceMode = prefs.experienceMode
+                enableSeedBox = prefs.enableSeedBox
+                enableSeedlingTrays = prefs.enableSeedlingTrays
+                enableHarvestLog = prefs.enableHarvestLog
+                enableStaggeredSowing = prefs.enableStaggeredSowing
+            },
             onFinish = { reminders ->
                 setReminders(reminders, garden)
                 prefs.onboarded = true
@@ -336,12 +353,36 @@ fun SillonApp(
                     val hint3 = stringResource(Res.string.horizon_hint_days, 3)
                     val hint7 = stringResource(Res.string.horizon_hint_days, 7)
                     val hint15 = stringResource(Res.string.horizon_hint_days, 15)
-                    val horizons = remember(garden, today, frostEngine, horizonToday) {
+                    val horizons = remember(
+                        garden,
+                        today,
+                        frostEngine,
+                        horizonToday,
+                        enableSeedBox,
+                        enableSeedlingTrays,
+                        enableStaggeredSowing,
+                    ) {
                         listOf(
-                            ForecastHorizon(horizonToday, horizonTodayHint, DashboardPlanner.plan(garden, today, frostEngine)),
-                            ForecastHorizon(horizonNextDays, hint3, DashboardPlanner.plan(garden, today.plusDays(3), frostEngine)),
-                            ForecastHorizon(horizonNextWeek, hint7, DashboardPlanner.plan(garden, today.plusDays(7), frostEngine)),
-                            ForecastHorizon(horizonUpcoming, hint15, DashboardPlanner.plan(garden, today.plusDays(15), frostEngine)),
+                            ForecastHorizon(
+                                horizonToday,
+                                horizonTodayHint,
+                                DashboardPlanner.plan(garden, today, frostEngine, enableSeedBox, enableSeedlingTrays, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonNextDays,
+                                hint3,
+                                DashboardPlanner.plan(garden, today.plusDays(3), frostEngine, enableSeedBox, enableSeedlingTrays, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonNextWeek,
+                                hint7,
+                                DashboardPlanner.plan(garden, today.plusDays(7), frostEngine, enableSeedBox, enableSeedlingTrays, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonUpcoming,
+                                hint15,
+                                DashboardPlanner.plan(garden, today.plusDays(15), frostEngine, enableSeedBox, enableSeedlingTrays, enableStaggeredSowing),
+                            ),
                         )
                     }
                     val activeCropIds = remember(garden) {
@@ -432,10 +473,33 @@ fun SillonApp(
                     },
                     focus = gardenFocus,
                     onFocusConsumed = { gardenFocus = null },
+                    preferredUnit = preferredUnit,
+                    companionEvidenceFilter = companionEvidenceFilter,
+                    enableSeedlingTrays = enableSeedlingTrays,
+                    enableHarvestLog = enableHarvestLog,
+                    onAddParcelFromTemplate = { parcel ->
+                        update { store.addParcel(parcel) }
+                    },
+                    onTogglePerennial = { pId, perennial ->
+                        update { store.updateParcelMeta(pId, perennial, null) }
+                    },
+                    onLogHarvest = { entry ->
+                        update { store.addHarvestEntry(entry) }
+                    },
+                    onAddSeedlingTray = { tray ->
+                        update { store.addSeedlingTray(tray) }
+                    },
+                    onUpdateSeedlingStage = { trayId, stage ->
+                        update { store.updateSeedlingTrayStage(trayId, stage) }
+                    },
                 )
 
                 SillonScreen.CATALOG -> CatalogScreen(
                     vegetables = vegetables,
+                    seedBox = garden.seedBox,
+                    enableSeedBox = enableSeedBox,
+                    onAddSeedPacket = { packet -> update { store.addSeedPacket(packet) } },
+                    onRemoveSeedPacket = { id -> update { store.removeSeedPacket(id) } },
                 )
 
                 SillonScreen.DOCTOR -> DoctorScreen(
@@ -449,6 +513,8 @@ fun SillonApp(
                         update { store.setJournalFollowUp(entryId, days) }
                         if (days != null) followUpPermissionRequester()
                     },
+                    localWeather = garden.localWeather,
+                    entryPreference = doctorEntryPreference,
                 )
 
                 SillonScreen.SETTINGS -> SettingsScreen(
@@ -500,6 +566,62 @@ fun SillonApp(
                     onSmartViewfinderChange = { on ->
                         prefs.smartViewfinderEnabled = on
                         smartViewfinderOn = on
+                    },
+                    experienceMode = experienceMode,
+                    onExperienceModeChange = { mode ->
+                        prefs.applyExperienceMode(mode)
+                        experienceMode = prefs.experienceMode
+                        enableSeedBox = prefs.enableSeedBox
+                        enableSeedlingTrays = prefs.enableSeedlingTrays
+                        enableHarvestLog = prefs.enableHarvestLog
+                        enableStaggeredSowing = prefs.enableStaggeredSowing
+                    },
+                    enableSeedBox = enableSeedBox,
+                    onEnableSeedBoxChange = { on ->
+                        prefs.enableSeedBox = on
+                        enableSeedBox = on
+                    },
+                    enableSeedlingTrays = enableSeedlingTrays,
+                    onEnableSeedlingTraysChange = { on ->
+                        prefs.enableSeedlingTrays = on
+                        enableSeedlingTrays = on
+                    },
+                    enableHarvestLog = enableHarvestLog,
+                    onEnableHarvestLogChange = { on ->
+                        prefs.enableHarvestLog = on
+                        enableHarvestLog = on
+                    },
+                    enableStaggeredSowing = enableStaggeredSowing,
+                    onEnableStaggeredSowingChange = { on ->
+                        prefs.enableStaggeredSowing = on
+                        enableStaggeredSowing = on
+                    },
+                    preferredUnit = preferredUnit,
+                    onPreferredUnitChange = { u ->
+                        prefs.preferredUnit = u
+                        preferredUnit = u
+                    },
+                    companionEvidenceFilter = companionEvidenceFilter,
+                    onCompanionEvidenceFilterChange = { f ->
+                        prefs.companionEvidenceFilter = f
+                        companionEvidenceFilter = f
+                    },
+                    doctorEntryPreference = doctorEntryPreference,
+                    onDoctorEntryPreferenceChange = { p ->
+                        prefs.doctorEntryPreference = p
+                        doctorEntryPreference = p
+                    },
+                    soilType = garden.soilType,
+                    wateringSystem = garden.wateringSystem,
+                    hasShelterWeeksGain = garden.hasShelterWeeksGain,
+                    rotationYears = garden.rotationYears,
+                    onAgronomyChange = { soil, watering, shelter, rot ->
+                        update { store.updateAgronomySettings(soil, watering, shelter, rot) }
+                    },
+                    voluntaryPhotoDonationEnabled = voluntaryPhotoDonationEnabled,
+                    onVoluntaryPhotoDonationChange = { on ->
+                        prefs.voluntaryPhotoDonationEnabled = on
+                        voluntaryPhotoDonationEnabled = on
                     },
                     onExportJson = { onExportJson?.invoke(garden) },
                     onImportJson = {

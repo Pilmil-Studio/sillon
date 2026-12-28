@@ -58,11 +58,13 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.pilmil.sillon.data.DoctorEntryPreference
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticEngine
 import fr.pilmil.sillon.engine.Season
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Disease
+import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.PlantOrgan
 import fr.pilmil.sillon.shared.resources.*
@@ -91,6 +93,8 @@ fun DoctorScreen(
     onNoteDone: (entryId: String) -> Unit = { onBackToGarden() },
     onNoteProblem: (JournalDraft) -> Unit = {},
     onFollowUp: (entryId: String, days: Int?) -> Unit = { _, _ -> },
+    localWeather: LocalWeather = LocalWeather.NORMAL,
+    entryPreference: DoctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST,
 ) {
     var selectedOrgan by remember { mutableStateOf<PlantOrgan?>(null) }
     var selectedDiseaseId by remember { mutableStateOf<String?>(null) }
@@ -98,8 +102,8 @@ fun DoctorScreen(
     // Cause en cours de notation (null : aucune fenêtre ouverte).
     var noting by remember { mutableStateOf<NoteTarget?>(null) }
 
-    val ranked = remember(diseases, selectedOrgan, context) {
-        DiagnosticEngine(diseases).rankCauses(context, selectedOrgan, diseases)
+    val ranked = remember(diseases, selectedOrgan, context, localWeather) {
+        DiagnosticEngine(diseases).rankCauses(context, selectedOrgan, diseases, localWeather)
     }
     val others = if (showOthers) ranked.others else emptyList()
 
@@ -516,6 +520,24 @@ private fun DiseaseCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp,
+                            )
+                        }
+                    }
+
+                    // Garde-fous sécurité & traçabilité
+                    val safetyNotes = buildList {
+                        disease.pollinatorWarning?.let { add("Abeilles : $it") }
+                        disease.petSafetyNote?.let { add("Animaux : $it") }
+                        disease.preHarvestIntervalDays?.let { add("Délai avant récolte : $it j") }
+                        disease.sourceRef?.let { add("Source : $it") }
+                    }
+                    if (safetyNotes.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        safetyNotes.forEach { note ->
+                            Text(
+                                text = "• $note",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

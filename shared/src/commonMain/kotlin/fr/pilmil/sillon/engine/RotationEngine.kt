@@ -59,6 +59,7 @@ class RotationEngine(
         targetYear: Int,
         history: List<CropHistoryEntry>,
         journal: List<DiagnosticJournalEntry> = emptyList(),
+        customRotationYears: Int? = null,
     ): List<RotationCheckResult> {
         val results = mutableListOf<RotationCheckResult>()
 
@@ -67,7 +68,7 @@ class RotationEngine(
             it.parcelId == parcelId && it.row == row && it.col == col && it.year < targetYear
         }.sortedByDescending { it.year }
 
-        val pauseYears = candidate.family.recommendedPauseYears
+        val pauseYears = customRotationYears?.coerceIn(2, 6) ?: candidate.family.recommendedPauseYears
 
         // 1. Vérification de la pause obligatoire entre mêmes familles botaniques
         for (entry in slotHistory) {
@@ -192,8 +193,9 @@ class RotationEngine(
         history: List<CropHistoryEntry>,
         customCatalog: Map<String, Vegetable> = catalogMap,
         journal: List<DiagnosticJournalEntry> = emptyList(),
+        customRotationYears: Int? = null,
     ): List<RotationCheckResult> {
-        if (parcel.type.isContainerBased) return emptyList()
+        if (parcel.type.isContainerBased || parcel.isPerennial) return emptyList()
         val issues = mutableListOf<RotationCheckResult>()
 
         for (slot in parcel.slots) {
@@ -208,6 +210,7 @@ class RotationEngine(
                 targetYear = targetYear,
                 history = history,
                 journal = journal,
+                customRotationYears = customRotationYears,
             )
             issues.addAll(slotResults)
         }

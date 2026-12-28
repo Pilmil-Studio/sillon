@@ -1,7 +1,11 @@
 package fr.pilmil.sillon
 
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.ExperienceMode
 import fr.pilmil.sillon.data.FrenchFrostCatalog
 import fr.pilmil.sillon.data.SillonPrefs
+import fr.pilmil.sillon.data.SpacingUnit
 import fr.pilmil.sillon.engine.CompanionEngine
 import fr.pilmil.sillon.engine.RotationEngine
 import fr.pilmil.sillon.model.BotanicalFamily
@@ -125,6 +129,16 @@ class EnginesAndCatalogEdgeCasesTest {
             override var sowingReminders = false
             override var smartViewfinderEnabled = false
             override var dashboardVisits = 0
+            override var experienceMode = ExperienceMode.ESSENTIAL
+            override var preferredUnit = SpacingUnit.SQUARES
+            override var preferredGardeningDayOfWeek: Int? = null
+            override var companionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE
+            override var doctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST
+            override var enableSeedBox = false
+            override var enableSeedlingTrays = false
+            override var enableHarvestLog = false
+            override var enableStaggeredSowing = false
+            override var voluntaryPhotoDonationEnabled = false
         }
         assertNull(prefs.department)
         assertEquals(Climate.TEMPERATE, prefs.climate)

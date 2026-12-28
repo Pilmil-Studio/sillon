@@ -16,6 +16,9 @@
 - Tests unitaires et `:app:lintDebug` exécutés en CI, analyse statique Detekt (avec baselines) et couverture Kover.
 
 ## 2. À venir
+- **Finalisation du socle v1.x** : voir [`specs/finalisation-v1.md`](specs/finalisation-v1.md) (don volontaire de photos sans serveur, persistance tellurique à sourcer, base $J_{\text{gel}}$ internationale hors-ligne, F-Droid / Play Store, extensions vision IA).
+- **Rétention utilisateur & saison active** : voir [`specs/retention-saison-active.md`](specs/retention-saison-active.md) (boîte à graines, semis échelonnés, suivi terrines/godets, journal de récolte & bilan annuel, digest hebdomadaire).
+- **Personnalisation & fonctionnalités émergentes 2027** : voir [`specs/personnalisation-et-emergents-2027.md`](specs/personnalisation-et-emergents-2027.md) (onboarding comparatif Essentiel/Complet, modules activables dans les réglages, type de sol/arrosage/tunnel, résilience sécheresse/canicule, IA explicable avec garde-fous, import local CSV et partage de parcelle).
 - **Publication sur les boutiques** : la release GitHub est faite. L'envoi vers Google Play n'a lieu que si le secret `PLAY_SERVICE_ACCOUNT_JSON` est configuré, et aucune fiche F-Droid n'est référencée dans le dépôt.
 - **Interface multilingue** : français, anglais, allemand, espagnol, italien et néerlandais, avec saisie manuelle de la date de dernière gelée hors de France.
 - **Modèle photo** : élargir le jeu **terrain** (hors fond uni) et porter les effectifs de test au-delà de `60` à `100` images pour `mildiou` (`n = 49`), `alternariose` (`n = 28`), `rouille` (`n = 57`) et `autre` (`n = 61`), renforcer `sain` contre les faux positifs `oidium`/`hors_sujet`, et améliorer `sillon_detector.tflite` (actuellement `mAP@50 = 0.362` en test), voir [`specs/modele-diagnostic-ia.md`](specs/modele-diagnostic-ia.md) et [`tools/ml/README.md`](tools/ml/README.md#pistes-damélioration-pour-le-prochain-entraînement-v15).

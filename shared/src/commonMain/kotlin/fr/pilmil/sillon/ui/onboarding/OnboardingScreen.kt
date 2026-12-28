@@ -37,7 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.pilmil.sillon.data.DepartmentFrost
+import fr.pilmil.sillon.data.ExperienceMode
 import fr.pilmil.sillon.data.FrenchFrostCatalog
+import fr.pilmil.sillon.data.InternationalFrostCatalog
 import fr.pilmil.sillon.engine.DiagnosticEngine
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.ui.formatDayMonth
@@ -59,10 +61,13 @@ fun OnboardingScreen(
     onFinish: (reminders: Boolean) -> Unit,
     onEnvironment: (GrowingEnvironment) -> Unit = {},
     onCustomFrost: (month: Int, day: Int) -> Unit = { _, _ -> },
+    onSelectExperienceMode: (ExperienceMode) -> Unit = {},
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var enteringCustomFrost by rememberSaveable { mutableStateOf(false) }
+    var pickingInternational by rememberSaveable { mutableStateOf(false) }
     var chosenEnvironment by rememberSaveable { mutableStateOf(GrowingEnvironment.OUTDOOR) }
+    var selectedMode by rememberSaveable { mutableStateOf(ExperienceMode.ESSENTIAL) }
     val requestReminders = rememberReminderPermissionRequester(onResult = onFinish)
     PlatformBackHandler(enabled = step > 0) {
         step = if (step == 2 && chosenEnvironment == GrowingEnvironment.INDOOR) 0 else step - 1
@@ -78,6 +83,17 @@ fun OnboardingScreen(
                 step = 2
             },
             onDismiss = { enteringCustomFrost = false },
+        )
+    }
+
+    if (pickingInternational) {
+        InternationalRegionDialog(
+            onPick = { region ->
+                pickingInternational = false
+                onCustomFrost(region.frostDate.month, region.frostDate.day)
+                step = 2
+            },
+            onDismiss = { pickingInternational = false },
         )
     }
 
@@ -160,6 +176,10 @@ fun OnboardingScreen(
                     },
                 )
                 SillonOutlinedButton(
+                    text = "Hors de France (régions DE, BE, NL, UK, ES, IT…)",
+                    onClick = { pickingInternational = true },
+                )
+                SillonOutlinedButton(
                     text = stringResource(Res.string.custom_frost_choice),
                     onClick = { enteringCustomFrost = true },
                 )
@@ -168,6 +188,81 @@ fun OnboardingScreen(
                     onClick = {
                         onDepartment(null)
                         step = 2
+                    },
+                )
+            }
+            2 -> {
+                Title("Choisissez votre niveau d'accompagnement")
+                Text(
+                    "Vous pourrez activer ou désactiver chaque module à tout moment dans les Réglages.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SillonCard(
+                    backgroundColor = if (selectedMode == ExperienceMode.ESSENTIAL) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    borderColor = if (selectedMode == ExperienceMode.ESSENTIAL) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                    onClick = { selectedMode = ExperienceMode.ESSENTIAL },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Mode Essentiel (recommandé pour démarrer)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "• Travaux de la quinzaine calés sur les gelées\n" +
+                                "• Plan du potager, compagnonnage et rotation sur 4 ans\n" +
+                                "• Diagnostic photo hors-ligne et journal des problèmes",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                SillonCard(
+                    backgroundColor = if (selectedMode == ExperienceMode.COMPLETE) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    borderColor = if (selectedMode == ExperienceMode.COMPLETE) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                    onClick = { selectedMode = ExperienceMode.COMPLETE },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Mode Complet (toute la saison)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "Tout le mode Essentiel, plus :\n" +
+                                "• Boîte à graines et alertes de péremption\n" +
+                                "• Suivi des terrines & godets avant repiquage\n" +
+                                "• Semis échelonnés et bilan des récoltes en fin de saison",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                SillonButton(
+                    text = "Continuer avec le mode ${selectedMode.frenchLabel}",
+                    onClick = {
+                        onSelectExperienceMode(selectedMode)
+                        step = 3
                     },
                 )
             }
@@ -278,6 +373,56 @@ fun DepartmentDialog(selectedCode: String?, onPick: (DepartmentFrost) -> Unit, o
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.department_dialog_title)) },
         text = { DepartmentSearch(onPick = onPick, selectedCode = selectedCode, modifier = Modifier.heightIn(max = 420.dp)) },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun InternationalRegionDialog(
+    onPick: (fr.pilmil.sillon.data.InternationalFrostRegion) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val regions = remember(query) { InternationalFrostCatalog.search(query) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Choisir une région hors de France") },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("Ville ou pays (DE, BE, NL, UK, ES, IT…)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.fillMaxWidth()) {
+                    items(regions, key = { it.code }) { region ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { onPick(region) }
+                                .padding(horizontal = 4.dp, vertical = 8.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(region.label, style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    stringResource(
+                                        Res.string.department_last_frost,
+                                        formatDayMonth(region.frostDate.toLocalDate(2026)),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            }
+        },
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )

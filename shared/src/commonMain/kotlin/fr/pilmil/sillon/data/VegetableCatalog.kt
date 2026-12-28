@@ -7,6 +7,7 @@ import fr.pilmil.sillon.model.CompanionRelation
 import fr.pilmil.sillon.model.CompanionRiskType
 import fr.pilmil.sillon.model.EvidenceLevel
 import fr.pilmil.sillon.model.SunExposure
+import fr.pilmil.sillon.model.ToleranceLevel
 import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.WaterNeed
 
@@ -384,6 +385,8 @@ object VegetableCatalog {
             CompanionRelation("ail", "Inhibition mutuelle de la rhizosphère", CompanionRiskType.ALLELOPATHY, EvidenceLevel.TRADITION),
         ),
         advice = "Résiste remarquablement à la sécheresse estivale. Craint l'humidité stagnante au niveau du collet.",
+        droughtTolerance = ToleranceLevel.HIGH,
+        heatTolerance = ToleranceLevel.HIGH,
     )
 
     // ---------------------------------------------------------
@@ -497,6 +500,7 @@ object VegetableCatalog {
             CompanionRelation("chou_pomme", "Concentration des altises destructrices", CompanionRiskType.SHARED_DISEASE_OR_PEST, EvidenceLevel.ETAYE, "RHS (altises)"),
         ),
         advice = "Arroser tous les deux jours en petite quantité : un manque d'eau rend le radis piquant et creux. Échelonner les semis toutes les 2 semaines.",
+        staggeredSowingWeeks = 2,
     )
 
     val NAVET = Vegetable(
@@ -554,6 +558,7 @@ object VegetableCatalog {
             CompanionRelation("chou_pomme", "Même sensibilité accrue aux attaques d'altises", CompanionRiskType.SHARED_DISEASE_OR_PEST, EvidenceLevel.ETAYE, "RHS (altises)"),
         ),
         advice = "Couper les feuilles régulièrement pour stimuler de nouvelles repousses tendres.",
+        staggeredSowingWeeks = 3,
     )
 
     val CHOU_KALE = Vegetable(
@@ -1131,6 +1136,8 @@ object VegetableCatalog {
             CompanionRelation("betterave", "Concurrence des Chénopodiacées", CompanionRiskType.NUTRIENT_COMPETITION, EvidenceLevel.PLAUSIBLE),
         ),
         advice = "Craint la chaleur et les jours longs qui provoquent la montée en graines. Privilégier les semis d'automne et de fin d'hiver.",
+        heatTolerance = ToleranceLevel.LOW,
+        staggeredSowingWeeks = 3,
     )
 
     val BLETTE = Vegetable(
@@ -1195,6 +1202,8 @@ object VegetableCatalog {
             CompanionRelation("tournesol", "Ombre excessive et substances inhibitrices", CompanionRiskType.CANOPY_OR_ROOT_SHADOW, EvidenceLevel.PLAUSIBLE),
         ),
         advice = "Semer très superficiellement (la graine a besoin de lumière pour germer). En été, ombrer le lit de semence pour éviter la dormance induite par la chaleur (> 22°C).",
+        heatTolerance = ToleranceLevel.LOW,
+        staggeredSowingWeeks = 3,
     )
 
     val MACHET = Vegetable(
@@ -1336,6 +1345,8 @@ object VegetableCatalog {
         goodCompanions = emptyList(),
         badCompanions = emptyList(),
         advice = "Arbrisseau méditerranéen vivace exigeant un drainage parfait. Craint les sols lourds et gorgés d'eau en hiver.",
+        droughtTolerance = ToleranceLevel.HIGH,
+        heatTolerance = ToleranceLevel.HIGH,
     )
 
     val THYM = Vegetable(
@@ -1362,6 +1373,8 @@ object VegetableCatalog {
         ),
         badCompanions = emptyList(),
         advice = "Plante frugale n'exigeant aucun engrais. Tailler après floraison pour conserver une touffe compacte.",
+        droughtTolerance = ToleranceLevel.HIGH,
+        heatTolerance = ToleranceLevel.HIGH,
     )
 
     val ORIGAN = Vegetable(

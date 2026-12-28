@@ -3,6 +3,7 @@ package fr.pilmil.sillon.data
 import fr.pilmil.sillon.engine.DiagnosticJournal
 import fr.pilmil.sillon.model.FrostDate
 import fr.pilmil.sillon.model.Garden
+import fr.pilmil.sillon.model.Parcel
 import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -28,8 +29,10 @@ object GardenCodec {
      * Version du format du fichier. Les fichiers sans champ `schemaVersion` sont en version 1.
      * La version 2 ajoute `customFrostDate` et `useCustomFrost` (dates de gelée saisies hors France).
      * La version 3 ajoute `diagnosticJournal` (problèmes notés sur les plantes).
+     * La version 4 ajoute la personnalisation terrain (`soilType`, `wateringSystem`, `hasShelterWeeksGain`, `rotationYears`)
+     * et les modules saisonniers (`seedBox`, `seedlingTrays`, `harvestLog`).
      */
-    const val SCHEMA_VERSION = 3
+    const val SCHEMA_VERSION = 4
     const val MAX_JOURNAL_ENTRIES = 1000
     const val MAX_PARCELS = 100
     const val MAX_SIDE = 50
@@ -75,7 +78,22 @@ object GardenCodec {
     internal fun migrate(root: JsonObject, from: Int): JsonObject {
         val dated = if (from < 2) JsonObject(root - setOf("customFrostDate", "useCustomFrost")) else root
         val journaled = if (from < 3) JsonObject(dated - "diagnosticJournal") else dated
-        return renameLegacyVegetableIds(journaled) as JsonObject
+        val v4 = if (from < 4) {
+            JsonObject(
+                journaled - setOf(
+                    "soilType",
+                    "wateringSystem",
+                    "hasShelterWeeksGain",
+                    "rotationYears",
+                    "seedBox",
+                    "seedlingTrays",
+                    "harvestLog",
+                ),
+            )
+        } else {
+            journaled
+        }
+        return renameLegacyVegetableIds(v4) as JsonObject
     }
 
     /** Remplace toute valeur de champ `vegetableId` (cases et historique de cultures) par l'identifiant courant. */
@@ -154,5 +172,34 @@ object GardenCodec {
             if ((entry.action?.length ?: 0) > DiagnosticJournal.MAX_ACTION_CHARS) refuse("une action du journal est trop longue.")
             if (entry.followUpDays?.let { it !in 1..60 } == true) refuse("intervalle de revérification invalide dans le journal.")
         }
+    }
+
+    /** Exporte une seule parcelle au format `.sillon-parcel.json` pour partage pair-à-pair. */
+    fun encodeParcel(parcel: Parcel): String {
+        val fields = json.encodeToJsonElement(Parcel.serializer(), parcel).jsonObject
+        val versioned = JsonObject(mapOf("parcelSchemaVersion" to JsonPrimitive(1)) + fields)
+        return json.encodeToString(JsonElement.serializer(), versioned)
+    }
+
+    /** Lit et valide une parcelle partagée au format `.sillon-parcel.json`. */
+    fun decodeAndValidateParcel(content: String): Parcel {
+        if (content.length > MAX_FILE_CHARS) throw GardenValidationException("Ce fichier est trop volumineux.")
+        val parcel = try {
+            val root = renameLegacyVegetableIds(json.parseToJsonElement(content).jsonObject) as JsonObject
+            json.decodeFromJsonElement(Parcel.serializer(), root)
+        } catch (e: Exception) {
+            throw GardenValidationException("Ce fichier ne contient pas une parcelle Sillon valide.")
+        }
+        if (parcel.rows !in 1..MAX_SIDE || parcel.cols !in 1..MAX_SIDE) {
+            throw GardenValidationException("Parcelle refusée : dimensions invalides (${parcel.rows} × ${parcel.cols}).")
+        }
+        parcel.slots.forEach { slot ->
+            slot.vegetableId?.let { id ->
+                if (VegetableCatalog.getById(id) == null) {
+                    throw GardenValidationException("Parcelle refusée : plante inconnue « $id ».")
+                }
+            }
+        }
+        return parcel
     }
 }
