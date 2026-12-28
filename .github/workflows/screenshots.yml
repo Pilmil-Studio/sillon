@@ -49,6 +49,7 @@ jobs:
         if: always()
         with:
           name: captures
+          retention-days: 3
           path: captures/
       - name: Publier dans la pré-version « captures »
         if: always()
