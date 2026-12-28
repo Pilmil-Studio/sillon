@@ -48,14 +48,18 @@ import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,16 +80,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.Growth
 import fr.pilmil.sillon.engine.GrowthEngine
@@ -109,7 +119,9 @@ import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.SeedLot
 import fr.pilmil.sillon.model.Vegetable
+import fr.pilmil.sillon.ui.seeds.HarvestSeedDialog
 import fr.pilmil.sillon.model.badRelationsWith
 import fr.pilmil.sillon.model.goodRelationsWith
 import fr.pilmil.sillon.shared.resources.*
@@ -152,6 +164,9 @@ fun GardenScreen(
     skyClock: SkyClock? = null,
     onReportProblem: (parcelId: String, row: Int, col: Int) -> Unit = { _, _, _ -> },
     onAnswerFollowUp: (entryId: String, answer: FollowUpAnswer) -> Unit = { _, _ -> },
+    onSetSlotSeedBearing: (parcelId: String, row: Int, col: Int, seedBearing: Boolean) -> Unit = { _, _, _, _ -> },
+    onAddSeedLot: (SeedLot) -> Unit = {},
+    onOpenSeedBank: () -> Unit = {},
     focus: GardenFocus? = null,
     onFocusConsumed: () -> Unit = {},
 ) {
@@ -167,6 +182,20 @@ fun GardenScreen(
     val reduceMotion = rememberReduceMotion()
     val skyPlace = remember(departmentCode) { SkyPlace.forDepartment(departmentCode) }
     var showAddParcelDialog by remember { mutableStateOf(false) }
+    var harvestingSeedVeg by remember { mutableStateOf<Pair<Vegetable, String>?>(null) }
+
+    harvestingSeedVeg?.let { (veg, parcelId) ->
+        HarvestSeedDialog(
+            vegetable = veg,
+            parcelId = parcelId,
+            currentYear = today.year,
+            onSave = { lot ->
+                onAddSeedLot(lot)
+                harvestingSeedVeg = null
+            },
+            onDismiss = { harvestingSeedVeg = null },
+        )
+    }
 
     val activeParcelIndex = resolveParcelIndex(garden.parcels, selectedParcelId, localParcelIndex)
     val activeParcel = garden.parcels.getOrNull(activeParcelIndex)
@@ -236,6 +265,33 @@ fun GardenScreen(
                         selected = activeViewMode == GardenViewMode.LIST,
                         onClick = { selectViewMode(GardenViewMode.LIST) },
                     )
+                    Surface(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable(role = Role.Button, onClick = onOpenSeedBank),
+                        shape = RoundedCornerShape(4.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Spa,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(Res.string.seedbank_open_button),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -325,6 +381,70 @@ fun GardenScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+            }
+
+            if (activeParcel.slots.none { it.vegetableId != null }) {
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(0.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.garden_empty_discovery_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(Res.string.garden_empty_discovery_text),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                            OutlinedButton(
+                                onClick = {
+                                    val starter = if (garden.environment == GrowingEnvironment.INDOOR) {
+                                        listOf("basilic", "persil", "laitue", "radis")
+                                    } else {
+                                        listOf("tomate", "basilic", "laitue", "radis")
+                                    }
+                                    var idx = 0
+                                    for (r in 0 until activeParcel.rows) {
+                                        for (c in 0 until activeParcel.cols) {
+                                            if (idx < starter.size) {
+                                                val candidate = starter[idx]
+                                                if (vegetables.any { it.id == candidate }) {
+                                                    onUpdateSlot(activeParcel.id, r, c, candidate)
+                                                }
+                                                idx++
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Icon(Icons.Filled.Eco, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(Res.string.garden_empty_starter_button))
+                            }
+                        }
                     }
                 }
             }
@@ -521,6 +641,73 @@ fun GardenScreen(
                                     selectedSlotCoord = null
                                 },
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val haptics = LocalHapticFeedback.current
+                            val isSeedBearing = currentSlot?.seedBearing == true
+                            val seedBearingState = stringResource(
+                                if (isSeedBearing) Res.string.garden_slot_seed_bearing_active
+                                else Res.string.garden_slot_seed_bearing_inactive
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .toggleable(
+                                            value = isSeedBearing,
+                                            role = Role.Switch,
+                                            onValueChange = { next ->
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                onSetSlotSeedBearing(activeParcel.id, row, col, next)
+                                            },
+                                        )
+                                        .semantics { stateDescription = seedBearingState },
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = if (isSeedBearing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    ),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Spa,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = if (isSeedBearing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.garden_slot_seed_bearing_label),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isSeedBearing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        harvestingSeedVeg = currentVeg to activeParcel.id
+                                        selectedSlotCoord = null
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize(),
+                                    shape = RoundedCornerShape(4.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(Res.string.garden_slot_harvest_seeds))
+                                }
+                            }
                         }
 
                         SlotJournal(
@@ -899,6 +1086,7 @@ private fun ParcelGridView(
 
                         SlotCell(
                             vegetable = veg,
+                            seedBearing = slot?.seedBearing == true,
                             problemLabel = problemLabel,
                             growth = slotGrowth(slot, veg, today),
                             hasGoodCompanion = hasGoodCompanion,
@@ -919,6 +1107,7 @@ private fun ParcelGridView(
 @Composable
 private fun SlotCell(
     vegetable: Vegetable?,
+    seedBearing: Boolean = false,
     problemLabel: String?,
     growth: Growth?,
     hasGoodCompanion: Boolean,
@@ -932,7 +1121,8 @@ private fun SlotCell(
         vegetable == null -> stringResource(Res.string.garden_slot_free)
         growth != null -> "${vegetable.localizedName()}. ${growth.localizedSummary()}"
         else -> vegetable.localizedName()
-    }.let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
+    }.let { base -> if (seedBearing) "$base. ${stringResource(Res.string.garden_slot_seed_bearing_badge)}" else base }
+        .let { base -> if (neighborNote != null) "$base. $neighborNote" else base }
         .let { base -> if (problemLabel != null) "$base. ${stringResource(Res.string.garden_slot_problem_open, problemLabel)}" else base }
     val neighborBadge = slotNeighborBadge(
         hasGoodCompanion = hasGoodCompanion,
@@ -979,12 +1169,19 @@ private fun SlotCell(
                 SlotNeighborBadge.NONE -> Unit
             }
 
-            // Marque discrète d'un problème en cours ; le texte de la case le dit aussi, l'icône ne porte rien seule.
+            // Marque discrète d'un problème en cours ou d'un plant porte-graine.
             if (problemLabel != null) {
                 Icon(
                     imageVector = Icons.Filled.Healing,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                    modifier = Modifier.align(Alignment.TopStart).size(12.dp),
+                )
+            } else if (seedBearing) {
+                Icon(
+                    imageVector = Icons.Filled.Spa,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.align(Alignment.TopStart).size(12.dp),
                 )
             }

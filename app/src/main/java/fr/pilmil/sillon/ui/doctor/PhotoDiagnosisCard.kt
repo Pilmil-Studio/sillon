@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -71,7 +72,7 @@ import fr.pilmil.sillon.engine.TriageAnswer
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.vision.PhotoClassifier
-import fr.pilmil.sillon.vision.PhotoResult
+import fr.pilmil.sillon.vision.PhotoDetailedResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -106,7 +107,19 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var verdict by remember { mutableStateOf<PhotoVerdict?>(null) }
+    var viewProbabilities by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
+    var detectorCropped by remember { mutableStateOf(false) }
+    var addingSecondView by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var secondViewFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(plantFamily) {
+        verdict = null
+        viewProbabilities = emptyList()
+        detectorCropped = false
+        addingSecondView = false
+        failed = false
+        secondViewFailed = false
+    }
     // Incrémenté à chaque analyse terminée : ramène le résultat à l'écran, même s'il est identique au précédent.
     var resultVersion by remember { mutableStateOf(0) }
     val resultRequester = remember { BringIntoViewRequester() }
@@ -114,20 +127,47 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
 
     val photoFile = remember { File(context.cacheDir, "photos/feuille.jpg").apply { parentFile?.mkdirs() } }
 
-    fun analyse(uri: Uri) {
+    fun analyse(uri: Uri, appendView: Boolean = false) {
         val active = classifier ?: return
         busy = true
-        failed = false
+        if (!appendView) failed = false
+        secondViewFailed = false
         scope.launch {
             // Que l'analyse réussisse, échoue ou soit interrompue (écran quitté), la photo ne reste pas dans le cache.
             try {
-                val result = withContext(Dispatchers.Default) { active.analyse(context, uri, plantFamily) }
+                val result = withContext(Dispatchers.Default) { active.analyseDetailed(context, uri, plantFamily) }
                 when (result) {
-                    is PhotoResult.Success -> { verdict = result.verdict; failed = false; resultVersion++ }
-                    is PhotoResult.Cancelled -> Unit
-                    is PhotoResult.DecodeFailed, is PhotoResult.InferenceFailed -> { verdict = null; failed = true; resultVersion++ }
+                    is PhotoDetailedResult.Success -> {
+                        val analysis = result.analysis
+                        val nextViews = if (appendView && viewProbabilities.isNotEmpty()) {
+                            (viewProbabilities + listOf(analysis.rawProbabilities)).takeLast(2)
+                        } else {
+                            listOf(analysis.rawProbabilities)
+                        }
+                        viewProbabilities = nextViews
+                        verdict = if (nextViews.size > 1) {
+                            PhotoDiagnosis.fuseAndInterpret(nextViews, active.spec, plantFamily)
+                        } else {
+                            analysis.verdict
+                        }
+                        detectorCropped = analysis.usedCrop || (appendView && detectorCropped)
+                        failed = false
+                        secondViewFailed = false
+                        resultVersion++
+                    }
+                    is PhotoDetailedResult.Cancelled -> Unit
+                    is PhotoDetailedResult.DecodeFailed, is PhotoDetailedResult.InferenceFailed -> {
+                        if (appendView && verdict != null) {
+                            secondViewFailed = true
+                        } else {
+                            verdict = null
+                            failed = true
+                        }
+                        resultVersion++
+                    }
                 }
             } finally {
+                addingSecondView = false
                 withContext(NonCancellable + Dispatchers.IO) { PhotoCache.discard(photoFile) }
                 busy = false
             }
@@ -138,8 +178,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val photoUri = remember { FileProvider.getUriForFile(context, "${context.packageName}.photos", photoFile) }
     var showSmartViewfinder by remember { mutableStateOf(false) }
 
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) analyse(photoUri) }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(::analyse) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) analyse(photoUri, appendView = addingSecondView) else addingSecondView = false
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) analyse(uri, appendView = addingSecondView) else addingSecondView = false
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -148,12 +192,18 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
             try {
                 camera.launch(photoUri)
             } catch (_: ActivityNotFoundException) {
-                failed = true
+                if (addingSecondView && verdict != null) {
+                    secondViewFailed = true
+                } else {
+                    failed = true
+                }
+                addingSecondView = false
             }
         }
     }
 
-    fun launchCamera() {
+    fun launchCamera(secondView: Boolean = false) {
+        addingSecondView = secondView
         val prefs = SillonPrefs(context)
         if (prefs.smartViewfinderEnabled) {
             val hasPermission = ContextCompat.checkSelfPermission(
@@ -169,23 +219,34 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
             try {
                 camera.launch(photoUri)
             } catch (_: ActivityNotFoundException) {
-                failed = true
+                if (addingSecondView && verdict != null) {
+                    secondViewFailed = true
+                } else {
+                    failed = true
+                }
+                addingSecondView = false
             }
         }
     }
 
     if (showSmartViewfinder) {
         Dialog(
-            onDismissRequest = { showSmartViewfinder = false },
+            onDismissRequest = {
+                addingSecondView = false
+                showSmartViewfinder = false
+            },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             SmartCameraViewfinder(
                 outputFile = photoFile,
                 onPhotoCaptured = {
                     showSmartViewfinder = false
-                    analyse(photoUri)
+                    analyse(photoUri, appendView = addingSecondView)
                 },
-                onDismiss = { showSmartViewfinder = false },
+                onDismiss = {
+                    addingSecondView = false
+                    showSmartViewfinder = false
+                },
             )
         }
     }
@@ -210,7 +271,10 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
             Text(stringResource(Res.string.photo_take))
         }
         OutlinedButton(
-            onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onClick = {
+                addingSecondView = false
+                gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(4.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
@@ -233,7 +297,53 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                     Text(stringResource(Res.string.photo_busy), style = MaterialTheme.typography.bodyMedium)
                 }
                 failed -> Text(stringResource(Res.string.photo_failed), style = MaterialTheme.typography.bodyMedium)
-                else -> verdict?.let { VerdictText(it, threshold, onOpenDisease, onOpenKey, resultVersion) }
+                else -> verdict?.let { currentVerdict ->
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (detectorCropped) {
+                            Text(
+                                text = stringResource(Res.string.photo_detector_cropped),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                        if (viewProbabilities.size > 1) {
+                            Text(
+                                text = stringResource(Res.string.photo_second_view_active, viewProbabilities.size),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace,
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        VerdictText(currentVerdict, threshold, onOpenDisease, onOpenKey, resultVersion)
+                        if (secondViewFailed) {
+                            Text(
+                                text = stringResource(Res.string.photo_second_view_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        if (viewProbabilities.size == 1 && (currentVerdict is PhotoVerdict.Unsure || currentVerdict is PhotoVerdict.Healthy)) {
+                            Text(
+                                text = stringResource(Res.string.photo_second_view_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            OutlinedButton(
+                                onClick = { launchCamera(secondView = true) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(4.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                enabled = !busy,
+                            ) {
+                                Icon(Icons.Filled.CameraAlt, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(Res.string.photo_add_second_view))
+                            }
+                        }
+                    }
+                }
             }
         }
         Text(

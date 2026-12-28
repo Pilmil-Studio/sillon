@@ -15,6 +15,7 @@ import fr.pilmil.sillon.model.Orientation
 import fr.pilmil.sillon.model.ParcelType
 import fr.pilmil.sillon.model.PathogenType
 import fr.pilmil.sillon.model.PlantOrgan
+import fr.pilmil.sillon.model.SeedSavingProfile
 import fr.pilmil.sillon.model.SunExposure
 import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.WaterNeed
@@ -88,6 +89,7 @@ fun PathogenType.localizedLabel(languageCode: String = currentLanguageCode()): S
         PathogenType.PHYSIOLOGICAL -> "Physiological / abiotic disorder"
         PathogenType.BACTERIA -> "Bacteria"
         PathogenType.VIRUS -> "Virus"
+        PathogenType.PROTIST -> "Soil-borne protist (plasmodiophorid)"
     }
 
 fun GrowthStage.localizedLabel(languageCode: String = currentLanguageCode()): String =
@@ -220,3 +222,12 @@ fun NutrientRequirement.localizedLabel(languageCode: String = currentLanguageCod
         NutrientRequirement.LIGHT -> "Light feeder"
         NutrientRequirement.LIGHT_FIXER -> "Nitrogen fixer / soil builder"
     }
+
+fun SeedSavingProfile.localizedHarvestStage(languageCode: String = currentLanguageCode()): String =
+    if (!usesEnglishCatalog(languageCode)) harvestStage else englishText()?.harvestStage ?: harvestStage
+
+fun SeedSavingProfile.localizedExtractionMethod(languageCode: String = currentLanguageCode()): String =
+    if (!usesEnglishCatalog(languageCode)) extractionMethod else englishText()?.extractionMethod ?: extractionMethod
+
+fun SeedSavingProfile.localizedStorageTip(languageCode: String = currentLanguageCode()): String =
+    if (!usesEnglishCatalog(languageCode)) storageTip else englishText()?.storageTip ?: storageTip

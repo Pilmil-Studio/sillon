@@ -3,6 +3,7 @@
 package fr.pilmil.sillon.ui.dashboard
 
 import fr.pilmil.sillon.data.localizedName
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,14 +28,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.foundation.clickable
+import fr.pilmil.sillon.engine.GardenSeedAutonomy
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -50,8 +59,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.DashboardPlan
 import fr.pilmil.sillon.engine.FrostStatus
@@ -61,6 +73,7 @@ import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.components.SillonBadge
 import fr.pilmil.sillon.ui.components.SillonCard
+import fr.pilmil.sillon.ui.seeds.AutonomyGaugeCanvas
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import kotlinx.coroutines.launch
 import fr.pilmil.sillon.ui.formatDayMonth
@@ -96,6 +109,12 @@ fun DashboardScreen(
     )
 }
 
+data class DiscoveryStep(
+    val title: String,
+    val done: Boolean,
+    val onClick: () -> Unit,
+)
+
 /**
  * Accueil : les travaux calculés à partir de la date de gelée du jardin,
  * avec glissement horizontal sur les prochains jours.
@@ -109,6 +128,10 @@ fun DashboardScreen(
     activeGardenMarker: String? = null,
     followUps: List<DiagnosticJournalEntry> = emptyList(),
     parcelNames: Map<String, String> = emptyMap(),
+    seedAutonomy: GardenSeedAutonomy? = null,
+    discoverySteps: List<DiscoveryStep> = emptyList(),
+    onDismissDiscovery: () -> Unit = {},
+    onOpenSeedBank: () -> Unit = {},
     onOpenFollowUp: (DiagnosticJournalEntry) -> Unit = {},
     onNavigateToGarden: () -> Unit = {},
     onNavigateToCatalog: () -> Unit = {},
@@ -367,6 +390,154 @@ fun DashboardScreen(
                             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, lineHeight = 20.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (discoverySteps.isNotEmpty()) {
+            item {
+                val doneLabel = stringResource(Res.string.discovery_state_done)
+                val todoLabel = stringResource(Res.string.discovery_state_todo)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.discovery_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            TextButton(
+                                onClick = onDismissDiscovery,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
+                                Text(stringResource(Res.string.discovery_dismiss))
+                            }
+                        }
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                        discoverySteps.forEach { step ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .clickable(role = Role.Button, onClick = step.onClick)
+                                    .semantics(mergeDescendants = true) {
+                                        stateDescription = if (step.done) doneLabel else todoLabel
+                                    }
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (step.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                    contentDescription = null,
+                                    tint = if (step.done) SillonTheme.colors.synergy else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = step.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (step.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (step.done) FontWeight.Normal else FontWeight.Medium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (seedAutonomy != null) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.seedbank_dashboard_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(4.dp),
+                                color = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            ) {
+                                Text(
+                                    text = "${seedAutonomy.autonomyPercent} %",
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (seedAutonomy.autonomyPercent > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                        AutonomyGaugeCanvas(percent = seedAutonomy.autonomyPercent)
+                        Text(
+                            text = if (seedAutonomy.lotsToResowSoon.isNotEmpty()) {
+                                pluralStringResource(
+                                    Res.plurals.seedbank_resow_alert,
+                                    seedAutonomy.lotsToResowSoon.size,
+                                    seedAutonomy.lotsToResowSoon.size,
+                                )
+                            } else {
+                                stringResource(Res.string.seedbank_dashboard_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = if (seedAutonomy.lotsToResowSoon.isNotEmpty()) FontFamily.Monospace else null,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                        OutlinedButton(
+                            onClick = onOpenSeedBank,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize(),
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                        ) {
+                            Icon(Icons.Filled.Spa, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(Res.string.seedbank_open_button))
                         }
                     }
                 }

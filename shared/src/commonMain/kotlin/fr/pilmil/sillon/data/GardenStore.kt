@@ -15,6 +15,7 @@ import fr.pilmil.sillon.model.Orientation
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
+import fr.pilmil.sillon.model.SeedLot
 import fr.pilmil.sillon.model.WindExposure
 import fr.pilmil.sillon.model.epochMillisToLocalDate
 import fr.pilmil.sillon.model.nowEpochMillis
@@ -160,6 +161,7 @@ class GardenStore(private val storage: PlatformGardenStorage) {
                         existingSlot?.copy(
                             vegetableId = vegetableId,
                             plantedDate = now,
+                            seedBearing = false,
                         ) ?: ParcelSlot(row = row, col = col, vegetableId = vegetableId, plantedDate = now)
                     )
                 }
@@ -184,6 +186,41 @@ class GardenStore(private val storage: PlatformGardenStorage) {
     /** Réponse à « Ça va mieux ? » : clôt l'entrée (oui, perdu) ou la prolonge (non). */
     fun answerJournalEntry(entryId: String, answer: FollowUpAnswer): GardenUpdate = mutate { current ->
         current.copy(diagnosticJournal = DiagnosticJournal.answer(current.diagnosticJournal, entryId, answer, todayLocalDate()))
+    }
+
+    /** Marque ou démarque un plant comme porte-graine (récolte de semences prévue). */
+    fun setSlotSeedBearing(parcelId: String, row: Int, col: Int, seedBearing: Boolean): GardenUpdate = mutate { current ->
+        val updatedParcels = current.parcels.map { parcel ->
+            if (parcel.id != parcelId) parcel
+            else parcel.copy(
+                slots = parcel.slots.map { slot ->
+                    if (slot.row == row && slot.col == col && slot.vegetableId != null) {
+                        slot.copy(seedBearing = seedBearing)
+                    } else slot
+                },
+            )
+        }
+        current.copy(parcels = updatedParcels)
+    }
+
+    fun addSeedLot(lot: SeedLot): GardenUpdate = mutate { current ->
+        val id = lot.id.ifBlank { "seed_${nowEpochMillis()}" }.take(64)
+        val normalized = lot.copy(
+            id = id,
+            vegetableId = VegetableCatalog.canonicalId(lot.vegetableId),
+            varietyName = lot.varietyName.trim().take(GardenCodec.MAX_SEED_VARIETY_CHARS),
+            harvestYear = lot.harvestYear.coerceIn(1990, 2100),
+            quantityNote = lot.quantityNote.trim().take(GardenCodec.MAX_SEED_QTY_CHARS),
+            germinationRatePercent = lot.germinationRatePercent?.coerceIn(0, 100),
+            notes = lot.notes.trim().take(GardenCodec.MAX_SEED_NOTES_CHARS),
+        )
+        val updated = (listOf(normalized) + current.seedLots.filterNot { it.id == id })
+            .take(GardenCodec.MAX_SEED_LOTS)
+        current.copy(seedLots = updated)
+    }
+
+    fun removeSeedLot(lotId: String): GardenUpdate = mutate { current ->
+        current.copy(seedLots = current.seedLots.filterNot { it.id == lotId })
     }
 
     fun addParcel(
