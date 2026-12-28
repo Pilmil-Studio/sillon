@@ -79,4 +79,16 @@ class PhotoFusionEdgeCasesTest {
         assertTrue(selected is PhotoVerdict.Unsure)
         assertTrue((selected as PhotoVerdict.Unsure).healthyPossible)
     }
+
+    @Test
+    fun selectBestVerdictWithOriginKeepsFullProbsWhenDiseaseFullHasHealthyCrop() {
+        val fullDisease = PhotoVerdict.Disease("mildiou", confidence = 0.70f)
+        val cropHealthy = PhotoVerdict.Healthy(confidence = 0.85f)
+
+        val (selected, usedCrop) = PhotoClassifier.selectBestVerdictWithOrigin(fullDisease, cropHealthy)
+        assertFalse(usedCrop)
+        assertTrue(selected is PhotoVerdict.Unsure)
+        assertTrue((selected as PhotoVerdict.Unsure).healthyPossible)
+        assertEquals("mildiou", selected.leads.single().first)
+    }
 }

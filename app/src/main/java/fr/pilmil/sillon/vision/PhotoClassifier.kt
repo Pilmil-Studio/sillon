@@ -160,7 +160,7 @@ class PhotoClassifier private constructor(
                 return PhotoVerdict.Unsure(listOf(cropped.catalogId to cropped.confidence), cropped.confidence, fullSuggestsHealthy) to true
             }
             if (full is PhotoVerdict.Disease && cropped is PhotoVerdict.Healthy) {
-                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true) to true
+                return PhotoVerdict.Unsure(listOf(full.catalogId to full.confidence), cropped.confidence, healthyPossible = true) to false
             }
             return cropped to true
         }

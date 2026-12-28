@@ -64,6 +64,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.GardenCodec
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
@@ -311,6 +313,7 @@ fun SeedBankModalSheet(
                     Text(
                         text = stringResource(Res.string.seedbank_autonomy_score, autonomy.autonomyPercent),
                         style = MaterialTheme.typography.titleMedium,
+                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -324,6 +327,7 @@ fun SeedBankModalSheet(
                             autonomy.seedBearingSlots,
                         ),
                         style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -334,8 +338,11 @@ fun SeedBankModalSheet(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = stringResource(Res.string.seedbank_easy_planted_title),
-                            style = MaterialTheme.typography.labelMedium,
+                            text = stringResource(Res.string.seedbank_easy_planted_title).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            letterSpacing = 0.08.em,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -482,6 +489,7 @@ fun SeedBankModalSheet(
                                             }
                                         },
                                         style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = FontFamily.Monospace,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Surface(
@@ -605,8 +613,11 @@ fun HarvestSeedDialog(
                 val yearLabel = stringResource(Res.string.seedbank_year_label)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = yearLabel,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = yearLabel.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 0.08.em,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Surface(

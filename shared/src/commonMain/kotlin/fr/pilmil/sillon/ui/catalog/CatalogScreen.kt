@@ -54,9 +54,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
@@ -65,6 +67,7 @@ import fr.pilmil.sillon.data.localizedExtractionMethod
 import fr.pilmil.sillon.data.localizedHarvestStage
 import fr.pilmil.sillon.data.localizedLabel
 import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedStorageTip
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.PollinationType
 import fr.pilmil.sillon.model.SeedDifficulty
@@ -402,8 +405,11 @@ private fun VegetableCard(
                     val seedProfile = remember(vegetable.id) { SeedSavingCatalog.forVegetable(vegetable) }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = stringResource(Res.string.catalog_seed_saving_title),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = stringResource(Res.string.catalog_seed_saving_title).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 0.08.em,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
                     )
@@ -425,6 +431,7 @@ private fun VegetableCard(
                             )
                         },
                         style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -432,6 +439,7 @@ private fun VegetableCard(
                         Text(
                             text = stringResource(Res.string.catalog_seed_saving_isolation, seedProfile.isolationMeters, seedProfile.minSeedPlants),
                             style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -445,7 +453,7 @@ private fun VegetableCard(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${seedProfile.localizedHarvestStage()} ${seedProfile.localizedExtractionMethod()}",
+                        text = "${seedProfile.localizedHarvestStage()} ${seedProfile.localizedExtractionMethod()} ${seedProfile.localizedStorageTip()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 19.sp,

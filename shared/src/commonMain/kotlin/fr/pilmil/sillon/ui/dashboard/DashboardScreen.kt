@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.DashboardPlan
 import fr.pilmil.sillon.engine.FrostStatus
@@ -416,8 +417,11 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(Res.string.discovery_title),
-                                style = MaterialTheme.typography.titleSmall,
+                                text = stringResource(Res.string.discovery_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.semantics { heading() },
@@ -482,8 +486,11 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(Res.string.seedbank_dashboard_title),
-                                style = MaterialTheme.typography.titleSmall,
+                                text = stringResource(Res.string.seedbank_dashboard_title).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 0.08.em,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.semantics { heading() },

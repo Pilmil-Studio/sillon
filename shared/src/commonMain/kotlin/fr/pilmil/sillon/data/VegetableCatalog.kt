@@ -2148,7 +2148,7 @@ object VegetableCatalog {
         "carotte" to listOf("Nantaise améliorée", "De Colmar à cœur rouge", "Touchon"),
         "panais" to listOf("Demi-long de Guernesey"),
         "courgette" to listOf("Verte noire maraîchère", "Ronde de Nice", "Coucourzelle"),
-        "concombre" to listOf("Vert long maraîcher", "Marketmore", "Tanaka"),
+        "concombre" to listOf("Vert long maraîcher", "Marketmore", "Tanja"),
         "melon" to listOf("Charentais", "Petit Gris de Rennes", "Noir des Carmes"),
         "courge_butternut" to listOf("Waltham Butternut", "Musquée de Provence"),
         "potimarron" to listOf("Uchiki Kuri", "Rouge vif d'Étampes", "Galeux d'Eysines"),
