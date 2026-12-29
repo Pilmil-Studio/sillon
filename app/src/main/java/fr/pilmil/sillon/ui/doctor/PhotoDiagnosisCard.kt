@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +67,7 @@ import fr.pilmil.sillon.engine.ConfidenceTier
 import fr.pilmil.sillon.engine.LeafSpotQuestion
 import fr.pilmil.sillon.engine.LeafSpotTriage
 import fr.pilmil.sillon.engine.PhotoDiagnosis
+import fr.pilmil.sillon.engine.PhotoDonation
 import fr.pilmil.sillon.engine.PhotoVerdict
 import fr.pilmil.sillon.engine.SubstrateMoisture
 import fr.pilmil.sillon.engine.TriageAnswer
@@ -107,6 +109,8 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var verdict by remember { mutableStateOf<PhotoVerdict?>(null) }
+    // Copies sans métadonnées des vues analysées, en mémoire seulement, pour un don éventuel.
+    var donationPhotos by remember { mutableStateOf<List<ByteArray>>(emptyList()) }
     var viewProbabilities by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
     var detectorCropped by remember { mutableStateOf(false) }
     var addingSecondView by remember { mutableStateOf(false) }
@@ -115,6 +119,7 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     LaunchedEffect(plantFamily) {
         verdict = null
         viewProbabilities = emptyList()
+        donationPhotos = emptyList()
         detectorCropped = false
         addingSecondView = false
         failed = false
@@ -122,6 +127,7 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
     }
     // Incrémenté à chaque analyse terminée : ramène le résultat à l'écran, même s'il est identique au précédent.
     var resultVersion by remember { mutableStateOf(0) }
+    var noSymptoms by remember(resultVersion) { mutableStateOf(false) }
     val resultRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(resultVersion) { if (resultVersion > 0) resultRequester.bringIntoView() }
 
@@ -139,6 +145,12 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                 when (result) {
                     is PhotoDetailedResult.Success -> {
                         val analysis = result.analysis
+                        val copy = withContext(Dispatchers.IO) { donationPhoto(context, uri) }
+                        donationPhotos = if (appendView && viewProbabilities.isNotEmpty()) {
+                            (donationPhotos + listOfNotNull(copy)).takeLast(2)
+                        } else {
+                            listOfNotNull(copy)
+                        }
                         val nextViews = if (appendView && viewProbabilities.isNotEmpty()) {
                             (viewProbabilities + listOf(analysis.rawProbabilities)).takeLast(2)
                         } else {
@@ -161,6 +173,7 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                             secondViewFailed = true
                         } else {
                             verdict = null
+                            donationPhotos = emptyList()
                             failed = true
                         }
                         resultVersion++
@@ -316,7 +329,7 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
-                        VerdictText(currentVerdict, threshold, onOpenDisease, onOpenKey, resultVersion)
+                        VerdictText(currentVerdict, threshold, onOpenDisease, onOpenKey, noSymptoms) { noSymptoms = it }
                         if (secondViewFailed) {
                             Text(
                                 text = stringResource(Res.string.photo_second_view_failed),
@@ -346,6 +359,14 @@ fun PhotoDiagnosisCard(onOpenDisease: (String) -> Unit, onOpenKey: () -> Unit, p
                 }
             }
         }
+        // Hors de la zone annoncée automatiquement : le formulaire ne doit pas être relu à chaque saisie.
+        val shownVerdict = verdict
+        if (!busy && !failed && shownVerdict != null && donationPhotos.isNotEmpty()) {
+            val candidates = PhotoDonation.candidates(shownVerdict, noSymptoms)
+            if (candidates.isNotEmpty()) {
+                key(resultVersion, candidates) { PhotoDonationSection(donationPhotos, candidates, plantFamily) }
+            }
+        }
         Text(
             stringResource(Res.string.photo_disclaimer),
             style = MaterialTheme.typography.bodySmall,
@@ -361,13 +382,13 @@ private fun VerdictText(
     threshold: Float,
     onOpenDisease: (String) -> Unit,
     onOpenKey: () -> Unit,
-    resultVersion: Int,
+    noSymptoms: Boolean,
+    onNoSymptomsChange: (Boolean) -> Unit,
 ) {
     val buttonShape = RoundedCornerShape(4.dp)
-    var noSymptoms by remember(resultVersion) { mutableStateOf(false) }
     if (noSymptoms) {
         Text(stringResource(Res.string.photo_no_symptoms_observed), style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = { noSymptoms = false }, shape = buttonShape) {
+        TextButton(onClick = { onNoSymptomsChange(false) }, shape = buttonShape) {
             Text(stringResource(Res.string.photo_review))
         }
         return
@@ -386,7 +407,7 @@ private fun VerdictText(
         TextButton(onClick = onOpenKey, shape = buttonShape) { Text(stringResource(Res.string.photo_open_key)) }
     }
     val noSymptomsButton: @Composable () -> Unit = {
-        TextButton(onClick = { noSymptoms = true }, shape = buttonShape) {
+        TextButton(onClick = { onNoSymptomsChange(true) }, shape = buttonShape) {
             Text(stringResource(Res.string.photo_no_symptoms))
         }
     }
