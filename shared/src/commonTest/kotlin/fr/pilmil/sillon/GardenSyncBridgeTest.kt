@@ -6,7 +6,9 @@ import fr.pilmil.sillon.data.GardenSyncBridge
 import fr.pilmil.sillon.data.PlatformGardenStorage
 import fr.pilmil.sillon.model.FrostDate
 import fr.pilmil.sillon.model.SeedLot
-import kotlinx.coroutines.runBlocking
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,8 +30,25 @@ class GardenSyncBridgeTest {
         }
     }
 
+    private fun runSync(block: suspend () -> Unit) {
+        var finished = false
+        var failure: Throwable? = null
+        block.startCoroutine(
+            object : Continuation<Unit> {
+                override val context = EmptyCoroutineContext
+
+                override fun resumeWith(result: Result<Unit>) {
+                    failure = result.exceptionOrNull()
+                    finished = true
+                }
+            },
+        )
+        assertTrue(finished, "La coroutine de test ne devrait pas rester suspendue")
+        failure?.let { throw it }
+    }
+
     @Test
-    fun reloadAndUpdateSlotPreservesConcurrentSeedLotAndFrostChanges() = runBlocking {
+    fun reloadAndUpdateSlotPreservesConcurrentSeedLotAndFrostChanges() = runSync {
         val disk = MemoryGardenStorage()
         val mainStore = GardenStore(disk)
         mainStore.load()
@@ -66,7 +85,7 @@ class GardenSyncBridgeTest {
     }
 
     @Test
-    fun reloadAndUpdateSlotRefusesUnreadableOrNewerSchema() = runBlocking {
+    fun reloadAndUpdateSlotRefusesUnreadableOrNewerSchema() = runSync {
         val unreadable = object : PlatformGardenStorage {
             override fun exists(): Boolean = true
 
