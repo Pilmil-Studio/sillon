@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Winterhardheidszones en laatste vorstdatum -->
+    <string name="hardiness_section_label">Winterhardheidszone (buiten Frankrijk)</string>
+    <string name="hardiness_picker_button">Zone: %1$s</string>
+    <string name="hardiness_none">Geen selectie</string>
+    <string name="hardiness_zone_meta">Winter: %1$s · Vorst: %2$s</string>
+    <string name="hardiness_estimated">Geschatte zone: %1$s (%2$s)</string>
+    <string name="hardiness_manual_label">Handmatige datum</string>
+    <string name="hardiness_apply_note">Een zone vult de datum in, op de dag nauwkeurig aanpasbaar.</string>
+    <string name="hardiness_save_button">Toepassen</string>
+
+    <!-- Weekplan voor de moestuin -->
+    <string name="weekly_title">Deze week in de moestuin</string>
+    <string name="weekly_section_label">WEEKPLAN</string>
+    <string name="weekly_progress_label">%1$d / %2$d klaar</string>
+    <string name="weekly_filter_all">Alles</string>
+    <string name="weekly_filter_sow">Zaaien</string>
+    <string name="weekly_filter_care">Zorg</string>
+    <string name="weekly_filter_harvest">Oogst</string>
+    <string name="weekly_cat_sow_indoors">Voorzaaien</string>
+    <string name="weekly_cat_sow_outdoors">Volle grond</string>
+    <string name="weekly_cat_transplant">Uitplanten</string>
+    <string name="weekly_cat_maintenance">Zorg</string>
+    <string name="weekly_cat_harvest">Oogst</string>
+    <string name="weekly_mark_done">Klaar</string>
+    <string name="weekly_mark_undo">Herstel</string>
+    <string name="weekly_state_done">Voltooid</string>
+    <string name="weekly_state_todo">Openstaand</string>
+    <string name="weekly_empty_title">Geen taken gepland deze week.</string>
+    <string name="weekly_empty_action">Plannen</string>
+    <string name="weekly_journal_toggle">Logboek (%1$d)</string>
+    <string name="weekly_journal_empty">Deze week zijn nog geen taken voltooid.</string>
+    <string name="weekly_detail_sow_indoors">Voorzaaien · min %1$d °C</string>
+    <string name="weekly_detail_sow_outdoors">Direct zaaien · %1$d cm</string>
+    <string name="weekly_detail_transplant">Uitplanten · %1$d / 30×30 cm</string>
+    <string name="weekly_detail_harvest_slot">Oogst actief · nog %1$d d</string>
+    <string name="weekly_detail_harvest_season">Oogstperiode open</string>
+    <string name="weekly_detail_thin">Jonge kiemplanten uitdunnen</string>
+    <string name="weekly_detail_support">Rij aanbinden of aanaarden</string>
+    <string name="weekly_detail_moisture_dry">Vocht op 5 cm voelen</string>
+    <string name="weekly_detail_moisture_rain">Afwatering controleren</string>
+    <string name="weekly_detail_followup">Genoteerd probleem nakijken</string>
+    <string name="weekly_detail_maintenance_label">Seizoenszorg</string>
+    <string name="weekly_progress_cd">Weekvoortgang: %1$d van %2$d taken voltooid</string>
+
+    <!-- Veldhulpmiddelen op startscherm -->
+    <string name="dashboard_tools_label">HULPMIDDELEN</string>
+    <string name="dashboard_tools_planner">Plannen</string>
+    <string name="dashboard_tools_seedlings">Kiemplanten</string>
+
+    <!-- Teeltopvolging, combinatieteelt & plantafstand -->
+    <string name="placement_title">Vak plannen</string>
+    <string name="placement_close">Sluiten</string>
+    <string name="placement_parcel_label">PERCEEL</string>
+    <string name="placement_grid_label">VAK</string>
+    <string name="placement_cell_cd">%1$s, rij %2$d kolom %3$d</string>
+    <string name="placement_cell_empty">Vrij</string>
+    <string name="placement_succession_label">AANBEVOLEN OPVOLGING</string>
+    <string name="placement_succession_empty">Geen geschikte teelt gevonden voor dit vak.</string>
+    <string name="placement_succession_excluded">%1$d teelten uitgesloten (wisselbouw of bodem)</string>
+    <string name="placement_reason_nitrogen">Na peulgewas</string>
+    <string name="placement_reason_family">Goede wisselbouw</string>
+    <string name="placement_reason_companion">Goede buur</string>
+    <string name="placement_reason_container">Geschikt voor pot</string>
+    <string name="placement_reason_rotation_clear">Rustperiode oké</string>
+    <string name="placement_preview_label">VOORBEELD BIJ PLAATSING</string>
+    <string name="placement_verdict_good">Gunstig</string>
+    <string name="placement_verdict_avoid">Vermijden</string>
+    <string name="placement_verdict_neutral">Neutraal</string>
+    <string name="placement_neighbor_good">%1$s (%2$s) · gunstig</string>
+    <string name="placement_neighbor_avoid">%1$s (%2$s) · vermijden</string>
+    <string name="placement_adj_ortho">direct</string>
+    <string name="placement_adj_diag">diagonaal</string>
+    <string name="placement_rotation_soil_alert">Bodemziekte: vermijden tot %1$d</string>
+    <string name="placement_rotation_conflict">Wisselbouwconflict: zelfde familie (%1$d j rust)</string>
+    <string name="placement_rotation_exhaustion">Twee veeleisende teelten na elkaar</string>
+    <string name="placement_spacing_label">AFSTAND 30 × 30 CM</string>
+    <string name="placement_spacing_density">%1$d / vak</string>
+    <string name="placement_spacing_row">Rij: %1$d cm</string>
+    <string name="placement_spacing_between">Tussen rijen: %1$d cm</string>
+    <string name="placement_spacing_multi">%1$d aangrenzende vakken reserveren</string>
+    <string name="placement_spacing_cd">Plantraster %1$d planten per vak van 30×30 cm, %2$d cm in de rij en %3$d cm tussen rijen</string>
+    <string name="placement_search_label">Catalogus</string>
+    <string name="placement_action_place">Plaatsen</string>
+    <string name="placement_placed_notice">%1$s geplaatst in %2$s</string>
+
+    <!-- Uitbreiding B: Zaailing of onkruid -->
+    <string name="doctor_mode_disease">Ziekte / plaag</string>
+    <string name="doctor_mode_seedling">Zaailing / onkruid</string>
+    <string name="seedling_title">Zaailing of onkruid</string>
+    <string name="seedling_kind_all">Alles</string>
+    <string name="seedling_kind_crop">Teelt</string>
+    <string name="seedling_kind_weed">Onkruid</string>
+    <string name="seedling_cotyledon_label">KIEMBLADEN</string>
+    <string name="seedling_true_leaf_label">EERSTE TWEE ECHTE BLADEN</string>
+    <string name="seedling_stem_label">STENGEL OF GEUR</string>
+    <string name="seedling_search_label">Zoek een zaailing</string>
+    <string name="seedling_reset">Wissen</string>
+    <string name="seedling_results_label">TREFFERS (%1$d)</string>
+    <string name="seedling_empty">Geen zaailing past bij deze kenmerken.</string>
+    <string name="seedling_uncertain_note">Alleen kiembladen volstaan niet: wacht op de eerste twee echte bladen voor het wieden.</string>
+    <string name="seedling_confusion_label">Vaak verward met: %1$s</string>
+    <string name="seedling_catalog_link">Fiche: %1$s · %2$d °C min · %3$d / vak</string>
+    <string name="seedling_model_note">Offline sleutel klaar voor een toekomstig TFLite-model (geen foto verlaat het toestel).</string>
+    <string name="seedling_cot_rounded">Rond</string>
+    <string name="seedling_cot_lanceolate">Langwerpig</string>
+    <string name="seedling_cot_kidney">Ingekerfd</string>
+    <string name="seedling_cot_heart">Hartvormig</string>
+    <string name="seedling_cot_linear">Draadvormig</string>
+    <string name="seedling_cot_single_blade">Enkel blad</string>
+    <string name="seedling_leaf_entire">Gave rand</string>
+    <string name="seedling_leaf_serrated">Getand</string>
+    <string name="seedling_leaf_lobed">Gelobd</string>
+    <string name="seedling_leaf_feathery">Geveerd</string>
+    <string name="seedling_leaf_linear">Lijnvormig</string>
+    <string name="seedling_leaf_hairy">Behaard</string>
+    <string name="seedling_stem_neutral">Neutraal</string>
+    <string name="seedling_stem_reddish">Roodachtig</string>
+    <string name="seedling_stem_aromatic">Aromatisch</string>
+    <string name="seedling_stem_milky">Melksap</string>
+    <string name="seedling_stem_hairy">Behaard</string>
+    <string name="seedling_cot_diagram_cd">Schema van %1$s kiembladen</string>
+    <string name="seedling_close">Sluiten</string>
+
+    <!-- iOS-visionbrug -->
+    <string name="ios_vision_label">FOTOANALYSE (IOS)</string>
+    <string name="ios_vision_unavailable_title">Fotomodel ontbreekt op iOS</string>
+    <string name="ios_vision_unavailable_body">Er zit geen Core ML-model in deze versie. Gebruik de handmatige sleutel of zaailingengids, 100 % offline.</string>
+    <string name="ios_vision_open_key">Sleutel</string>
+</resources>

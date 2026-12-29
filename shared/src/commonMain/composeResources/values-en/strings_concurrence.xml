@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hardiness zones and custom frost date -->
+    <string name="hardiness_section_label">Hardiness zone (outside France)</string>
+    <string name="hardiness_picker_button">Zone: %1$s</string>
+    <string name="hardiness_none">No zone selected</string>
+    <string name="hardiness_zone_meta">Winter: %1$s · Frost: %2$s</string>
+    <string name="hardiness_estimated">Estimated zone: %1$s (%2$s)</string>
+    <string name="hardiness_manual_label">Manual date</string>
+    <string name="hardiness_apply_note">Choosing a zone pre-fills the date, adjustable to the exact day.</string>
+    <string name="hardiness_save_button">Apply</string>
+
+    <!-- Weekly garden action plan -->
+    <string name="weekly_title">This week in the garden</string>
+    <string name="weekly_section_label">WEEKLY PLAN</string>
+    <string name="weekly_progress_label">%1$d / %2$d done</string>
+    <string name="weekly_filter_all">All</string>
+    <string name="weekly_filter_sow">Sow</string>
+    <string name="weekly_filter_care">Care</string>
+    <string name="weekly_filter_harvest">Harvest</string>
+    <string name="weekly_cat_sow_indoors">Indoors</string>
+    <string name="weekly_cat_sow_outdoors">Outdoors</string>
+    <string name="weekly_cat_transplant">Transplant</string>
+    <string name="weekly_cat_maintenance">Care</string>
+    <string name="weekly_cat_harvest">Harvest</string>
+    <string name="weekly_mark_done">Done</string>
+    <string name="weekly_mark_undo">Undo</string>
+    <string name="weekly_state_done">Completed</string>
+    <string name="weekly_state_todo">Pending</string>
+    <string name="weekly_empty_title">No tasks scheduled this week.</string>
+    <string name="weekly_empty_action">Plan</string>
+    <string name="weekly_journal_toggle">Log (%1$d)</string>
+    <string name="weekly_journal_empty">No tasks logged this week.</string>
+    <string name="weekly_detail_sow_indoors">Start indoors · min %1$d °C</string>
+    <string name="weekly_detail_sow_outdoors">Direct sow · %1$d cm</string>
+    <string name="weekly_detail_transplant">Transplant · %1$d / 30×30 cm</string>
+    <string name="weekly_detail_harvest_slot">Active harvest · %1$d d left</string>
+    <string name="weekly_detail_harvest_season">Harvest window open</string>
+    <string name="weekly_detail_thin">Thin young seedlings</string>
+    <string name="weekly_detail_support">Stake or earth up the row</string>
+    <string name="weekly_detail_moisture_dry">Check soil moisture at 5 cm</string>
+    <string name="weekly_detail_moisture_rain">Check soil drainage</string>
+    <string name="weekly_detail_followup">Recheck logged issue</string>
+    <string name="weekly_detail_maintenance_label">Seasonal care</string>
+    <string name="weekly_progress_cd">Weekly progress: %1$d of %2$d tasks done</string>
+
+    <!-- Field tools on dashboard -->
+    <string name="dashboard_tools_label">FIELD TOOLS</string>
+    <string name="dashboard_tools_planner">Plan</string>
+    <string name="dashboard_tools_seedlings">Seedlings</string>
+
+    <!-- Successions, live companion check & spacing -->
+    <string name="placement_title">Plan a square</string>
+    <string name="placement_close">Close</string>
+    <string name="placement_parcel_label">PLOT</string>
+    <string name="placement_grid_label">SLOT</string>
+    <string name="placement_cell_cd">%1$s, row %2$d column %3$d</string>
+    <string name="placement_cell_empty">Empty</string>
+    <string name="placement_succession_label">SUGGESTED SUCCESSIONS</string>
+    <string name="placement_succession_empty">No compatible crop found for this slot.</string>
+    <string name="placement_succession_excluded">%1$d crops excluded (rotation or soil)</string>
+    <string name="placement_reason_nitrogen">After legume</string>
+    <string name="placement_reason_family">Good rotation</string>
+    <string name="placement_reason_companion">Good neighbor</string>
+    <string name="placement_reason_container">Pot friendly</string>
+    <string name="placement_reason_rotation_clear">Rotation clear</string>
+    <string name="placement_preview_label">PLACEMENT PREVIEW</string>
+    <string name="placement_verdict_good">Favorable</string>
+    <string name="placement_verdict_avoid">Avoid</string>
+    <string name="placement_verdict_neutral">Neutral</string>
+    <string name="placement_neighbor_good">%1$s (%2$s) · favorable</string>
+    <string name="placement_neighbor_avoid">%1$s (%2$s) · avoid</string>
+    <string name="placement_adj_ortho">direct</string>
+    <string name="placement_adj_diag">diagonal</string>
+    <string name="placement_rotation_soil_alert">Soil disease: avoid until %1$d</string>
+    <string name="placement_rotation_conflict">Rotation conflict: same family (%1$d yr pause)</string>
+    <string name="placement_rotation_exhaustion">Two heavy feeders in a row</string>
+    <string name="placement_spacing_label">30 × 30 CM SPACING</string>
+    <string name="placement_spacing_density">%1$d / square</string>
+    <string name="placement_spacing_row">In row: %1$d cm</string>
+    <string name="placement_spacing_between">Between rows: %1$d cm</string>
+    <string name="placement_spacing_multi">Allow %1$d adjacent squares</string>
+    <string name="placement_spacing_cd">Planting grid: %1$d plants per 30 by 30 cm square, %2$d cm in row and %3$d cm between rows</string>
+    <string name="placement_search_label">Catalog</string>
+    <string name="placement_action_place">Place</string>
+    <string name="placement_placed_notice">%1$s placed in %2$s</string>
+
+    <!-- Extension B: Seedling or weed visual key -->
+    <string name="doctor_mode_disease">Disease / pest</string>
+    <string name="doctor_mode_seedling">Seedling / weed</string>
+    <string name="seedling_title">Seedling or weed</string>
+    <string name="seedling_kind_all">All</string>
+    <string name="seedling_kind_crop">Crop</string>
+    <string name="seedling_kind_weed">Weed</string>
+    <string name="seedling_cotyledon_label">COTYLEDONS</string>
+    <string name="seedling_true_leaf_label">FIRST TWO TRUE LEAVES</string>
+    <string name="seedling_stem_label">STEM OR SCENT</string>
+    <string name="seedling_search_label">Search a seedling</string>
+    <string name="seedling_reset">Reset</string>
+    <string name="seedling_results_label">MATCHES (%1$d)</string>
+    <string name="seedling_empty">No seedling matches these criteria.</string>
+    <string name="seedling_uncertain_note">Cotyledons alone are insufficient: wait for the first two true leaves before weeding.</string>
+    <string name="seedling_confusion_label">Often confused with: %1$s</string>
+    <string name="seedling_catalog_link">Sheet: %1$s · %2$d °C min · %3$d / sq</string>
+    <string name="seedling_model_note">Offline key ready for a future TFLite photo model (no photo leaves the device).</string>
+    <string name="seedling_cot_rounded">Rounded</string>
+    <string name="seedling_cot_lanceolate">Lanceolate</string>
+    <string name="seedling_cot_kidney">Notched</string>
+    <string name="seedling_cot_heart">Heart-shaped</string>
+    <string name="seedling_cot_linear">Thread-like</string>
+    <string name="seedling_cot_single_blade">Single blade</string>
+    <string name="seedling_leaf_entire">Smooth</string>
+    <string name="seedling_leaf_serrated">Toothed</string>
+    <string name="seedling_leaf_lobed">Lobed</string>
+    <string name="seedling_leaf_feathery">Feathery</string>
+    <string name="seedling_leaf_linear">Linear</string>
+    <string name="seedling_leaf_hairy">Hairy</string>
+    <string name="seedling_stem_neutral">Neutral</string>
+    <string name="seedling_stem_reddish">Reddish</string>
+    <string name="seedling_stem_aromatic">Aromatic</string>
+    <string name="seedling_stem_milky">Milky sap</string>
+    <string name="seedling_stem_hairy">Hairy</string>
+    <string name="seedling_cot_diagram_cd">%1$s cotyledon diagram</string>
+    <string name="seedling_close">Close</string>
+
+    <!-- iOS vision bridge -->
+    <string name="ios_vision_label">PHOTO ANALYSIS (IOS)</string>
+    <string name="ios_vision_unavailable_title">Photo model not bundled on iOS</string>
+    <string name="ios_vision_unavailable_body">No Core ML model is included in this build. Use the manual key or the seedling key, 100% offline.</string>
+    <string name="ios_vision_open_key">Manual key</string>
+</resources>

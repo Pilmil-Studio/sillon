@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Zones de rusticité et date de dernière gelée hors France -->
+    <string name="hardiness_section_label">Zone de rusticité (hors France)</string>
+    <string name="hardiness_picker_button">Zone : %1$s</string>
+    <string name="hardiness_none">Aucune sélection</string>
+    <string name="hardiness_zone_meta">Hiver : %1$s · Gelée : %2$s</string>
+    <string name="hardiness_estimated">Zone estimée : %1$s (%2$s)</string>
+    <string name="hardiness_manual_label">Date manuelle</string>
+    <string name="hardiness_apply_note">Choisir une zone pré-remplit la date, ajustable au jour près.</string>
+    <string name="hardiness_save_button">Appliquer</string>
+
+    <!-- Plan d'actions hebdomadaire -->
+    <string name="weekly_title">Cette semaine au potager</string>
+    <string name="weekly_section_label">PLAN HEBDOMADAIRE</string>
+    <string name="weekly_progress_label">%1$d / %2$d validées</string>
+    <string name="weekly_filter_all">Tous</string>
+    <string name="weekly_filter_sow">Semis</string>
+    <string name="weekly_filter_care">Entretien</string>
+    <string name="weekly_filter_harvest">Récolte</string>
+    <string name="weekly_cat_sow_indoors">Semis abri</string>
+    <string name="weekly_cat_sow_outdoors">Pleine terre</string>
+    <string name="weekly_cat_transplant">Repiquage</string>
+    <string name="weekly_cat_maintenance">Entretien</string>
+    <string name="weekly_cat_harvest">Récolte</string>
+    <string name="weekly_mark_done">Fait</string>
+    <string name="weekly_mark_undo">Annuler</string>
+    <string name="weekly_state_done">Validée</string>
+    <string name="weekly_state_todo">À faire</string>
+    <string name="weekly_empty_title">Aucune action prévue cette semaine.</string>
+    <string name="weekly_empty_action">Planifier</string>
+    <string name="weekly_journal_toggle">Journal (%1$d)</string>
+    <string name="weekly_journal_empty">Aucune action validée cette semaine.</string>
+    <string name="weekly_detail_sow_indoors">Semis au chaud · min %1$d °C</string>
+    <string name="weekly_detail_sow_outdoors">Semis en place · %1$d cm</string>
+    <string name="weekly_detail_transplant">Repiquage · %1$d / 30×30 cm</string>
+    <string name="weekly_detail_harvest_slot">Récolte active · reste %1$d j</string>
+    <string name="weekly_detail_harvest_season">Fenêtre de récolte ouverte</string>
+    <string name="weekly_detail_thin">Éclaircir les jeunes pousses</string>
+    <string name="weekly_detail_support">Tuteurer ou butter le rang</string>
+    <string name="weekly_detail_moisture_dry">Tester la fraîcheur à 5 cm</string>
+    <string name="weekly_detail_moisture_rain">Vérifier le drainage du sol</string>
+    <string name="weekly_detail_followup">Revérifier le problème noté</string>
+    <string name="weekly_detail_maintenance_label">Soin de saison</string>
+    <string name="weekly_progress_cd">Avancement hebdomadaire : %1$d sur %2$d actions validées</string>
+
+    <!-- Outils de terrain sur l'accueil -->
+    <string name="dashboard_tools_label">OUTILS DE TERRAIN</string>
+    <string name="dashboard_tools_planner">Planifier</string>
+    <string name="dashboard_tools_seedlings">Plantules</string>
+
+    <!-- Successions, compagnonnage en direct & espacement -->
+    <string name="placement_title">Planifier une case</string>
+    <string name="placement_close">Fermer</string>
+    <string name="placement_parcel_label">PARCELLE</string>
+    <string name="placement_grid_label">EMPLACEMENT</string>
+    <string name="placement_cell_cd">%1$s, ligne %2$d colonne %3$d</string>
+    <string name="placement_cell_empty">Libre</string>
+    <string name="placement_succession_label">SUCCESSIONS RECOMMANDÉES</string>
+    <string name="placement_succession_empty">Aucune culture compatible trouvée pour cet emplacement.</string>
+    <string name="placement_succession_excluded">%1$d cultures écartées (rotation ou sol)</string>
+    <string name="placement_reason_nitrogen">Après légumineuse</string>
+    <string name="placement_reason_family">Rotation favorable</string>
+    <string name="placement_reason_companion">Bon voisinage</string>
+    <string name="placement_reason_container">Adapté au pot</string>
+    <string name="placement_reason_rotation_clear">Rotation respectée</string>
+    <string name="placement_preview_label">APERÇU AU PLACEMENT</string>
+    <string name="placement_verdict_good">Favorable</string>
+    <string name="placement_verdict_avoid">À éviter</string>
+    <string name="placement_verdict_neutral">Neutre</string>
+    <string name="placement_neighbor_good">%1$s (%2$s) · favorable</string>
+    <string name="placement_neighbor_avoid">%1$s (%2$s) · à éviter</string>
+    <string name="placement_adj_ortho">direct</string>
+    <string name="placement_adj_diag">diagonale</string>
+    <string name="placement_rotation_soil_alert">Maladie du sol : éviter jusqu’en %1$d</string>
+    <string name="placement_rotation_conflict">Conflit rotation : même famille (pause %1$d ans)</string>
+    <string name="placement_rotation_exhaustion">Deux cultures exigeantes consécutives</string>
+    <string name="placement_spacing_label">ESPACEMENT 30 × 30 CM</string>
+    <string name="placement_spacing_density">%1$d / case</string>
+    <string name="placement_spacing_row">Rang : %1$d cm</string>
+    <string name="placement_spacing_between">Inter-rang : %1$d cm</string>
+    <string name="placement_spacing_multi">Prévoir %1$d cases adjacentes</string>
+    <string name="placement_spacing_cd">Grille de plantation %1$d plants par carré de 30 sur 30 cm, espacement %2$d cm sur le rang et %3$d cm entre rangs</string>
+    <string name="placement_search_label">Catalogue</string>
+    <string name="placement_action_place">Placer</string>
+    <string name="placement_placed_notice">%1$s placé en %2$s</string>
+
+    <!-- Extension B : Clé visuelle Semis ou adventice -->
+    <string name="doctor_mode_disease">Maladie / ravageur</string>
+    <string name="doctor_mode_seedling">Semis / adventice</string>
+    <string name="seedling_title">Semis ou adventice</string>
+    <string name="seedling_kind_all">Tout</string>
+    <string name="seedling_kind_crop">Culture</string>
+    <string name="seedling_kind_weed">Adventice</string>
+    <string name="seedling_cotyledon_label">COTYLÉDONS</string>
+    <string name="seedling_true_leaf_label">DEUX VRAIES FEUILLES</string>
+    <string name="seedling_stem_label">TIGE OU ODEUR</string>
+    <string name="seedling_search_label">Rechercher une plantule</string>
+    <string name="seedling_reset">Réinitialiser</string>
+    <string name="seedling_results_label">CORRESPONDANCES (%1$d)</string>
+    <string name="seedling_empty">Aucune plantule ne correspond à ces critères.</string>
+    <string name="seedling_uncertain_note">Cotylédons seuls insuffisants : attendre les deux premières vraies feuilles avant de désherber.</string>
+    <string name="seedling_confusion_label">Confusion fréquente : %1$s</string>
+    <string name="seedling_catalog_link">Fiche : %1$s · %2$d °C min · %3$d / case</string>
+    <string name="seedling_model_note">Clé hors ligne prête pour un futur modèle photo TFLite (aucune photo envoyée).</string>
+    <string name="seedling_cot_rounded">Arrondis</string>
+    <string name="seedling_cot_lanceolate">Allongés</string>
+    <string name="seedling_cot_kidney">Échancrés</string>
+    <string name="seedling_cot_heart">En cœur</string>
+    <string name="seedling_cot_linear">Filiformes</string>
+    <string name="seedling_cot_single_blade">Feuille unique</string>
+    <string name="seedling_leaf_entire">Lisses</string>
+    <string name="seedling_leaf_serrated">Dentées</string>
+    <string name="seedling_leaf_lobed">Lobées</string>
+    <string name="seedling_leaf_feathery">Découpées</string>
+    <string name="seedling_leaf_linear">Linéaires</string>
+    <string name="seedling_leaf_hairy">Velues</string>
+    <string name="seedling_stem_neutral">Neutre</string>
+    <string name="seedling_stem_reddish">Rougeâtre</string>
+    <string name="seedling_stem_aromatic">Aromatique</string>
+    <string name="seedling_stem_milky">Latex blanc</string>
+    <string name="seedling_stem_hairy">Poilue</string>
+    <string name="seedling_cot_diagram_cd">Schéma de cotylédons %1$s</string>
+    <string name="seedling_close">Fermer</string>
+
+    <!-- Pont vision iOS -->
+    <string name="ios_vision_label">ANALYSE PHOTO (IOS)</string>
+    <string name="ios_vision_unavailable_title">Modèle photo absent sur iOS</string>
+    <string name="ios_vision_unavailable_body">Aucun modèle Core ML n’est intégré dans cette version. Utilisez la clé manuelle ou la clé des plantules, 100 % hors ligne.</string>
+    <string name="ios_vision_open_key">Clé manuelle</string>
+</resources>

@@ -2,7 +2,7 @@
 
 package fr.pilmil.sillon.ui.dashboard
 
-import fr.pilmil.sillon.data.localizedName
+import fr.pilmil.sillon.data.localizedName6
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -37,6 +37,25 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.foundation.clickable
+import fr.pilmil.sillon.data.GardenLoad
+import fr.pilmil.sillon.data.GardenSyncBridge
+import fr.pilmil.sillon.data.rememberGardenStore
+import fr.pilmil.sillon.data.rememberWeeklyActionJournalStore
+import fr.pilmil.sillon.engine.FrostEngine
+import fr.pilmil.sillon.engine.WeeklyActionPlanner
+import fr.pilmil.sillon.model.Garden
+import fr.pilmil.sillon.model.todayLocalDate
+import fr.pilmil.sillon.ui.doctor.SeedlingGuideModalSheet
+import fr.pilmil.sillon.ui.garden.LivePlacementAdvisorModalSheet
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 import fr.pilmil.sillon.engine.GardenSeedAutonomy
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -48,13 +67,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -136,11 +155,67 @@ fun DashboardScreen(
     onNavigateToGarden: () -> Unit = {},
     onNavigateToCatalog: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    garden: Garden? = null,
+    today: LocalDate = remember { todayLocalDate() },
 ) {
     val currentPlan = horizons.first().plan
     val tropical = currentPlan.climate == Climate.TROPICAL
     val pagerState = rememberPagerState(pageCount = { horizons.size })
     val scope = rememberCoroutineScope()
+    val gardenStore = if (garden == null) rememberGardenStore() else null
+    val weeklyJournalStore = rememberWeeklyActionJournalStore()
+    var localGarden by remember(garden) { mutableStateOf(garden) }
+    var weeklyEntries by remember { mutableStateOf(weeklyJournalStore.loadEntries()) }
+    var showPlacementSheet by remember { mutableStateOf(false) }
+    var showSeedlingSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(garden, activeGardenMarker) {
+        if (garden != null) {
+            localGarden = garden
+        } else if (gardenStore != null) {
+            val loaded = withContext(Dispatchers.IO) { gardenStore.load() }
+            if (loaded is GardenLoad.Ready) localGarden = loaded.garden
+        }
+    }
+
+    val activeGarden = localGarden
+    val weekKey = remember(today) { WeeklyActionPlanner.weekKey(today) }
+    val weeklyPlan = remember(activeGarden, today, currentPlan.climate, weeklyEntries) {
+        activeGarden?.let { g ->
+            val completedIds = weeklyEntries.filter { it.weekKey == weekKey }.map { it.actionId }.toSet()
+            WeeklyActionPlanner.plan(
+                garden = g,
+                today = today,
+                frostEngine = FrostEngine(climate = currentPlan.climate),
+                completedIds = completedIds,
+            )
+        }
+    }
+
+    if (showPlacementSheet && activeGarden != null) {
+        LivePlacementAdvisorModalSheet(
+            garden = activeGarden,
+            today = today,
+            onPlaceVegetable = { parcelId, row, col, vegId ->
+                if (gardenStore != null) {
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) {
+                            gardenStore.updateSlot(parcelId, row, col, vegId)
+                        }
+                        if (!result.refused) {
+                            localGarden = result.garden
+                            GardenSyncBridge.publish(result.garden)
+                        }
+                    }
+                }
+            },
+            onDismiss = { showPlacementSheet = false },
+        )
+    }
+
+    if (showSeedlingSheet) {
+        SeedlingGuideModalSheet(onDismiss = { showSeedlingSheet = false })
+    }
 
     val backgroundBrush = Brush.verticalGradient(
         colors = listOf(
@@ -183,50 +258,155 @@ fun DashboardScreen(
         }
 
         // Plantes dont la revérification, choisie par la personne, est arrivée : une seule carte, sans compteur ni insistance.
-        if (followUps.isNotEmpty()) item {
-            SillonCard(
-                backgroundColor = MaterialTheme.colorScheme.surface,
-                borderColor = MaterialTheme.colorScheme.outline,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = pluralStringResource(Res.plurals.dashboard_followup_title, followUps.size, followUps.size),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    val summary = summarizeFollowUps(followUps)
-                    summary.visible.forEach { entry ->
-                        val slotLabel = stringResource(Res.string.garden_slot_title, entry.row + 1, entry.col + 1)
-                        val location = formatFollowUpLocation(parcelNames[entry.parcelId], slotLabel)
-                        TextButton(
-                            onClick = { onOpenFollowUp(entry) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    Res.string.dashboard_followup_line,
-                                    DiagnosticJournal.vegetableName(entry),
-                                    location,
-                                ),
+        if (followUps.isNotEmpty()) {
+            item {
+                SillonCard(
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = pluralStringResource(Res.plurals.dashboard_followup_title, followUps.size, followUps.size),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        val summary = summarizeFollowUps(followUps)
+                        summary.visible.forEach { entry ->
+                            val slotLabel = stringResource(Res.string.garden_slot_title, entry.row + 1, entry.col + 1)
+                            val location = formatFollowUpLocation(parcelNames[entry.parcelId], slotLabel)
+                            TextButton(
+                                onClick = { onOpenFollowUp(entry) },
                                 modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        Res.string.dashboard_followup_line,
+                                        DiagnosticJournal.vegetableName(entry),
+                                        location,
+                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                        if (summary.hiddenCount > 0) {
+                            Text(
+                                text = pluralStringResource(Res.plurals.tasks_more, summary.hiddenCount, summary.hiddenCount),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
                             )
                         }
-                    }
-                    if (summary.hiddenCount > 0) {
-                        Text(
-                            text = pluralStringResource(Res.plurals.tasks_more, summary.hiddenCount, summary.hiddenCount),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                        )
                     }
                 }
             }
         }
 
         item { FrostCard(currentPlan.frost, placeLabel, tropical, onOpenSettings) }
+
+        if (weeklyPlan != null) {
+            item {
+                WeeklyActionsSection(
+                    plan = weeklyPlan,
+                    journalEntries = weeklyEntries.filter { it.weekKey == weeklyPlan.weekKey },
+                    onToggleItem = { item ->
+                        weeklyEntries = weeklyJournalStore.toggle(item, weeklyPlan.weekKey, today)
+                    },
+                    onRemoveJournalEntry = { actionId ->
+                        weeklyEntries = weeklyJournalStore.removeById(actionId)
+                    },
+                    onOpenPlanner = { showPlacementSheet = true },
+                )
+            }
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(0.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.dashboard_tools_label),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.08.em,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    val largeFont = LocalDensity.current.fontScale >= 1.5f
+                    if (largeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { showPlacementSheet = true },
+                                enabled = activeGarden != null,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Text(stringResource(Res.string.dashboard_tools_planner))
+                            }
+                            OutlinedButton(
+                                onClick = { showSeedlingSheet = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Text(stringResource(Res.string.dashboard_tools_seedlings))
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { showPlacementSheet = true },
+                                enabled = activeGarden != null,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Text(stringResource(Res.string.dashboard_tools_planner))
+                            }
+                            OutlinedButton(
+                                onClick = { showSeedlingSheet = true },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize(),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            ) {
+                                Text(stringResource(Res.string.dashboard_tools_seedlings))
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         if (tropical) {
             item {
@@ -569,7 +749,7 @@ private fun HorizonPageContent(
             if (plan.gardenHarvest.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_harvest_parcels),
-                    names = plan.gardenHarvest.map { "${it.vegetable.localizedName()} (${it.parcelName})" },
+                    names = plan.gardenHarvest.map { "${it.vegetable.localizedName6()} (${it.parcelName})" },
                     icon = Icons.Filled.Eco,
                     accent = SillonTheme.colors.synergy,
                     onClick = onNavigateToGarden,
@@ -578,7 +758,7 @@ private fun HorizonPageContent(
             if (plan.sowIndoors.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_sow_indoors),
-                    names = plan.sowIndoors.map { it.vegetable.localizedName() },
+                    names = plan.sowIndoors.map { it.vegetable.localizedName6() },
                     icon = Icons.Filled.Spa,
                     accent = MaterialTheme.colorScheme.secondary,
                     onClick = onNavigateToCatalog,
@@ -587,7 +767,7 @@ private fun HorizonPageContent(
             if (plan.sowOutdoors.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_sow_outdoors),
-                    names = plan.sowOutdoors.map { it.vegetable.localizedName() },
+                    names = plan.sowOutdoors.map { it.vegetable.localizedName6() },
                     icon = Icons.Filled.Grass,
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = onNavigateToCatalog,
@@ -596,7 +776,7 @@ private fun HorizonPageContent(
             if (plan.transplant.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_transplant),
-                    names = plan.transplant.map { it.vegetable.localizedName() },
+                    names = plan.transplant.map { it.vegetable.localizedName6() },
                     icon = Icons.Filled.LocalFlorist,
                     accent = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onNavigateToGarden,
@@ -605,7 +785,7 @@ private fun HorizonPageContent(
             if (plan.harvest.isNotEmpty()) {
                 TaskCard(
                     title = stringResource(Res.string.task_harvest_season),
-                    names = plan.harvest.map { it.vegetable.localizedName() },
+                    names = plan.harvest.map { it.vegetable.localizedName6() },
                     icon = Icons.Filled.Eco,
                     accent = SillonTheme.colors.synergy,
                     onClick = onNavigateToCatalog,

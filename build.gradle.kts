@@ -8,6 +8,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21" apply false
     id("org.jetbrains.kotlinx.kover") version "0.9.1"
     id("io.gitlab.arturbosch.detekt") version "1.23.8" apply false
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.2" apply false
+    id("app.cash.paparazzi") version "1.3.5" apply false
 }
 
 dependencies {
@@ -18,6 +20,20 @@ dependencies {
 subprojects {
     apply(plugin = "org.jetbrains.kotlinx.kover")
     apply(plugin = "io.gitlab.arturbosch.detekt")
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+
+    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+        android.set(true)
+        ignoreFailures.set(false)
+        if (project.name != "screenshots") {
+            baseline.set(file("ktlint-baseline.xml"))
+        }
+        filter {
+            exclude("**/build/**")
+            exclude("**/generated/**")
+            exclude("**/fr/pilmil/sillon/shared/resources/**")
+        }
+    }
 
     extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
         buildUponDefaultConfig = true

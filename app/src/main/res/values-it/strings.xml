@@ -30,4 +30,14 @@
     <string name="followup_slot_label">Posizione: riga %1$d, quadrato %2$d</string>
     <string name="followup_exact_explanation">Consenti sveglie e promemoria per ricevere i controlli alle 9:00. In caso contrario, Android potrebbe mostrarli più tardi.</string>
     <string name="followup_exact_settings">Apri impostazioni</string>
+    <string name="toast_pilmil_exported">Archivio .pilmil cifrato esportato.</string>
+    <string name="toast_pilmil_export_failed">Esportazione dell’archivio .pilmil non riuscita.</string>
+    <string name="toast_pilmil_restored">Archivio .pilmil cifrato ripristinato.</string>
+    <string name="toast_pilmil_import_failed">Frase segreta errata o file non valido.</string>
+    <string name="toast_json_exported">Backup esportato.</string>
+    <string name="toast_json_export_failed">Scrittura non riuscita: scegli un’altra cartella.</string>
+    <string name="toast_json_restored">Orto ripristinato (%1$d aiuole).</string>
+    <string name="toast_json_import_failed">Importazione non riuscita: verifica il file.</string>
+    <string name="toast_csv_exported">File CSV esportato.</string>
+    <string name="toast_csv_export_failed">Scrittura non riuscita: scegli un’altra cartella.</string>
 </resources>

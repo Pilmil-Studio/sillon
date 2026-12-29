@@ -29,4 +29,14 @@
     <string name="followup_slot_label">Slot: row %1$d, square %2$d</string>
     <string name="followup_exact_explanation">Allow alarms and reminders to get follow-ups at 9:00 AM. Otherwise, Android may deliver them later.</string>
     <string name="followup_exact_settings">Open settings</string>
+    <string name="toast_pilmil_exported">Encrypted .pilmil backup exported.</string>
+    <string name="toast_pilmil_export_failed">Failed to export .pilmil backup.</string>
+    <string name="toast_pilmil_restored">Encrypted .pilmil backup restored.</string>
+    <string name="toast_pilmil_import_failed">Incorrect passphrase or invalid file.</string>
+    <string name="toast_json_exported">Backup exported.</string>
+    <string name="toast_json_export_failed">Could not write backup: pick another folder.</string>
+    <string name="toast_json_restored">Garden restored (%1$d plots).</string>
+    <string name="toast_json_import_failed">Import failed: check the selected file.</string>
+    <string name="toast_csv_exported">CSV file exported.</string>
+    <string name="toast_csv_export_failed">Could not write CSV file: pick another folder.</string>
 </resources>
