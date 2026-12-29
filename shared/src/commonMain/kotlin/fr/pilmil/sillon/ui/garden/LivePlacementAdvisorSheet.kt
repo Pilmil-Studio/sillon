@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,11 +46,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -70,12 +73,14 @@ import fr.pilmil.sillon.engine.PlacementCompanionVerdict
 import fr.pilmil.sillon.engine.RotationSeverity
 import fr.pilmil.sillon.engine.SuccessionAndPlacementAdvisor
 import fr.pilmil.sillon.engine.SuccessionReason
+import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.todayLocalDate
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.evidenceLabelRes
 import fr.pilmil.sillon.ui.theme.SillonTheme
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -89,7 +94,8 @@ fun LivePlacementAdvisorModalSheet(
     garden: Garden,
     vegetables: List<Vegetable> = VegetableCatalog.ALL_VEGETABLES,
     today: LocalDate = remember { todayLocalDate() },
-    onPlaceVegetable: (parcelId: String, row: Int, col: Int, vegetableId: String) -> Unit,
+    climate: Climate = Climate.TEMPERATE,
+    onPlaceVegetable: suspend (parcelId: String, row: Int, col: Int, vegetableId: String) -> Boolean,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -102,6 +108,7 @@ fun LivePlacementAdvisorModalSheet(
             garden = garden,
             vegetables = vegetables,
             today = today,
+            climate = climate,
             onPlaceVegetable = onPlaceVegetable,
             onClose = onDismiss,
         )
@@ -115,10 +122,11 @@ fun LivePlacementAdvisorContent(
     garden: Garden,
     vegetables: List<Vegetable> = VegetableCatalog.ALL_VEGETABLES,
     today: LocalDate = remember { todayLocalDate() },
+    climate: Climate = Climate.TEMPERATE,
     initialRow: Int = 0,
     initialCol: Int = 0,
     initialCandidateId: String? = null,
-    onPlaceVegetable: (parcelId: String, row: Int, col: Int, vegetableId: String) -> Unit,
+    onPlaceVegetable: suspend (parcelId: String, row: Int, col: Int, vegetableId: String) -> Boolean,
     onClose: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -130,7 +138,12 @@ fun LivePlacementAdvisorContent(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCandidateId by rememberSaveable { mutableStateOf(initialCandidateId) }
     var placedNotice by remember { mutableStateOf<String?>(null) }
+    var placedError by remember { mutableStateOf(false) }
+    var pendingReplaceTarget by remember { mutableStateOf<Pair<Vegetable, Vegetable>?>(null) }
+    var isSaving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val largeFont = LocalDensity.current.fontScale >= 1.5f
 
     if (activeParcel == null) {
         Column(
@@ -157,7 +170,11 @@ fun LivePlacementAdvisorContent(
     val safeCol = selectedCol.coerceIn(0, (activeParcel.cols - 1).coerceAtLeast(0))
     val catalogMap = remember(vegetables) { vegetables.associateBy { it.id } }
 
-    val successionReport = remember(activeParcel, safeRow, safeCol, today.year, garden.history, garden.diagnosticJournal, vegetables) {
+    val climateVegetables = remember(vegetables, climate) {
+        vegetables.filter { climate in it.climates }
+    }
+
+    val successionReport = remember(activeParcel, safeRow, safeCol, today.year, garden.history, garden.diagnosticJournal, vegetables, climate) {
         SuccessionAndPlacementAdvisor.suggestSuccessors(
             parcel = activeParcel,
             row = safeRow,
@@ -167,13 +184,18 @@ fun LivePlacementAdvisorContent(
             journal = garden.diagnosticJournal,
             catalog = vegetables,
             limit = 5,
+            climate = climate,
         )
     }
 
-    val candidate = remember(selectedCandidateId, successionReport, catalogMap, vegetables) {
+    val candidate = remember(selectedCandidateId, successionReport, catalogMap, climateVegetables) {
         selectedCandidateId?.let { catalogMap[it] }
             ?: successionReport.recommendations.firstOrNull()?.vegetable
-            ?: vegetables.firstOrNull()
+            ?: climateVegetables.firstOrNull()
+    }
+
+    val currentSlotVeg = remember(activeParcel, safeRow, safeCol, catalogMap) {
+        activeParcel.getSlot(safeRow, safeCol)?.vegetableId?.let { catalogMap[it] }
     }
 
     val feedback = remember(candidate, activeParcel, safeRow, safeCol, today.year, garden.history, garden.diagnosticJournal, catalogMap) {
@@ -191,17 +213,91 @@ fun LivePlacementAdvisorContent(
         }
     }
 
-    val filteredCatalog = remember(searchQuery, vegetables) {
+    val filteredCatalog = remember(searchQuery, climateVegetables) {
         if (searchQuery.isBlank()) {
-            vegetables.take(12)
+            climateVegetables.take(12)
         } else {
             val q = searchQuery.trim()
-            vegetables.filter {
+            climateVegetables.filter {
                 it.localizedName6().contains(q, ignoreCase = true) ||
                     it.name.contains(q, ignoreCase = true) ||
                     it.latinName.contains(q, ignoreCase = true)
             }.take(16)
         }
+    }
+
+    val saveFailedText = stringResource(Res.string.placement_save_failed)
+    val placeTargetLabel = "${activeParcel.name} · ${stringResource(Res.string.garden_slot_title, safeRow + 1, safeCol + 1)}"
+
+    fun performPlace(targetVeg: Vegetable) {
+        if (isSaving) return
+        isSaving = true
+        selectedCandidateId = targetVeg.id
+        placedNotice = null
+        placedError = false
+        val targetNotice = "$placeTargetLabel"
+        scope.launch {
+            val saved = onPlaceVegetable(activeParcel.id, safeRow, safeCol, targetVeg.id)
+            isSaving = false
+            if (saved) {
+                placedNotice = targetNotice
+                placedError = false
+            } else {
+                placedNotice = saveFailedText
+                placedError = true
+            }
+        }
+    }
+
+    val replacePair = pendingReplaceTarget
+    if (replacePair != null) {
+        val (existingVeg, nextVeg) = replacePair
+        AlertDialog(
+            onDismissRequest = { pendingReplaceTarget = null },
+            shape = RoundedCornerShape(4.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
+            title = {
+                Text(
+                    text = stringResource(Res.string.placement_replace_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(
+                        Res.string.placement_replace_body,
+                        existingVeg.localizedName6(),
+                        nextVeg.localizedName6(),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingReplaceTarget = null
+                        performPlace(nextVeg)
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                ) {
+                    Text(stringResource(Res.string.placement_replace_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingReplaceTarget = null },
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                ) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            },
+        )
     }
 
     LazyColumn(
@@ -290,7 +386,8 @@ fun LivePlacementAdvisorContent(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val slotCoordLabel = stringResource(Res.string.garden_slot_title, safeRow + 1, safeCol + 1)
                 SectionMonoLabel("${stringResource(Res.string.placement_grid_label)} · $slotCoordLabel")
-                val needsHorizontalScroll = activeParcel.cols > 4
+                val needsHorizontalScroll = activeParcel.cols > 4 || (largeFont && activeParcel.cols >= 3)
+                val minCellWidth = if (largeFont) 128.dp else 64.dp
                 Column(
                     modifier = if (needsHorizontalScroll) {
                         Modifier
@@ -313,7 +410,7 @@ fun LivePlacementAdvisorContent(
                                 val cellName = cellVeg?.localizedName6() ?: stringResource(Res.string.placement_cell_empty)
                                 val cd = stringResource(Res.string.placement_cell_cd, cellName, r + 1, c + 1)
                                 Surface(
-                                    modifier = (if (needsHorizontalScroll) Modifier.widthIn(min = 64.dp) else Modifier.weight(1f))
+                                    modifier = (if (needsHorizontalScroll) Modifier.widthIn(min = minCellWidth) else Modifier.weight(1f))
                                         .minimumInteractiveComponentSize()
                                         .selectable(
                                             selected = isSelected,
@@ -323,6 +420,7 @@ fun LivePlacementAdvisorContent(
                                                 selectedRow = r
                                                 selectedCol = c
                                                 placedNotice = null
+                                                placedError = false
                                             },
                                         )
                                         .semantics { contentDescription = cd },
@@ -339,7 +437,7 @@ fun LivePlacementAdvisorContent(
                                         text = cellName,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
                                         style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -357,8 +455,7 @@ fun LivePlacementAdvisorContent(
         // Aperçu au placement : compagnonnage en direct + rotation + espacement Canvas
         if (candidate != null && feedback != null) {
             item {
-                val placeTargetLabel = "${activeParcel.name} · ${stringResource(Res.string.garden_slot_title, safeRow + 1, safeCol + 1)}"
-                val placedNoticeText = stringResource(
+                val placedNoticeFormatted = stringResource(
                     Res.string.placement_placed_notice,
                     candidate.localizedName6(),
                     placeTargetLabel,
@@ -366,19 +463,24 @@ fun LivePlacementAdvisorContent(
                 PlacementPreviewSection(
                     candidate = candidate,
                     feedback = feedback,
+                    enabled = !isSaving,
                     onPlace = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onPlaceVegetable(activeParcel.id, safeRow, safeCol, candidate.id)
-                        placedNotice = placedNoticeText
+                        val existing = currentSlotVeg
+                        if (existing != null && existing.id != candidate.id) {
+                            pendingReplaceTarget = existing to candidate
+                        } else {
+                            performPlace(candidate)
+                        }
                     },
                 )
-            }
-            if (placedNotice != null) {
-                item {
+                val notice = placedNotice
+                if (notice != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = placedNotice.orEmpty(),
+                        text = if (placedError) notice else placedNoticeFormatted,
                         style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = if (placedError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -542,6 +644,7 @@ fun LivePlacementAdvisorContent(
 private fun PlacementPreviewSection(
     candidate: Vegetable,
     feedback: LivePlacementFeedback,
+    enabled: Boolean = true,
     onPlace: () -> Unit,
 ) {
     Column(
@@ -638,6 +741,7 @@ private fun PlacementPreviewSection(
 
         Button(
             onClick = onPlace,
+            enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .minimumInteractiveComponentSize(),

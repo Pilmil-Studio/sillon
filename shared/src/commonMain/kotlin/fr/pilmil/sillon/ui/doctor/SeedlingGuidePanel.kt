@@ -134,7 +134,7 @@ fun SeedlingGuidePanel(
         query = query,
     )
     val matches = remember(filter, languageCode) { engine.filter(filter, languageCode) }
-    val uncertain = remember(filter, matches) { engine.isUncertain(filter, matches) }
+    val uncertain = remember(filter, matches, languageCode) { engine.isUncertain(filter, matches, languageCode) }
     val hasAnyFilter = selectedKind != null || selectedCotyledon != null || selectedTrueLeaf != null || selectedStem != null || query.isNotBlank()
 
     Surface(

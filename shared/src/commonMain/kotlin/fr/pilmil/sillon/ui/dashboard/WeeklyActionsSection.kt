@@ -73,6 +73,7 @@ import fr.pilmil.sillon.engine.WeeklyDetailKind
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.formatDayMonth
 import fr.pilmil.sillon.ui.theme.SillonTheme
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 enum class WeeklyFilter {
@@ -302,11 +303,15 @@ fun WeeklyActionsSection(
             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
 
             // Volet journal des validations de la semaine
+            val journalStateText = stringResource(
+                if (journalExpanded) Res.string.weekly_journal_expanded else Res.string.weekly_journal_collapsed,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .minimumInteractiveComponentSize()
                     .clickable(role = Role.Button) { journalExpanded = !journalExpanded }
+                    .semantics { stateDescription = journalStateText }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -350,6 +355,11 @@ fun WeeklyActionsSection(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
+                                val formattedDate = runCatching {
+                                    formatDayMonth(LocalDate.parse(entry.completedOn))
+                                }.getOrDefault(entry.completedOn)
+                                val undoLabel = stringResource(Res.string.weekly_mark_undo)
+                                val undoCd = stringResource(Res.string.weekly_action_button_cd, undoLabel, label)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = label,
@@ -357,7 +367,7 @@ fun WeeklyActionsSection(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        text = entry.completedOn,
+                                        text = formattedDate,
                                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -368,9 +378,11 @@ fun WeeklyActionsSection(
                                         onRemoveJournalEntry(entry.actionId)
                                     },
                                     shape = RoundedCornerShape(4.dp),
-                                    modifier = Modifier.minimumInteractiveComponentSize(),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .semantics { contentDescription = undoCd },
                                 ) {
-                                    Text(stringResource(Res.string.weekly_mark_undo))
+                                    Text(undoLabel)
                                 }
                             }
                             if (idx < journalEntries.lastIndex) {
@@ -400,6 +412,8 @@ private fun WeeklyActionRow(
         item.parcelName
     }
 
+    val actionLabel = stringResource(if (item.done) Res.string.weekly_mark_undo else Res.string.weekly_mark_done)
+    val actionCd = stringResource(Res.string.weekly_action_button_cd, actionLabel, "$headline · $categoryLabel")
     val largeFont = LocalDensity.current.fontScale >= 1.5f
     val buttonBorder = BorderStroke(
         1.dp,
@@ -460,10 +474,11 @@ private fun WeeklyActionRow(
                 colors = buttonColors,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .minimumInteractiveComponentSize(),
+                    .minimumInteractiveComponentSize()
+                    .semantics { contentDescription = actionCd },
             ) {
                 Text(
-                    text = stringResource(if (item.done) Res.string.weekly_mark_undo else Res.string.weekly_mark_done),
+                    text = actionLabel,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -519,10 +534,12 @@ private fun WeeklyActionRow(
             shape = RoundedCornerShape(4.dp),
             border = buttonBorder,
             colors = buttonColors,
-            modifier = Modifier.minimumInteractiveComponentSize(),
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .semantics { contentDescription = actionCd },
         ) {
             Text(
-                text = stringResource(if (item.done) Res.string.weekly_mark_undo else Res.string.weekly_mark_done),
+                text = actionLabel,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
             )

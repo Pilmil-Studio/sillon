@@ -1,11 +1,12 @@
 package fr.pilmil.sillon.data
 
 import fr.pilmil.sillon.model.FrostDate
-import kotlin.math.abs
 
 /**
- * Repère hors-ligne de zone de rusticité USDA/Europe pour la saisie de la date de dernière gelée
- * hors de France. Chaque date reste une médiane indicative, ajustable librement au jour près.
+ * Repères climatologiques régionaux indicatifs hors de France, fondés sur les ordres de grandeur
+ * des cartes de rusticité USDA (2023) et européennes (températures minimales hivernales moyennes).
+ * Les dates de dernière gelée sont des repères approximatifs à ajuster selon le service météo local
+ * ou les observations du jardinier ; aucune garantie n'est fournie contre une gelée tardive.
  */
 data class HardinessZone(
     val code: String,
@@ -26,12 +27,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-34…-31 °C",
             medianLastFrost = FrostDate(5, 28),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Québec nord, Scandinavie intérieure, Alpes hautes",
-                SupportedLocale.EN to "Northern Quebec, inland Scandinavia, high Alps",
-                SupportedLocale.DE to "Nord-Québec, inneres Skandinavien, Hochalpen",
-                SupportedLocale.ES to "Norte de Quebec, Escandinavia interior, altos Alpes",
-                SupportedLocale.IT to "Quebec settentrionale, Scandinavia interna, alte Alpi",
-                SupportedLocale.NL to "Noord-Quebec, binnenland Scandinavië, hoge Alpen",
+                SupportedLocale.FR to "Québec nord, Laponie finlandaise, Alpes hautes",
+                SupportedLocale.EN to "Northern Quebec, Finnish Lapland, high Alps",
+                SupportedLocale.DE to "Nord-Québec, finnisches Lappland, Hochalpen",
+                SupportedLocale.ES to "Norte de Quebec, Laponia finlandesa, altos Alpes",
+                SupportedLocale.IT to "Quebec settentrionale, Lapponia finlandese, alte Alpi",
+                SupportedLocale.NL to "Noord-Quebec, Fins Lapland, hoge Alpen",
             ),
         ),
         HardinessZone(
@@ -39,12 +40,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-31…-29 °C",
             medianLastFrost = FrostDate(5, 22),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Montréal nord, Helsinki, Alpes d’altitude",
-                SupportedLocale.EN to "North of Montreal, Helsinki, high Alpine valleys",
-                SupportedLocale.DE to "Nördlich von Montreal, Helsinki, hohe Alpentäler",
-                SupportedLocale.ES to "Norte de Montreal, Helsinki, valles alpinos altos",
-                SupportedLocale.IT to "Nord di Montreal, Helsinki, alte valli alpine",
-                SupportedLocale.NL to "Ten noorden van Montreal, Helsinki, hoge Alpendalen",
+                SupportedLocale.FR to "Saguenay, Oulu, hautes vallées alpines",
+                SupportedLocale.EN to "Saguenay, Oulu, high Alpine valleys",
+                SupportedLocale.DE to "Saguenay, Oulu, hohe Alpentäler",
+                SupportedLocale.ES to "Saguenay, Oulu, valles alpinos altos",
+                SupportedLocale.IT to "Saguenay, Oulu, alte valli alpine",
+                SupportedLocale.NL to "Saguenay, Oulu, hoge Alpendalen",
             ),
         ),
         HardinessZone(
@@ -52,12 +53,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-29…-26 °C",
             medianLastFrost = FrostDate(5, 16),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Montréal, Ottawa, Stockholm nord",
-                SupportedLocale.EN to "Montreal, Ottawa, northern Stockholm",
-                SupportedLocale.DE to "Montreal, Ottawa, nördliches Stockholm",
-                SupportedLocale.ES to "Montreal, Ottawa, norte de Estocolmo",
-                SupportedLocale.IT to "Montreal, Ottawa, Stoccolma settentrionale",
-                SupportedLocale.NL to "Montreal, Ottawa, noordelijk Stockholm",
+                SupportedLocale.FR to "Montréal, Tampere, vallées alpines intérieures",
+                SupportedLocale.EN to "Montreal, Tampere, inland Alpine valleys",
+                SupportedLocale.DE to "Montreal, Tampere, innere Alpentäler",
+                SupportedLocale.ES to "Montreal, Tampere, valles alpinos interiores",
+                SupportedLocale.IT to "Montreal, Tampere, valli alpine interne",
+                SupportedLocale.NL to "Montreal, Tampere, binnenlandse Alpendalen",
             ),
         ),
         HardinessZone(
@@ -65,12 +66,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-26…-23 °C",
             medianLastFrost = FrostDate(5, 12),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Toronto nord, Munich est, Innsbruck",
-                SupportedLocale.EN to "North of Toronto, eastern Bavaria, Innsbruck",
-                SupportedLocale.DE to "Nördlich von Toronto, Ostbayern, Innsbruck",
-                SupportedLocale.ES to "Norte de Toronto, Baviera oriental, Innsbruck",
-                SupportedLocale.IT to "Nord di Toronto, Baviera orientale, Innsbruck",
-                SupportedLocale.NL to "Ten noorden van Toronto, oostelijk Beieren, Innsbruck",
+                SupportedLocale.FR to "Ottawa, Helsinki (intérieur), Innsbruck",
+                SupportedLocale.EN to "Ottawa, inland Helsinki, Innsbruck",
+                SupportedLocale.DE to "Ottawa, inneres Helsinki, Innsbruck",
+                SupportedLocale.ES to "Ottawa, Helsinki interior, Innsbruck",
+                SupportedLocale.IT to "Ottawa, entroterra di Helsinki, Innsbruck",
+                SupportedLocale.NL to "Ottawa, binnenland Helsinki, Innsbruck",
             ),
         ),
         HardinessZone(
@@ -78,12 +79,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-23…-20 °C",
             medianLastFrost = FrostDate(5, 6),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Bavière, Prague, Vienne nord, Boston ouest",
-                SupportedLocale.EN to "Bavaria, Prague, northern Vienna, western Boston",
-                SupportedLocale.DE to "Bayern, Prag, nördliches Wien, westliches Boston",
-                SupportedLocale.ES to "Baviera, Praga, norte de Viena, oeste de Boston",
-                SupportedLocale.IT to "Baviera, Praga, nord di Vienna, ovest di Boston",
-                SupportedLocale.NL to "Beieren, Praag, noordelijk Wenen, westelijk Boston",
+                SupportedLocale.FR to "Toronto, Stockholm nord, Bavière, Prague",
+                SupportedLocale.EN to "Toronto, northern Stockholm, Bavaria, Prague",
+                SupportedLocale.DE to "Toronto, nördliches Stockholm, Bayern, Prag",
+                SupportedLocale.ES to "Toronto, norte de Estocolmo, Baviera, Praga",
+                SupportedLocale.IT to "Toronto, Stoccolma nord, Baviera, Praga",
+                SupportedLocale.NL to "Toronto, noordelijk Stockholm, Beieren, Praag",
             ),
         ),
         HardinessZone(
@@ -91,12 +92,12 @@ object HardinessZoneCatalog {
             winterMinRange = "-20…-18 °C",
             medianLastFrost = FrostDate(4, 30),
             referenceRegions = mapOf(
-                SupportedLocale.FR to "Berlin est, Zurich, Ardennes belges, New York nord",
-                SupportedLocale.EN to "Eastern Berlin, Zurich, Belgian Ardennes, upstate NY",
-                SupportedLocale.DE to "Ost-Berlin, Zürich, belgische Ardennen, Upstate NY",
-                SupportedLocale.ES to "Berlín este, Zúrich, Ardenas belgas, norte de NY",
-                SupportedLocale.IT to "Berlino est, Zurigo, Ardenne belghe, nord di NY",
-                SupportedLocale.NL to "Oost-Berlijn, Zürich, Belgische Ardennen, noordelijk NY",
+                SupportedLocale.FR to "Stockholm, Berlin est, Zurich, Ardennes belges",
+                SupportedLocale.EN to "Stockholm, eastern Berlin, Zurich, Belgian Ardennes",
+                SupportedLocale.DE to "Stockholm, Ost-Berlin, Zürich, belgische Ardennen",
+                SupportedLocale.ES to "Estocolmo, Berlín este, Zúrich, Ardenas belgas",
+                SupportedLocale.IT to "Stoccolma, Berlino est, Zurigo, Ardenne belghe",
+                SupportedLocale.NL to "Stockholm, Oost-Berlijn, Zürich, Belgische Ardennen",
             ),
         ),
         HardinessZone(
@@ -220,15 +221,4 @@ object HardinessZoneCatalog {
 
     fun byCode(code: String): HardinessZone? =
         ALL.firstOrNull { it.code.equals(code.trim(), ignoreCase = true) }
-
-    /** Retourne la zone dont la médiane indicative de dernière gelée est la plus proche de [frostDate]. */
-    fun estimateZoneForFrostDate(frostDate: FrostDate): HardinessZone {
-        val targetDay = frostDate.approximateDayOfYear()
-        return ALL.minByOrNull { abs(it.medianLastFrost.approximateDayOfYear() - targetDay) } ?: ALL[8]
-    }
-
-    private fun FrostDate.approximateDayOfYear(): Int {
-        val daysBeforeMonth = intArrayOf(0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335)
-        return daysBeforeMonth[(month - 1).coerceIn(0, 11)] + day.coerceIn(1, 31)
-    }
 }

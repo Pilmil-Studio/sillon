@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.foundation.clickable
-import fr.pilmil.sillon.data.GardenLoad
+import fr.pilmil.sillon.data.GardenFile
 import fr.pilmil.sillon.data.GardenSyncBridge
 import fr.pilmil.sillon.data.rememberGardenStore
 import fr.pilmil.sillon.data.rememberWeeklyActionJournalStore
@@ -55,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import fr.pilmil.sillon.engine.GardenSeedAutonomy
 import androidx.compose.material3.ButtonDefaults
@@ -156,7 +157,7 @@ fun DashboardScreen(
     onNavigateToCatalog: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     garden: Garden? = null,
-    today: LocalDate = remember { todayLocalDate() },
+    today: LocalDate? = null,
 ) {
     val currentPlan = horizons.first().plan
     val tropical = currentPlan.climate == Climate.TROPICAL
@@ -168,24 +169,39 @@ fun DashboardScreen(
     var weeklyEntries by remember { mutableStateOf(weeklyJournalStore.loadEntries()) }
     var showPlacementSheet by remember { mutableStateOf(false) }
     var showSeedlingSheet by remember { mutableStateOf(false) }
+    var observedToday by remember(today) { mutableStateOf(today ?: todayLocalDate()) }
 
-    LaunchedEffect(garden, activeGardenMarker) {
-        if (garden != null) {
-            localGarden = garden
-        } else if (gardenStore != null) {
-            val loaded = withContext(Dispatchers.IO) { gardenStore.load() }
-            if (loaded is GardenLoad.Ready) localGarden = loaded.garden
+    LaunchedEffect(today) {
+        if (today != null) {
+            observedToday = today
+        } else {
+            observedToday = todayLocalDate()
+            while (true) {
+                delay(60_000L)
+                val now = todayLocalDate()
+                if (now != observedToday) observedToday = now
+            }
         }
     }
 
+    LaunchedEffect(garden, activeGardenMarker, showPlacementSheet, seedAutonomy, placeLabel, followUps, horizons) {
+        if (garden != null) {
+            localGarden = garden
+        } else if (gardenStore != null) {
+            val fresh = withContext(Dispatchers.IO) { gardenStore.read() }
+            if (fresh is GardenFile.Found) localGarden = fresh.garden
+        }
+    }
+
+    val effectiveToday = today ?: observedToday
     val activeGarden = localGarden
-    val weekKey = remember(today) { WeeklyActionPlanner.weekKey(today) }
-    val weeklyPlan = remember(activeGarden, today, currentPlan.climate, weeklyEntries) {
+    val weekKey = remember(effectiveToday) { WeeklyActionPlanner.weekKey(effectiveToday) }
+    val weeklyPlan = remember(activeGarden, effectiveToday, currentPlan.climate, weeklyEntries) {
         activeGarden?.let { g ->
             val completedIds = weeklyEntries.filter { it.weekKey == weekKey }.map { it.actionId }.toSet()
             WeeklyActionPlanner.plan(
                 garden = g,
-                today = today,
+                today = effectiveToday,
                 frostEngine = FrostEngine(climate = currentPlan.climate),
                 completedIds = completedIds,
             )
@@ -195,17 +211,21 @@ fun DashboardScreen(
     if (showPlacementSheet && activeGarden != null) {
         LivePlacementAdvisorModalSheet(
             garden = activeGarden,
-            today = today,
+            today = effectiveToday,
+            climate = currentPlan.climate,
             onPlaceVegetable = { parcelId, row, col, vegId ->
-                if (gardenStore != null) {
-                    scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            gardenStore.updateSlot(parcelId, row, col, vegId)
-                        }
-                        if (!result.refused) {
-                            localGarden = result.garden
-                            GardenSyncBridge.publish(result.garden)
-                        }
+                if (gardenStore == null) {
+                    false
+                } else {
+                    val result = withContext(Dispatchers.IO) {
+                        GardenSyncBridge.reloadAndUpdateSlot(gardenStore, parcelId, row, col, vegId)
+                    }
+                    if (result.saved && !result.refused) {
+                        localGarden = result.garden
+                        GardenSyncBridge.publish(result.garden)
+                        true
+                    } else {
+                        false
                     }
                 }
             },
@@ -311,7 +331,7 @@ fun DashboardScreen(
                     plan = weeklyPlan,
                     journalEntries = weeklyEntries.filter { it.weekKey == weeklyPlan.weekKey },
                     onToggleItem = { item ->
-                        weeklyEntries = weeklyJournalStore.toggle(item, weeklyPlan.weekKey, today)
+                        weeklyEntries = weeklyJournalStore.toggle(item, weeklyPlan.weekKey, effectiveToday)
                     },
                     onRemoveJournalEntry = { actionId ->
                         weeklyEntries = weeklyJournalStore.removeById(actionId)

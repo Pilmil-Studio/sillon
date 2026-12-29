@@ -50,13 +50,28 @@ class SeedlingGuideEngine(
     }
 
     /**
-     * Signale une incertitude lorsque seuls les cotylédons génériques sont renseignés
-     * ou que plusieurs espèces (cultures + adventices) restent plausibles.
+     * Signale une incertitude dès qu'au moins un critère visuel ou de recherche est renseigné
+     * et que cultures et adventices restent plausibles (évalué avant le filtre de type [SeedlingFilter.kind]
+     * afin que sélectionner « Culture » ne masque pas les adventices sosies).
      */
-    fun isUncertain(filter: SeedlingFilter, matches: List<SeedlingProfile>): Boolean {
-        if (matches.isEmpty()) return false
-        val hasMixedKinds = matches.any { it.kind == SeedlingKind.CROP } && matches.any { it.kind == SeedlingKind.WEED }
+    fun isUncertain(
+        filter: SeedlingFilter,
+        matches: List<SeedlingProfile>,
+        languageCode: String = "fr",
+    ): Boolean {
+        val hasCriterion = filter.cotyledon != null ||
+            filter.trueLeaf != null ||
+            filter.stemTrait != null ||
+            filter.query.isNotBlank()
+        if (!hasCriterion || matches.isEmpty()) return false
+        val unfilteredByKind = if (filter.kind != null) {
+            filter(filter.copy(kind = null), languageCode)
+        } else {
+            matches
+        }
+        val hasMixedKinds = unfilteredByKind.any { it.kind == SeedlingKind.CROP } &&
+            unfilteredByKind.any { it.kind == SeedlingKind.WEED }
         val onlyCotyledon = filter.cotyledon != null && filter.trueLeaf == null && filter.stemTrait == null
-        return hasMixedKinds && (onlyCotyledon || matches.size >= 3)
+        return hasMixedKinds && (onlyCotyledon || unfilteredByKind.size >= 3)
     }
 }

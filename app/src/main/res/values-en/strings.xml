@@ -35,7 +35,7 @@
     <string name="toast_pilmil_import_failed">Incorrect passphrase or invalid file.</string>
     <string name="toast_json_exported">Backup exported.</string>
     <string name="toast_json_export_failed">Could not write backup: pick another folder.</string>
-    <string name="toast_json_restored">Garden restored (%1$d plots).</string>
+    <string name="toast_json_restored">Garden restored (%1$d plots). The previous one is kept as a backup copy.</string>
     <string name="toast_json_import_failed">Import failed: check the selected file.</string>
     <string name="toast_csv_exported">CSV file exported.</string>
     <string name="toast_csv_export_failed">Could not write CSV file: pick another folder.</string>

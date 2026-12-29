@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zone: %1$s</string>
     <string name="hardiness_none">Geen selectie</string>
     <string name="hardiness_zone_meta">Winter: %1$s · Vorst: %2$s</string>
-    <string name="hardiness_estimated">Geschatte zone: %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Handmatige datum</string>
     <string name="hardiness_apply_note">Een zone vult de datum in, op de dag nauwkeurig aanpasbaar.</string>
     <string name="hardiness_save_button">Toepassen</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">Geen taken gepland deze week.</string>
     <string name="weekly_empty_action">Plannen</string>
     <string name="weekly_journal_toggle">Logboek (%1$d)</string>
+    <string name="weekly_journal_expanded">Uitgeklapt</string>
+    <string name="weekly_journal_collapsed">Ingeklapt</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
     <string name="weekly_journal_empty">Deze week zijn nog geen taken voltooid.</string>
     <string name="weekly_detail_sow_indoors">Voorzaaien · min %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Direct zaaien · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Catalogus</string>
     <string name="placement_action_place">Plaatsen</string>
     <string name="placement_placed_notice">%1$s geplaatst in %2$s</string>
+    <string name="placement_replace_title">Teelt vervangen</string>
+    <string name="placement_replace_body">%1$s vervangen door %2$s op dit vak?</string>
+    <string name="placement_replace_confirm">Vervangen</string>
+    <string name="placement_save_failed">Opslaan mislukt: bestand ongewijzigd.</string>
 
     <!-- Uitbreiding B: Zaailing of onkruid -->
     <string name="doctor_mode_disease">Ziekte / plaag</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">Alleen kiembladen volstaan niet: wacht op de eerste twee echte bladen voor het wieden.</string>
     <string name="seedling_confusion_label">Vaak verward met: %1$s</string>
     <string name="seedling_catalog_link">Fiche: %1$s · %2$d °C min · %3$d / vak</string>
-    <string name="seedling_model_note">Offline sleutel klaar voor een toekomstig TFLite-model (geen foto verlaat het toestel).</string>
+    <string name="seedling_model_note">Offline visuele sleutel: geen foto of gegevens verlaten het toestel.</string>
     <string name="seedling_cot_rounded">Rond</string>
     <string name="seedling_cot_lanceolate">Langwerpig</string>
     <string name="seedling_cot_kidney">Ingekerfd</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">Schema van %1$s kiembladen</string>
     <string name="seedling_close">Sluiten</string>
 
-    <!-- iOS-visionbrug -->
+    <!-- Lokale visionbrug -->
+    <string name="vision_unavailable_label">FOTOANALYSE</string>
+    <string name="vision_unavailable_title">Fotomodel niet beschikbaar</string>
+    <string name="vision_unavailable_body">Er is geen lokaal model inbegrepen op dit toestel. Gebruik de handmatige sleutel of zaailingengids, 100 % offline.</string>
     <string name="ios_vision_label">FOTOANALYSE (IOS)</string>
     <string name="ios_vision_unavailable_title">Fotomodel ontbreekt op iOS</string>
     <string name="ios_vision_unavailable_body">Er zit geen Core ML-model in deze versie. Gebruik de handmatige sleutel of zaailingengids, 100 % offline.</string>

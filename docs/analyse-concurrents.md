@@ -16,7 +16,7 @@
 | Compagnonnage en direct au placement | Oui | Limité | Oui | Oui | Non | Oui (orthogonaux/diagonaux + niveau de preuve) |
 | Diagnostic maladies hors-ligne | Non | Non | Non | Non | Non (cloud) | Oui (LiteRT Android + clé clinique manuelle) |
 | Clé visuelle « Semis ou adventice ? » | Non | Non | Non | Non | Partiel (cloud) | Oui (clé structurée 30 profils hors-ligne) |
-| Multilingue (fr/en/de/es/it/nl) | Anglais dominant | Anglais | Allemand / anglais | Français | Oui | Oui (6 langues + zones de rusticité) |
+| Multilingue (fr/en/de/es/it/nl) | Anglais dominant | Anglais | Allemand / anglais | Français | Oui | Ressources XML + accueil/nouveaux modules (écrans hérités après PR #48) |
 | Export ouvert sans verrou | Non | Limité | Non | Limité | Non | Oui (JSON, CSV, coffre `.pilmil` chiffré) |
 
 ## 2. Positionnement face à chaque acteur
@@ -28,7 +28,7 @@ GrowVeg excelle sur la clarté de son planificateur visuel, le guide d'espacemen
 Seedtime s'est démarqué grâce à son calendrier d'actions hebdomadaires automatiquement généré depuis la date de dernière gelée et le plan du potager. Sillon propose désormais un plan « Cette semaine au potager » (`WeeklyActionPlanner`) qui calcule localement les semis sous abri, semis en pleine terre, repiquages, suivis sanitaires, contrôles d'humidité contextuels et récoltes actives, avec validation en un geste dans un journal local indépendant et sans minuteur rigide d'arrosage.
 
 ### Fryd
-Fryd met l'accent sur le compagnonnage interactif, l'adaptation européenne et les conseils pratiques de culture. Sillon apporte un compagnonnage bidimensionnel en direct (voisins orthogonaux et diagonaux) priorisant les conflits (`AVOID > FAVORABLE > NEUTRAL`) avec mention explicite du niveau de preuve (étayé, plausible ou tradition), ainsi qu'une traduction complète en six langues européennes (`fr`, `en`, `de`, `es`, `it`, `nl`) et un catalogue de zones de rusticité hors France.
+Fryd met l'accent sur le compagnonnage interactif, l'adaptation européenne et les conseils pratiques de culture. Sillon apporte un compagnonnage bidimensionnel en direct (voisins orthogonaux et diagonaux) priorisant les conflits (`AVOID > FAVORABLE > NEUTRAL`) avec mention explicite du niveau de preuve (étayé, plausible ou tradition), ainsi qu'une traduction en six langues européennes (`fr`, `en`, `de`, `es`, `it`, `nl`) et des repères de zones de rusticité hors France.
 
 ### Permapôtes
 Permapôtes est apprécié en France pour sa communauté et sa pédagogie autour de la permaculture, mais reste tributaire d'un compte distant et d'une interface web. Sillon vise la même accessibilité pédagogique pour les jardiniers francophones tout en éliminant toute dépendance réseau, en qualifiant les associations de manière transparente et en offrant une application native utilisable au fond du jardin sans couverture mobile.
@@ -38,7 +38,18 @@ PictureThis domine la reconnaissance visuelle grand public sur smartphone mais i
 
 ## 3. Écarts restants assumés
 
-- **Reconnaissance photo des plantules (Extension B)** : la clé visuelle structurée hors-ligne est livrée ; l'entraînement et l'embarquement d'un modèle TFLite dédié exigent un jeu d'images terrain annotées sous licences compatibles et une validation sur photos jamais vues.
+- **Écrans hérités en `de`/`es`/`it`/`nl`** : les ressources XML et les nouveaux modules sont intégralement traduits dans les 6 langues ; le basculement des écrans hérités Catalogue, Potager, Docteur et Grainothèque vers `localizedName6()`/`localizedLabel6()` est différé jusqu'à la fusion de la PR #48.
+- **Reconnaissance photo des plantules (Extension B)** : la clé visuelle structurée hors-ligne est livrée ; l'entraînement et l'embarquement d'un modèle photo dédié exigent un jeu d'images terrain annotées sous licences compatibles et une validation sur photos jamais vues.
 - **Amélioration continue du modèle de maladies** : l'élargissement des classes minoritaires (`mildiou`, `alternariose`, `rouille`, `sain`) et du détecteur `sillon_detector.tflite` requiert de nouvelles photos terrain réelles hors dépôt.
-- **Application iOS** : la coque `:shared` + `iosApp/` et le contrat de pont Core ML / LiteRT sont en place et vérifiés en simulateur CI, mais une validation complète sur iPhone physique et l'intégration effective d'un modèle Core ML restent à conduire avant une publication App Store.
+- **Application iOS** : la coque `:shared` + `iosApp/` et le contrat de pont Core ML / LiteRT sont en place ; une validation complète sur iPhone physique et l'intégration effective d'un modèle Core ML restent à conduire avant une publication App Store.
 - **Périmètre botanique** : Sillon reste centré sur le potager vivrier et les aromatiques ; la reconnaissance d'arbres d'ornement ou de plantes d'appartement rares (point fort de PictureThis) ne fait pas partie de la feuille de route.
+
+## 4. Sources (consultées en décembre 2026)
+
+Les caractéristiques des produits concurrents résumées ci-dessus s'appuient sur leurs présentations publiques et l'audit interne [`docs/benchmarks/market-audit.md`](benchmarks/market-audit.md) ; les tarifs, langues et fonctionnalités hors ligne peuvent évoluer :
+- GrowVeg (Garden Planner, tarifs et FAQ) : https://www.growveg.com/
+- Seedtime (calendrier de semis et formules) : https://seedtime.us/
+- Fryd (planificateur, compagnonnage et application mobile) : https://fryd.app/
+- Permapôtes (potager, calendrier et communauté francophone) : https://www.permapotes.com/
+- PictureThis (diagnostic photo et abonnement) : https://www.picturethisai.com/
+- USDA Plant Hardiness Zone Map (référence indicative de plages minimales hivernales) : https://planthardiness.ars.usda.gov/

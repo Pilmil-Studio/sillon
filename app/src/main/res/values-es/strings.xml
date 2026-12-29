@@ -36,7 +36,7 @@
     <string name="toast_pilmil_import_failed">Frase secreta incorrecta o archivo no válido.</string>
     <string name="toast_json_exported">Copia exportada.</string>
     <string name="toast_json_export_failed">No se pudo escribir: elige otra carpeta.</string>
-    <string name="toast_json_restored">Huerto restaurado (%1$d parcelas).</string>
+    <string name="toast_json_restored">Huerto restaurado (%1$d parcelas). El anterior se conserva como copia de seguridad.</string>
     <string name="toast_json_import_failed">Importación fallida: revisa el archivo.</string>
     <string name="toast_csv_exported">Archivo CSV exportado.</string>
     <string name="toast_csv_export_failed">No se pudo escribir: elige otra carpeta.</string>

@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zone : %1$s</string>
     <string name="hardiness_none">Aucune sélection</string>
     <string name="hardiness_zone_meta">Hiver : %1$s · Gelée : %2$s</string>
-    <string name="hardiness_estimated">Zone estimée : %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Date manuelle</string>
     <string name="hardiness_apply_note">Choisir une zone pré-remplit la date, ajustable au jour près.</string>
     <string name="hardiness_save_button">Appliquer</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">Aucune action prévue cette semaine.</string>
     <string name="weekly_empty_action">Planifier</string>
     <string name="weekly_journal_toggle">Journal (%1$d)</string>
+    <string name="weekly_journal_expanded">Déplié</string>
+    <string name="weekly_journal_collapsed">Replié</string>
+    <string name="weekly_action_button_cd">%1$s : %2$s</string>
     <string name="weekly_journal_empty">Aucune action validée cette semaine.</string>
     <string name="weekly_detail_sow_indoors">Semis au chaud · min %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Semis en place · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Catalogue</string>
     <string name="placement_action_place">Placer</string>
     <string name="placement_placed_notice">%1$s placé en %2$s</string>
+    <string name="placement_replace_title">Remplacer la culture</string>
+    <string name="placement_replace_body">Remplacer %1$s par %2$s sur cet emplacement ?</string>
+    <string name="placement_replace_confirm">Remplacer</string>
+    <string name="placement_save_failed">Enregistrement impossible : fichier non modifié.</string>
 
     <!-- Extension B : Clé visuelle Semis ou adventice -->
     <string name="doctor_mode_disease">Maladie / ravageur</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">Cotylédons seuls insuffisants : attendre les deux premières vraies feuilles avant de désherber.</string>
     <string name="seedling_confusion_label">Confusion fréquente : %1$s</string>
     <string name="seedling_catalog_link">Fiche : %1$s · %2$d °C min · %3$d / case</string>
-    <string name="seedling_model_note">Clé hors ligne prête pour un futur modèle photo TFLite (aucune photo envoyée).</string>
+    <string name="seedling_model_note">Clé visuelle hors ligne : aucune photo ni donnée ne quitte votre appareil.</string>
     <string name="seedling_cot_rounded">Arrondis</string>
     <string name="seedling_cot_lanceolate">Allongés</string>
     <string name="seedling_cot_kidney">Échancrés</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">Schéma de cotylédons %1$s</string>
     <string name="seedling_close">Fermer</string>
 
-    <!-- Pont vision iOS -->
+    <!-- Pont vision local -->
+    <string name="vision_unavailable_label">ANALYSE PHOTO</string>
+    <string name="vision_unavailable_title">Modèle photo indisponible</string>
+    <string name="vision_unavailable_body">Aucun modèle local n’est intégré sur cet appareil. Utilisez la clé manuelle ou la clé des plantules, 100 % hors ligne.</string>
     <string name="ios_vision_label">ANALYSE PHOTO (IOS)</string>
     <string name="ios_vision_unavailable_title">Modèle photo absent sur iOS</string>
     <string name="ios_vision_unavailable_body">Aucun modèle Core ML n’est intégré dans cette version. Utilisez la clé manuelle ou la clé des plantules, 100 % hors ligne.</string>

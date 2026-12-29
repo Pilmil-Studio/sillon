@@ -12,6 +12,7 @@ import fr.pilmil.sillon.model.StemOrScentTrait
 import fr.pilmil.sillon.model.TrueLeafTrait
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -53,10 +54,19 @@ class SeedlingGuideEngineTest {
     }
 
     @Test
-    fun genericCotyledonsFlagUncertainty() {
+    fun genericCotyledonsFlagUncertaintyOnlyWhenCriterionActiveAndBeforeKindFilter() {
+        val emptyFilter = SeedlingFilter()
+        assertFalse(engine.isUncertain(emptyFilter, engine.filter(emptyFilter)))
+
         val filter = SeedlingFilter(cotyledon = CotyledonShape.LANCEOLATE)
         val matches = engine.filter(filter)
         assertTrue(engine.isUncertain(filter, matches))
+
+        val cropOnlyFilter = SeedlingFilter(kind = SeedlingKind.CROP, cotyledon = CotyledonShape.LANCEOLATE)
+        assertTrue(
+            engine.isUncertain(cropOnlyFilter, engine.filter(cropOnlyFilter)),
+            "Le filtre Culture ne doit pas masquer l'alerte face aux adventices sosies",
+        )
 
         val rejected = SeedlingPhotoResult(
             profileId = SeedlingClassifierContract.REJECT_CLASS_ID,

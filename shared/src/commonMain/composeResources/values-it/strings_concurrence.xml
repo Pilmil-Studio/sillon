@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zona: %1$s</string>
     <string name="hardiness_none">Nessuna selezione</string>
     <string name="hardiness_zone_meta">Inverno: %1$s · Gelata: %2$s</string>
-    <string name="hardiness_estimated">Zona stimata: %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Data manuale</string>
     <string name="hardiness_apply_note">Scegliere una zona precompila la data, regolabile al giorno esatto.</string>
     <string name="hardiness_save_button">Applica</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">Nessuna azione prevista questa settimana.</string>
     <string name="weekly_empty_action">Pianifica</string>
     <string name="weekly_journal_toggle">Diario (%1$d)</string>
+    <string name="weekly_journal_expanded">Espanso</string>
+    <string name="weekly_journal_collapsed">Compresso</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
     <string name="weekly_journal_empty">Nessuna azione registrata questa settimana.</string>
     <string name="weekly_detail_sow_indoors">Semenzaio protetto · min %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Semina diretta · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Catalogo</string>
     <string name="placement_action_place">Posiziona</string>
     <string name="placement_placed_notice">%1$s posizionato in %2$s</string>
+    <string name="placement_replace_title">Sostituisci coltura</string>
+    <string name="placement_replace_body">Sostituire %1$s con %2$s in questa posizione?</string>
+    <string name="placement_replace_confirm">Sostituisci</string>
+    <string name="placement_save_failed">Impossibile salvare: file non modificato.</string>
 
     <!-- Estensione B: Piantina o infestante -->
     <string name="doctor_mode_disease">Malattia / parassita</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">I soli cotiledoni non bastano: attendi le prime due foglie vere prima di sarchiare.</string>
     <string name="seedling_confusion_label">Confusione frequente: %1$s</string>
     <string name="seedling_catalog_link">Scheda: %1$s · %2$d °C min · %3$d / riquadro</string>
-    <string name="seedling_model_note">Chiave offline pronta per un futuro modello TFLite (nessuna foto lascia il telefono).</string>
+    <string name="seedling_model_note">Chiave visiva offline: nessuna foto né dato lascia il dispositivo.</string>
     <string name="seedling_cot_rounded">Arrotondati</string>
     <string name="seedling_cot_lanceolate">Allungati</string>
     <string name="seedling_cot_kidney">Intaccati</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">Schema cotiledoni %1$s</string>
     <string name="seedling_close">Chiudi</string>
 
-    <!-- Ponte vision iOS -->
+    <!-- Ponte vision locale -->
+    <string name="vision_unavailable_label">ANALISI FOTO</string>
+    <string name="vision_unavailable_title">Modello foto non disponibile</string>
+    <string name="vision_unavailable_body">Nessun modello locale è integrato su questo dispositivo. Usa la chiave manuale o la guida piantine, 100 % offline.</string>
     <string name="ios_vision_label">ANALISI FOTO (IOS)</string>
     <string name="ios_vision_unavailable_title">Modello foto assente su iOS</string>
     <string name="ios_vision_unavailable_body">Nessun modello Core ML è incluso in questa versione. Usa la chiave manuale o la guida piantine, 100 % offline.</string>

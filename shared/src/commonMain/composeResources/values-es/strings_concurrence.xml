@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zona: %1$s</string>
     <string name="hardiness_none">Sin selección</string>
     <string name="hardiness_zone_meta">Invierno: %1$s · Helada: %2$s</string>
-    <string name="hardiness_estimated">Zona estimada: %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Fecha manual</string>
     <string name="hardiness_apply_note">Elegir una zona rellena la fecha, ajustable al día exacto.</string>
     <string name="hardiness_save_button">Aplicar</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">No hay tareas previstas esta semana.</string>
     <string name="weekly_empty_action">Planificar</string>
     <string name="weekly_journal_toggle">Diario (%1$d)</string>
+    <string name="weekly_journal_expanded">Desplegado</string>
+    <string name="weekly_journal_collapsed">Plegado</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
     <string name="weekly_journal_empty">No hay tareas completadas esta semana.</string>
     <string name="weekly_detail_sow_indoors">Semillero protegido · mín. %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Siembra directa · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Catálogo</string>
     <string name="placement_action_place">Colocar</string>
     <string name="placement_placed_notice">%1$s colocado en %2$s</string>
+    <string name="placement_replace_title">Reemplazar cultivo</string>
+    <string name="placement_replace_body">¿Reemplazar %1$s por %2$s en este cuadro?</string>
+    <string name="placement_replace_confirm">Reemplazar</string>
+    <string name="placement_save_failed">No se pudo guardar: archivo sin cambios.</string>
 
     <!-- Extensión B: Plántula o hierba -->
     <string name="doctor_mode_disease">Enfermedad / plaga</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">Los cotiledones solos no bastan: espera las dos hojas verdaderas antes de escardar.</string>
     <string name="seedling_confusion_label">Confusión frecuente: %1$s</string>
     <string name="seedling_catalog_link">Ficha: %1$s · %2$d °C mín. · %3$d / cuadro</string>
-    <string name="seedling_model_note">Clave sin conexión lista para un futuro modelo TFLite (ninguna foto sale del móvil).</string>
+    <string name="seedling_model_note">Clave visual sin conexión: ninguna foto ni dato sale del móvil.</string>
     <string name="seedling_cot_rounded">Redondeados</string>
     <string name="seedling_cot_lanceolate">Alargados</string>
     <string name="seedling_cot_kidney">Escotados</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">Esquema de cotiledones %1$s</string>
     <string name="seedling_close">Cerrar</string>
 
-    <!-- Puente visión iOS -->
+    <!-- Puente visión local -->
+    <string name="vision_unavailable_label">ANÁLISIS FOTO</string>
+    <string name="vision_unavailable_title">Modelo foto no disponible</string>
+    <string name="vision_unavailable_body">No hay ningún modelo local incluido en este dispositivo. Usa la clave manual o la guía de plántulas, 100 % sin conexión.</string>
     <string name="ios_vision_label">ANÁLISIS FOTO (IOS)</string>
     <string name="ios_vision_unavailable_title">Modelo foto ausente en iOS</string>
     <string name="ios_vision_unavailable_body">Esta versión no incluye modelo Core ML. Usa la clave manual o la guía de plántulas, 100 % sin conexión.</string>

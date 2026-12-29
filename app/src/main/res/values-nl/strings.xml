@@ -35,7 +35,7 @@
     <string name="toast_pilmil_import_failed">Onjuiste wachtwoordzin of ongeldig bestand.</string>
     <string name="toast_json_exported">Back-up geëxporteerd.</string>
     <string name="toast_json_export_failed">Schrijven mislukt: kies een andere map.</string>
-    <string name="toast_json_restored">Moestuin hersteld (%1$d percelen).</string>
+    <string name="toast_json_restored">Moestuin hersteld (%1$d percelen). De vorige blijft bewaard als reservekopie.</string>
     <string name="toast_json_import_failed">Importeren mislukt: controleer het bestand.</string>
     <string name="toast_csv_exported">CSV-bestand geëxporteerd.</string>
     <string name="toast_csv_export_failed">Schrijven mislukt: kies een andere map.</string>

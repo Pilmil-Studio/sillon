@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zone: %1$s</string>
     <string name="hardiness_none">Keine Auswahl</string>
     <string name="hardiness_zone_meta">Winter: %1$s · Frost: %2$s</string>
-    <string name="hardiness_estimated">Geschätzte Zone: %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Manuelles Datum</string>
     <string name="hardiness_apply_note">Die Zonenwahl füllt das Datum vor und bleibt taggenau anpassbar.</string>
     <string name="hardiness_save_button">Übernehmen</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">Diese Woche stehen keine Aufgaben an.</string>
     <string name="weekly_empty_action">Planen</string>
     <string name="weekly_journal_toggle">Protokoll (%1$d)</string>
+    <string name="weekly_journal_expanded">Ausgeklappt</string>
+    <string name="weekly_journal_collapsed">Eingeklappt</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
     <string name="weekly_journal_empty">Diese Woche wurde noch nichts erledigt.</string>
     <string name="weekly_detail_sow_indoors">Voranzucht · min %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Direktsaat · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Katalog</string>
     <string name="placement_action_place">Setzen</string>
     <string name="placement_placed_notice">%1$s in %2$s gesetzt</string>
+    <string name="placement_replace_title">Kultur ersetzen</string>
+    <string name="placement_replace_body">%1$s in diesem Feld durch %2$s ersetzen?</string>
+    <string name="placement_replace_confirm">Ersetzen</string>
+    <string name="placement_save_failed">Speichern nicht möglich: Datei unverändert.</string>
 
     <!-- Erweiterung B: Keimling oder Unkraut -->
     <string name="doctor_mode_disease">Krankheit / Schädling</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">Keimblätter allein genügen nicht: erst nach den ersten zwei Laubblättern jäten.</string>
     <string name="seedling_confusion_label">Häufige Verwechslung: %1$s</string>
     <string name="seedling_catalog_link">Profil: %1$s · %2$d °C min · %3$d / Feld</string>
-    <string name="seedling_model_note">Offline-Bestimmung bereit für ein künftiges TFLite-Modell (keine Fotos verlassen das Gerät).</string>
+    <string name="seedling_model_note">Offline-Bestimmung: Kein Foto und keine Daten verlassen Ihr Gerät.</string>
     <string name="seedling_cot_rounded">Rundlich</string>
     <string name="seedling_cot_lanceolate">Lanzettlich</string>
     <string name="seedling_cot_kidney">Eingekerbt</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">Keimblatt-Skizze: %1$s</string>
     <string name="seedling_close">Schließen</string>
 
-    <!-- iOS-Vision-Brücke -->
+    <!-- Lokale Vision-Brücke -->
+    <string name="vision_unavailable_label">FOTOANALYSE</string>
+    <string name="vision_unavailable_title">Fotomodell nicht verfügbar</string>
+    <string name="vision_unavailable_body">Auf diesem Gerät ist kein lokales Modell enthalten. Nutzen Sie den manuellen Schlüssel oder die Keimlingsbestimmung, 100 % offline.</string>
     <string name="ios_vision_label">FOTOANALYSE (IOS)</string>
     <string name="ios_vision_unavailable_title">Fotomodell unter iOS nicht enthalten</string>
     <string name="ios_vision_unavailable_body">In dieser Version ist kein Core-ML-Modell gebündelt. Nutzen Sie den manuellen Schlüssel oder die Keimlingsbestimmung, 100 % offline.</string>

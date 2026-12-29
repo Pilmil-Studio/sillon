@@ -5,6 +5,7 @@ import fr.pilmil.sillon.engine.PlacementCompanionVerdict
 import fr.pilmil.sillon.engine.SuccessionAndPlacementAdvisor
 import fr.pilmil.sillon.engine.SuccessionReason
 import fr.pilmil.sillon.model.BotanicalFamily
+import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.CropHistoryEntry
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.JournalStatus
@@ -124,5 +125,47 @@ class SuccessionAndPlacementAdvisorTest {
             report.recommendations.any { SuccessionReason.AFTER_NITROGEN_FIXER in it.reasons },
             "Une culture gourmande après légumineuse doit être recommandée",
         )
+    }
+
+    @Test
+    fun successionIncludesCurrentCropAndSameYearHistoryAndFiltersByClimate() {
+        val parcel = Parcel(
+            id = "p3",
+            name = "Planche Solanacées",
+            type = ParcelType.RAISED_BED_SQUARES,
+            rows = 2,
+            cols = 2,
+            slots = listOf(ParcelSlot(0, 0, "tomate")),
+        )
+        val sameYearHistory = listOf(
+            CropHistoryEntry("p3", 0, 1, 2026, BotanicalFamily.BRASSICACEAE, "chou_pomme"),
+        )
+
+        val onTomatoSlot = SuccessionAndPlacementAdvisor.suggestSuccessors(
+            parcel = parcel,
+            row = 0,
+            col = 0,
+            targetYear = 2026,
+            history = emptyList(),
+            limit = 40,
+            climate = Climate.TEMPERATE,
+        )
+        val tomatoIds = onTomatoSlot.recommendations.map { it.vegetable.id }
+        assertFalse("aubergine" in tomatoIds, "Aubergine doit être exclue après tomate en place")
+        assertFalse("poivron" in tomatoIds, "Poivron doit être exclu après tomate en place")
+        assertFalse("chouchou" in tomatoIds, "Culture tropicale exclue en climat tempéré")
+        assertFalse("igname" in tomatoIds, "Culture tropicale exclue en climat tempéré")
+
+        val onClearedBrassicaSlot = SuccessionAndPlacementAdvisor.suggestSuccessors(
+            parcel = parcel,
+            row = 0,
+            col = 1,
+            targetYear = 2026,
+            history = sameYearHistory,
+            limit = 40,
+            climate = Climate.TEMPERATE,
+        )
+        val brassicaIds = onClearedBrassicaSlot.recommendations.map { it.vegetable.id }
+        assertFalse("brocoli" in brassicaIds, "Brocoli doit être exclu après chou retiré dans l'année")
     }
 }

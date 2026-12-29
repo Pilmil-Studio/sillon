@@ -46,6 +46,10 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Verify no INTERNET permission in merged manifest
+        run: |
+          ! grep -q 'android.permission.INTERNET' app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:

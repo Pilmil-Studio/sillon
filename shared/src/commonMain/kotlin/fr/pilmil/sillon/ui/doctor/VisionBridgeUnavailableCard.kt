@@ -25,13 +25,14 @@ import fr.pilmil.sillon.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Message sobre affiché sur iOS (ou lorsqu'aucun modèle local n'est embarqué)
+ * Message sobre affiché lorsqu'aucun modèle local d'analyse photo n'est embarqué
  * invitant à utiliser la clé manuelle ou la clé des plantules, 100 % hors-ligne.
  */
 @Composable
 fun VisionBridgeUnavailableCard(
     onOpenKey: () -> Unit,
     modifier: Modifier = Modifier,
+    isIos: Boolean = true,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -48,7 +49,7 @@ fun VisionBridgeUnavailableCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = stringResource(Res.string.ios_vision_label),
+                text = stringResource(if (isIos) Res.string.ios_vision_label else Res.string.vision_unavailable_label),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
@@ -57,13 +58,17 @@ fun VisionBridgeUnavailableCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = stringResource(Res.string.ios_vision_unavailable_title),
+                text = stringResource(
+                    if (isIos) Res.string.ios_vision_unavailable_title else Res.string.vision_unavailable_title,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = stringResource(Res.string.ios_vision_unavailable_body),
+                text = stringResource(
+                    if (isIos) Res.string.ios_vision_unavailable_body else Res.string.vision_unavailable_body,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

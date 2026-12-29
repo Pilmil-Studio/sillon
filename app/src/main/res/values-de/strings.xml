@@ -35,7 +35,7 @@
     <string name="toast_pilmil_import_failed">Falsches Passwort oder ungültige Datei.</string>
     <string name="toast_json_exported">Sicherung exportiert.</string>
     <string name="toast_json_export_failed">Schreiben fehlgeschlagen: anderen Ordner wählen.</string>
-    <string name="toast_json_restored">Garten wiederhergestellt (%1$d Beete).</string>
+    <string name="toast_json_restored">Garten wiederhergestellt (%1$d Beete). Der vorherige bleibt als Sicherungskopie erhalten.</string>
     <string name="toast_json_import_failed">Import fehlgeschlagen: gewählte Datei prüfen.</string>
     <string name="toast_csv_exported">CSV-Datei exportiert.</string>
     <string name="toast_csv_export_failed">Schreiben fehlgeschlagen: anderen Ordner wählen.</string>

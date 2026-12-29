@@ -1,0 +1,85 @@
+package fr.pilmil.sillon
+
+import fr.pilmil.sillon.data.GardenCodec
+import fr.pilmil.sillon.data.GardenStore
+import fr.pilmil.sillon.data.GardenSyncBridge
+import fr.pilmil.sillon.data.PlatformGardenStorage
+import fr.pilmil.sillon.model.FrostDate
+import fr.pilmil.sillon.model.SeedLot
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class GardenSyncBridgeTest {
+    private class MemoryGardenStorage(var raw: String? = null) : PlatformGardenStorage {
+        override fun exists(): Boolean = raw != null
+
+        override fun readText(): String? = raw
+
+        override fun writeTextAtomic(content: String): Boolean {
+            raw = content
+            return true
+        }
+
+        override fun quarantineCorrupt() {
+            raw = null
+        }
+    }
+
+    @Test
+    fun reloadAndUpdateSlotPreservesConcurrentSeedLotAndFrostChanges() = runBlocking {
+        val disk = MemoryGardenStorage()
+        val mainStore = GardenStore(disk)
+        mainStore.load()
+        val staleStore = GardenStore(disk)
+        staleStore.load()
+
+        // Le store principal modifie la date de gelée et ajoute un lot de graines sur disque.
+        mainStore.updateFrostDate(4, 18)
+        val seedLot = SeedLot(
+            id = "lot_1",
+            vegetableId = "carotte",
+            harvestYear = 2025,
+            quantityNote = "2 sachets",
+        )
+        mainStore.addSeedLot(seedLot)
+
+        val firstParcelId = mainStore.load().let {
+            (it as fr.pilmil.sillon.data.GardenLoad.Ready).garden.parcels.first().id
+        }
+
+        // Le store obsolète place une culture via GardenSyncBridge : rien ne doit être écrasé.
+        val update = GardenSyncBridge.reloadAndUpdateSlot(staleStore, firstParcelId, 0, 0, "radis")
+        assertTrue(update.saved)
+        assertFalse(update.refused)
+
+        val onDisk = GardenCodec.decode(requireNotNull(disk.raw))
+        assertEquals(FrostDate(4, 18), onDisk.frostDate)
+        assertEquals(listOf("lot_1"), onDisk.seedLots.map { it.id })
+        assertEquals("radis", onDisk.parcels.first().getSlot(0, 0)?.vegetableId)
+    }
+
+    @Test
+    fun reloadAndUpdateSlotRefusesUnreadableOrNewerSchema() = runBlocking {
+        val unreadable = object : PlatformGardenStorage {
+            override fun exists(): Boolean = true
+
+            override fun readText(): String? = null
+
+            override fun writeTextAtomic(content: String): Boolean = error("ne doit pas écrire")
+
+            override fun quarantineCorrupt() = error("ne doit pas mettre en quarantaine")
+        }
+        val refusedUnreadable = GardenSyncBridge.reloadAndUpdateSlot(GardenStore(unreadable), "p1", 0, 0, "radis")
+        assertTrue(refusedUnreadable.refused)
+        assertFalse(refusedUnreadable.saved)
+
+        val newer = MemoryGardenStorage("""{"schemaVersion":99,"id":"g","name":"Future","frostDate":{"month":5,"day":1}}""")
+        val refusedNewer = GardenSyncBridge.reloadAndUpdateSlot(GardenStore(newer), "p1", 0, 0, "radis")
+        assertTrue(refusedNewer.refused)
+        assertFalse(refusedNewer.saved)
+        assertTrue(newer.raw!!.contains("\"schemaVersion\":99"))
+    }
+}

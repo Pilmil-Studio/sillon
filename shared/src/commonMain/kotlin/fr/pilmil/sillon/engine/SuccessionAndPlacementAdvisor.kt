@@ -2,6 +2,7 @@ package fr.pilmil.sillon.engine
 
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.model.BotanicalFamily
+import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.CropHistoryEntry
 import fr.pilmil.sillon.model.DiagnosticJournalEntry
 import fr.pilmil.sillon.model.EvidenceLevel
@@ -116,6 +117,36 @@ object SuccessionAndPlacementAdvisor {
         )
     }
 
+    internal fun effectiveHistoryForSlot(
+        parcel: Parcel,
+        row: Int,
+        col: Int,
+        targetYear: Int,
+        history: List<CropHistoryEntry>,
+        catalogMap: Map<String, Vegetable>,
+    ): List<CropHistoryEntry> {
+        val normalized = history.map { entry ->
+            if (entry.parcelId == parcel.id && entry.row == row && entry.col == col && entry.year == targetYear) {
+                entry.copy(year = targetYear - 1)
+            } else {
+                entry
+            }
+        }.toMutableList()
+
+        val currentVeg = parcel.getSlot(row, col)?.vegetableId?.let { catalogMap[it] }
+        if (currentVeg != null) {
+            normalized += CropHistoryEntry(
+                parcelId = parcel.id,
+                row = row,
+                col = col,
+                year = targetYear - 1,
+                family = currentVeg.family,
+                vegetableId = currentVeg.id,
+            )
+        }
+        return normalized
+    }
+
     fun evaluatePlacement(
         candidate: Vegetable,
         parcel: Parcel,
@@ -169,7 +200,8 @@ object SuccessionAndPlacementAdvisor {
         val rotationIssues = if (parcel.type.isContainerBased) {
             emptyList()
         } else {
-            rotationEngine.checkRotation(candidate, parcel.id, row, col, targetYear, history, journal)
+            val effectiveHistory = effectiveHistoryForSlot(parcel, row, col, targetYear, history, catalogMap)
+            rotationEngine.checkRotation(candidate, parcel.id, row, col, targetYear, effectiveHistory, journal)
                 .sortedBy {
                     when (it.severity) {
                         RotationSeverity.SOIL_DISEASE -> 0
@@ -206,10 +238,12 @@ object SuccessionAndPlacementAdvisor {
         journal: List<DiagnosticJournalEntry> = emptyList(),
         catalog: List<Vegetable> = VegetableCatalog.ALL_VEGETABLES,
         limit: Int = 5,
+        climate: Climate = Climate.TEMPERATE,
     ): SuccessionReport {
         val catalogMap = catalog.associateBy { it.id }
         val rotationEngine = RotationEngine(catalogMap)
-        val slotHistory = history.filter {
+        val effectiveHistory = effectiveHistoryForSlot(parcel, row, col, targetYear, history, catalogMap)
+        val slotHistory = effectiveHistory.filter {
             it.parcelId == parcel.id && it.row == row && it.col == col && it.year < targetYear
         }.sortedByDescending { it.year }
 
@@ -222,6 +256,7 @@ object SuccessionAndPlacementAdvisor {
         val recommendations = mutableListOf<SuccessionRecommendation>()
 
         for (candidate in catalog) {
+            if (climate !in candidate.climates) continue
             if (candidate.id == currentVegId) continue
             val feedback = evaluatePlacement(candidate, parcel, row, col, targetYear, history, journal, catalogMap)
             if (feedback.hasRotationConflict || feedback.hasSoilDiseaseWarning) {

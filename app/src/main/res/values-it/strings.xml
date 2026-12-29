@@ -36,7 +36,7 @@
     <string name="toast_pilmil_import_failed">Frase segreta errata o file non valido.</string>
     <string name="toast_json_exported">Backup esportato.</string>
     <string name="toast_json_export_failed">Scrittura non riuscita: scegli un’altra cartella.</string>
-    <string name="toast_json_restored">Orto ripristinato (%1$d aiuole).</string>
+    <string name="toast_json_restored">Orto ripristinato (%1$d aiuole). Il precedente resta salvato come copia di sicurezza.</string>
     <string name="toast_json_import_failed">Importazione non riuscita: verifica il file.</string>
     <string name="toast_csv_exported">File CSV esportato.</string>
     <string name="toast_csv_export_failed">Scrittura non riuscita: scegli un’altra cartella.</string>

@@ -14,7 +14,6 @@ import fr.pilmil.sillon.engine.GrowthStage
 import fr.pilmil.sillon.engine.RotationSeverity
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Climate
-import fr.pilmil.sillon.model.FrostDate
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
@@ -99,8 +98,10 @@ class MultilingualCoverageTest {
                 assertTrue(zone.localizedRegions(lang).isNotBlank(), "Région vide pour ${zone.code} ($lang)")
             }
         }
-        assertEquals("7a", HardinessZoneCatalog.estimateZoneForFrostDate(FrostDate(4, 24)).code)
-        assertEquals("9a", HardinessZoneCatalog.estimateZoneForFrostDate(FrostDate(3, 20)).code)
+        assertEquals("7a", HardinessZoneCatalog.byCode("7A")?.code)
+        assertEquals("5b", HardinessZoneCatalog.byCode("5b")?.code)
+        val frostDays = HardinessZoneCatalog.ALL.map { it.medianLastFrost.month * 31 + it.medianLastFrost.day }
+        assertEquals(frostDays.sortedDescending(), frostDays, "Les dates indicatives doivent progresser des zones froides aux douces")
 
         for (profile in SeedlingGuideCatalog.ALL) {
             for (lang in locales) {

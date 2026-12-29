@@ -28,7 +28,6 @@ import fr.pilmil.sillon.backup.CloudBackupConsent
 import fr.pilmil.sillon.data.GardenRepository
 import fr.pilmil.sillon.data.GardenSyncBridge
 import fr.pilmil.sillon.data.GardenValidationException
-import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.reminders.FollowUpReminders
 import fr.pilmil.sillon.reminders.SowingReminders
 import fr.pilmil.sillon.ui.SillonApp
@@ -115,7 +114,6 @@ class MainActivity : ComponentActivity() {
                     (getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true
                 }
                 val photoAvailable = remember { PhotoClassifier.isAvailable(this@MainActivity) }
-                var importedGarden by remember { mutableStateOf<Garden?>(null) }
                 val syncedGarden by GardenSyncBridge.externalUpdates.collectAsState()
                 var pendingPilmilPassphrase by remember { mutableStateOf<CharArray?>(null) }
 
@@ -167,7 +165,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             result.onSuccess { imported ->
-                                importedGarden = imported
+                                GardenSyncBridge.publish(imported)
                                 Toast.makeText(this@MainActivity, getString(R.string.toast_pilmil_restored), Toast.LENGTH_SHORT).show()
                             }.onFailure {
                                 Toast.makeText(this@MainActivity, getString(R.string.toast_pilmil_import_failed), Toast.LENGTH_LONG).show()
@@ -213,7 +211,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             result.onSuccess { imported ->
-                                importedGarden = imported
+                                GardenSyncBridge.publish(imported)
                                 Toast.makeText(
                                     this@MainActivity,
                                     getString(R.string.toast_json_restored, imported.parcels.size),
@@ -250,9 +248,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 SillonApp(
-                    externalGarden = importedGarden ?: syncedGarden,
+                    externalGarden = syncedGarden,
                     onGardenReplaced = {
-                        importedGarden = null
                         GardenSyncBridge.clear()
                     },
                     photoDiagnosisContent = { onOpenDisease, onOpenKey, plantFamily ->
@@ -261,7 +258,7 @@ class MainActivity : ComponentActivity() {
                                 if (photoAvailable) {
                                     PhotoDiagnosisCard(onOpenDisease = onOpenDisease, onOpenKey = onOpenKey, plantFamily = plantFamily)
                                 } else {
-                                    VisionBridgeUnavailableCard(onOpenKey = onOpenKey)
+                                    VisionBridgeUnavailableCard(onOpenKey = onOpenKey, isIos = false)
                                 }
                             },
                         )

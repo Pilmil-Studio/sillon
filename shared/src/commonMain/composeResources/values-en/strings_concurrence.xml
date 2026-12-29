@@ -5,7 +5,6 @@
     <string name="hardiness_picker_button">Zone: %1$s</string>
     <string name="hardiness_none">No zone selected</string>
     <string name="hardiness_zone_meta">Winter: %1$s · Frost: %2$s</string>
-    <string name="hardiness_estimated">Estimated zone: %1$s (%2$s)</string>
     <string name="hardiness_manual_label">Manual date</string>
     <string name="hardiness_apply_note">Choosing a zone pre-fills the date, adjustable to the exact day.</string>
     <string name="hardiness_save_button">Apply</string>
@@ -30,6 +29,9 @@
     <string name="weekly_empty_title">No tasks scheduled this week.</string>
     <string name="weekly_empty_action">Plan</string>
     <string name="weekly_journal_toggle">Log (%1$d)</string>
+    <string name="weekly_journal_expanded">Expanded</string>
+    <string name="weekly_journal_collapsed">Collapsed</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
     <string name="weekly_journal_empty">No tasks logged this week.</string>
     <string name="weekly_detail_sow_indoors">Start indoors · min %1$d °C</string>
     <string name="weekly_detail_sow_outdoors">Direct sow · %1$d cm</string>
@@ -84,6 +86,10 @@
     <string name="placement_search_label">Catalog</string>
     <string name="placement_action_place">Place</string>
     <string name="placement_placed_notice">%1$s placed in %2$s</string>
+    <string name="placement_replace_title">Replace crop</string>
+    <string name="placement_replace_body">Replace %1$s with %2$s in this slot?</string>
+    <string name="placement_replace_confirm">Replace</string>
+    <string name="placement_save_failed">Could not save: file left unchanged.</string>
 
     <!-- Extension B: Seedling or weed visual key -->
     <string name="doctor_mode_disease">Disease / pest</string>
@@ -102,7 +108,7 @@
     <string name="seedling_uncertain_note">Cotyledons alone are insufficient: wait for the first two true leaves before weeding.</string>
     <string name="seedling_confusion_label">Often confused with: %1$s</string>
     <string name="seedling_catalog_link">Sheet: %1$s · %2$d °C min · %3$d / sq</string>
-    <string name="seedling_model_note">Offline key ready for a future TFLite photo model (no photo leaves the device).</string>
+    <string name="seedling_model_note">Offline visual key: no photo or data leaves your device.</string>
     <string name="seedling_cot_rounded">Rounded</string>
     <string name="seedling_cot_lanceolate">Lanceolate</string>
     <string name="seedling_cot_kidney">Notched</string>
@@ -123,7 +129,10 @@
     <string name="seedling_cot_diagram_cd">%1$s cotyledon diagram</string>
     <string name="seedling_close">Close</string>
 
-    <!-- iOS vision bridge -->
+    <!-- Local vision bridge -->
+    <string name="vision_unavailable_label">PHOTO ANALYSIS</string>
+    <string name="vision_unavailable_title">Photo model unavailable</string>
+    <string name="vision_unavailable_body">No local model is bundled on this device. Use the manual key or the seedling key, 100% offline.</string>
     <string name="ios_vision_label">PHOTO ANALYSIS (IOS)</string>
     <string name="ios_vision_unavailable_title">Photo model not bundled on iOS</string>
     <string name="ios_vision_unavailable_body">No Core ML model is included in this build. Use the manual key or the seedling key, 100% offline.</string>

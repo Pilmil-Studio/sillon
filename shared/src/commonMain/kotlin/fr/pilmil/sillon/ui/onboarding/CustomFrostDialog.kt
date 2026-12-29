@@ -80,8 +80,14 @@ fun CustomFrostDialog(
                 month = month,
                 day = day,
                 selectedZoneCode = selectedZoneCode,
-                onMonthChange = { month = it },
-                onDayChange = { day = it },
+                onMonthChange = {
+                    selectedZoneCode = null
+                    month = it
+                },
+                onDayChange = {
+                    selectedZoneCode = null
+                    day = it
+                },
                 onSelectZone = { zone ->
                     selectedZoneCode = zone.code
                     month = zone.medianLastFrost.month
@@ -126,9 +132,6 @@ fun CustomFrostPanel(
     val monthNames = stringArrayResource(Res.array.month_names)
     val valid = FrostDate.isValid(month, day)
     val selectedZone = remember(selectedZoneCode) { selectedZoneCode?.let(HardinessZoneCatalog::byCode) }
-    val estimatedZone = remember(month, day, valid) {
-        if (valid) HardinessZoneCatalog.estimateZoneForFrostDate(FrostDate(month, day)) else null
-    }
     val haptics = LocalHapticFeedback.current
 
     Column(
@@ -239,19 +242,6 @@ fun CustomFrostPanel(
                 },
                 useMonospace = false,
                 modifier = Modifier.weight(1.3f),
-            )
-        }
-
-        if (estimatedZone != null) {
-            Text(
-                text = stringResource(
-                    Res.string.hardiness_estimated,
-                    estimatedZone.code,
-                    estimatedZone.winterMinRange,
-                ),
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
             )
         }
 

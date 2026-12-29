@@ -177,7 +177,7 @@ internal object SillonScreenshotFixtures {
                     initialRow = 2,
                     initialCol = 2,
                     initialCandidateId = "tomate",
-                    onPlaceVegetable = { _, _, _, _ -> },
+                    onPlaceVegetable = { _, _, _, _ -> true },
                 )
             }
         }

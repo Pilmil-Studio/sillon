@@ -73,6 +73,7 @@ data class WeeklyActionPlan(
 object WeeklyActionPlanner {
     private const val MAX_CATALOG_ITEMS_PER_CATEGORY = 4
     private const val MAX_MAINTENANCE_PER_KIND = 4
+    private const val MAX_HARVEST_ITEMS = 8
     private val SUPPORT_OR_EARTH_UP_IDS = setOf(
         "tomate",
         "tomate_cerise",
@@ -132,24 +133,27 @@ object WeeklyActionPlanner {
             )
         }
 
-        // 2. Récoltes actives dans les parcelles plantées.
-        frostEngine.getGardenHarvestTasks(garden, today, catalogById).forEach { task ->
-            val actionId = "harvest-slot:$key:${task.parcelId}:${task.row}:${task.col}:${task.vegetable.id}"
-            items += WeeklyActionItem(
-                id = actionId,
-                category = WeeklyActionCategory.HARVEST,
-                priority = if (task.daysRemainingInHarvest <= 5) WeeklyActionPriority.HIGH else WeeklyActionPriority.NORMAL,
-                vegetableId = task.vegetable.id,
-                parcelId = task.parcelId,
-                parcelName = task.parcelName,
-                row = task.row,
-                col = task.col,
-                detailKind = WeeklyDetailKind.HARVEST_SLOT,
-                detailValue = task.daysRemainingInHarvest.coerceAtLeast(0).toInt(),
-                dueDate = today,
-                done = actionId in completedIds,
-            )
-        }
+        // 2. Récoltes actives dans les parcelles plantées (bornées pour rester lisibles).
+        frostEngine.getGardenHarvestTasks(garden, today, catalogById)
+            .sortedBy { it.daysRemainingInHarvest }
+            .take(MAX_HARVEST_ITEMS)
+            .forEach { task ->
+                val actionId = "harvest-slot:$key:${task.parcelId}:${task.row}:${task.col}:${task.vegetable.id}"
+                items += WeeklyActionItem(
+                    id = actionId,
+                    category = WeeklyActionCategory.HARVEST,
+                    priority = if (task.daysRemainingInHarvest <= 5) WeeklyActionPriority.HIGH else WeeklyActionPriority.NORMAL,
+                    vegetableId = task.vegetable.id,
+                    parcelId = task.parcelId,
+                    parcelName = task.parcelName,
+                    row = task.row,
+                    col = task.col,
+                    detailKind = WeeklyDetailKind.HARVEST_SLOT,
+                    detailValue = task.daysRemainingInHarvest.coerceAtLeast(0).toInt(),
+                    dueDate = today,
+                    done = actionId in completedIds,
+                )
+            }
 
         // 3. Entretiens ciblés déduits des cases plantées (éclaircissage, tuteurage/buttage).
         var thinCount = 0
