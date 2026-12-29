@@ -42,7 +42,11 @@ object GardenSyncBridge {
         when (val file = store.read()) {
             is GardenFile.Found -> {
                 store.adopt(file.garden)
-                store.updateSlot(parcelId, row, col, vegetableId)
+                val update = store.updateSlot(parcelId, row, col, vegetableId)
+                if (update.saved && !update.refused) {
+                    publish(update.garden)
+                }
+                update
             }
             else -> GardenUpdate(
                 garden = Garden(id = "", name = "", frostDate = FrostDate(5, 1)),

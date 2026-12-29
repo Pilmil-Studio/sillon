@@ -222,7 +222,6 @@ fun DashboardScreen(
                     }
                     if (result.saved && !result.refused) {
                         localGarden = result.garden
-                        GardenSyncBridge.publish(result.garden)
                         true
                     } else {
                         false

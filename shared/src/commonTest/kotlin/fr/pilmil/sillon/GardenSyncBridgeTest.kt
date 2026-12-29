@@ -50,10 +50,14 @@ class GardenSyncBridgeTest {
             (it as fr.pilmil.sillon.data.GardenLoad.Ready).garden.parcels.first().id
         }
 
-        // Le store obsolète place une culture via GardenSyncBridge : rien ne doit être écrasé.
+        // Le store obsolète place une culture via GardenSyncBridge : rien ne doit être écrasé,
+        // et la publication vers SillonApp est faite sous le mutex même si la feuille se ferme.
+        GardenSyncBridge.clear()
         val update = GardenSyncBridge.reloadAndUpdateSlot(staleStore, firstParcelId, 0, 0, "radis")
         assertTrue(update.saved)
         assertFalse(update.refused)
+        assertEquals(update.garden, GardenSyncBridge.externalUpdates.value)
+        GardenSyncBridge.clear()
 
         val onDisk = GardenCodec.decode(requireNotNull(disk.raw))
         assertEquals(FrostDate(4, 18), onDisk.frostDate)
@@ -72,9 +76,11 @@ class GardenSyncBridgeTest {
 
             override fun quarantineCorrupt() = error("ne doit pas mettre en quarantaine")
         }
+        GardenSyncBridge.clear()
         val refusedUnreadable = GardenSyncBridge.reloadAndUpdateSlot(GardenStore(unreadable), "p1", 0, 0, "radis")
         assertTrue(refusedUnreadable.refused)
         assertFalse(refusedUnreadable.saved)
+        assertEquals(null, GardenSyncBridge.externalUpdates.value)
 
         val newer = MemoryGardenStorage("""{"schemaVersion":99,"id":"g","name":"Future","frostDate":{"month":5,"day":1}}""")
         val refusedNewer = GardenSyncBridge.reloadAndUpdateSlot(GardenStore(newer), "p1", 0, 0, "radis")
