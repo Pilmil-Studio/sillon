@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -118,7 +119,11 @@ internal fun PhotoDonationSection(photos: List<ByteArray>, candidates: List<Stri
             }
             return@Column
         }
-        Text(stringResource(Res.string.photo_don_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(Res.string.photo_don_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(stringResource(Res.string.photo_don_intro), style = MaterialTheme.typography.bodySmall)
         photos.forEachIndexed { index, bytes ->
             val image = remember(bytes) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
