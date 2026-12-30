@@ -159,9 +159,12 @@ Script reproductible : [`tools/ml/train_sillon.py`](../tools/ml/train_sillon.py)
 - Les facteurs 3 et 1,5 sont des choix éditoriaux, non étalonnés sur des données ; ils ne servent qu'à ordonner deux pistes
   proposées à l'utilisateur, qui garde les deux fiches.
 
-### 5.3 Piste : don de photos volontaire (non implémenté)
-À étudier, rien n'est codé. Après un diagnostic confirmé (« Ça va mieux » ou diagnostic validé), proposer une option explicite,
-désactivée par défaut, pour conserver la photo et l'envoyer soi-même : fichier exporté contenant la photo, la culture, le diagnostic
-confirmé et la date, sans position ni métadonnées EXIF, sans serveur. L'utilisateur choisit la licence (CC0 ou CC-BY) et consent
-explicitement. But : enrichir le jeu de terrain, surtout `mildiou`, `alternariose` et `sain`. Aujourd'hui la photo est analysée puis supprimée,
-et ne va jamais dans le journal.
+### 5.3 Don de photos volontaire (Android)
+
+Sous le résultat d'une analyse, « Don photo » ouvre un formulaire fermé par défaut. La personne confirme un des diagnostics affichés (ou « plante saine »), choisit CC0 ou CC-BY (un nom ou pseudonyme est alors demandé), coche son accord et enregistre elle-même un fichier zip. Rien n'est prérempli, et l'appli n'envoie rien.
+
+Le zip contient les vues analysées (`photo-1.jpg`, `photo-2.jpg`), réencodées en JPEG sRGB puis débarrassées des blocs APPn et commentaires (ni position ni EXIF), et `don.json` : `format` (`sillon-don-photo`), `version`, `photos`, `date`, `diagnostic`, `famille` (si l'analyse part d'une plantation), `culture` (saisie facultative), `licence` (`CC0-1.0` ou `CC-BY-4.0`), `auteur` (CC-BY seulement), `consentement`.
+
+La copie reste en mémoire tant que le résultat est affiché ; le fichier de cache est supprimé après analyse, comme avant. But : enrichir le jeu de terrain, surtout `mildiou`, `alternariose` et `sain`.
+
+Restent ouverts : le don après « Ça va mieux » (le journal ne garde aucune photo), le canal par lequel les fichiers sont reçus, l'import de ces zips dans `tools/ml`, et iOS.
