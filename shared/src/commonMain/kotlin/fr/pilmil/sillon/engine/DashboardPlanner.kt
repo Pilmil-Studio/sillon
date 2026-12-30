@@ -6,6 +6,8 @@ import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
+import fr.pilmil.sillon.model.SoilType
+import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.daysBetween
 import fr.pilmil.sillon.model.plusDays
 import kotlinx.datetime.LocalDate
@@ -130,16 +132,32 @@ object DashboardPlanner {
                 "Temps sec et chaud sans paillage : arrosez plus fréquemment au pied et paillez si possible pour garder l'humidité."
             }
             LocalWeather.RAINY -> "Temps pluvieux : suspendez l'arrosage en extérieur et surveillez le drainage (risque de mildiou sous paillis dense)."
+            LocalWeather.HEATWAVE -> "Canicule / restriction d'eau : arrosez uniquement au pied tôt le matin ou tard le soir, renforcez le paillage et ombrez les jeunes plants."
+        }
+        val soilPart = when (garden.soilType) {
+            SoilType.SANDY -> "Sol sableux : retient peu l'eau, fractionnez les arrosages et paillez généreusement."
+            SoilType.CLAY -> "Sol argileux : retient bien l'humidité, laissez ressuyer en surface avant d'arroser."
+            SoilType.LOAMY, null -> null
+        }
+        val systemPart = when (garden.wateringSystem) {
+            WateringSystem.MANUAL -> null
+            WateringSystem.DRIP -> "Goutte-à-goutte : arrosage ciblé au pied limitant les maladies foliaires."
+            WateringSystem.OLLA -> "Oyas : vérifiez le niveau d'eau tous les 3 à 5 jours plutôt que d'arroser en surface."
         }
         val mulchPart = if (garden.mulched && garden.localWeather == LocalWeather.NORMAL && garden.environment == GrowingEnvironment.OUTDOOR) {
             "Sol paillé : conserve l'humidité plus longtemps, espacez les arrosages et vérifiez sous le paillis avant d'arroser."
         } else {
             null
         }
-        return listOfNotNull(envNote, weatherPart, mulchPart).joinToString(" ").ifEmpty { null }
+        return listOfNotNull(envNote, weatherPart, soilPart, systemPart, mulchPart).joinToString(" ").ifEmpty { null }
     }
 
-    fun plan(garden: Garden, today: LocalDate, engine: FrostEngine = FrostEngine()): DashboardPlan {
+    fun plan(
+        garden: Garden,
+        today: LocalDate,
+        engine: FrostEngine = FrostEngine(),
+        enableStaggeredSowing: Boolean = false,
+    ): DashboardPlan {
         if (garden.environment == GrowingEnvironment.INDOOR) {
             val indoorTasks = engine.getIndoorYearRoundTasks(today, TOLERANCE_DAYS)
             val gardenHarvest = engine.getGardenHarvestTasks(garden, today)
@@ -156,12 +174,20 @@ object DashboardPlanner {
         }
 
         val frost = effectiveFrostDate(garden.activeFrostDate, garden.altitudeMeters, engine.climate)
-        val sowIndoors = engine.getSowIndoorsTasks(frost, today, TOLERANCE_DAYS)
-        val sowOutdoors = engine.getSowOutdoorsTasks(frost, today, TOLERANCE_DAYS)
-        val transplant = engine.getTransplantTasks(frost, today, TOLERANCE_DAYS)
+        val shelterShiftDays = garden.hasShelterWeeksGain.coerceIn(0, 6) * 7L
+        val effectiveTodayForSow = if (shelterShiftDays > 0L) today.plusDays(shelterShiftDays) else today
+        val sowIndoors = engine.getSowIndoorsTasks(frost, effectiveTodayForSow, TOLERANCE_DAYS)
+        val sowOutdoors = engine.getSowOutdoorsTasks(frost, effectiveTodayForSow, TOLERANCE_DAYS)
+        val transplant = engine.getTransplantTasks(frost, effectiveTodayForSow, TOLERANCE_DAYS)
         val harvest = engine.getEstimatedCatalogHarvestTasks(frost, today)
         val gardenHarvest = engine.getGardenHarvestTasks(garden, today)
         val nothing = sowIndoors.isEmpty() && sowOutdoors.isEmpty() && transplant.isEmpty() && harvest.isEmpty() && gardenHarvest.isEmpty()
+        val staggeredNote = if (enableStaggeredSowing && sowOutdoors.any { it.vegetable.staggeredSowingWeeks != null }) {
+            "Semis échelonnés actifs : pensez à ressemer radis ou laitues à couper toutes les 2 à 3 semaines."
+        } else {
+            null
+        }
+        val combinedWatering = listOfNotNull(wateringNoteFor(garden), staggeredNote).joinToString(" ").ifEmpty { null }
         return DashboardPlan(
             frost = frostStatus(frost, today),
             sowIndoors = sowIndoors,
@@ -170,7 +196,7 @@ object DashboardPlanner {
             harvest = harvest,
             gardenHarvest = gardenHarvest,
             nextWorkFrom = if (nothing) nextWorkDate(frost, today, engine) else null,
-            wateringReminderNote = wateringNoteFor(garden),
+            wateringReminderNote = combinedWatering,
             climate = engine.climate,
             altitudeNote = altitudeNoteFor(garden.altitudeMeters, engine.climate),
         )

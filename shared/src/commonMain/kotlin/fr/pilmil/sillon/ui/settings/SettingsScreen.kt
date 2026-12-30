@@ -60,11 +60,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.pilmil.sillon.engine.LightEstimator
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.ExperienceMode
 import fr.pilmil.sillon.model.Climate
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.model.LightSource
 import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.Orientation
+import fr.pilmil.sillon.model.SoilType
+import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.WindExposure
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.components.SillonBadge
@@ -121,6 +126,23 @@ fun SettingsScreen(
     onCloudBackupChange: (Boolean) -> Unit = {},
     smartViewfinderOn: Boolean = true,
     onSmartViewfinderChange: (Boolean) -> Unit = {},
+    experienceMode: ExperienceMode = ExperienceMode.ESSENTIAL,
+    onExperienceModeChange: (ExperienceMode) -> Unit = {},
+    enableSeedlingTrays: Boolean = false,
+    onEnableSeedlingTraysChange: (Boolean) -> Unit = {},
+    enableHarvestLog: Boolean = false,
+    onEnableHarvestLogChange: (Boolean) -> Unit = {},
+    enableStaggeredSowing: Boolean = false,
+    onEnableStaggeredSowingChange: (Boolean) -> Unit = {},
+    companionEvidenceFilter: CompanionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE,
+    onCompanionEvidenceFilterChange: (CompanionEvidenceFilter) -> Unit = {},
+    doctorEntryPreference: DoctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST,
+    onDoctorEntryPreferenceChange: (DoctorEntryPreference) -> Unit = {},
+    soilType: SoilType? = null,
+    wateringSystem: WateringSystem = WateringSystem.MANUAL,
+    hasShelterWeeksGain: Int = 0,
+    rotationYears: Int? = null,
+    onAgronomyChange: (SoilType?, WateringSystem, Int, Int?) -> Unit = { _, _, _, _ -> },
 ) {
     val monthNames = stringArrayResource(Res.array.month_names)
     var pilmilDialogMode by remember { mutableStateOf<String?>(null) }
@@ -846,6 +868,21 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            PersonalizationSection(
+                experienceMode, onExperienceModeChange,
+                enableSeedlingTrays, onEnableSeedlingTraysChange,
+                enableHarvestLog, onEnableHarvestLogChange,
+                enableStaggeredSowing, onEnableStaggeredSowingChange,
+                companionEvidenceFilter, onCompanionEvidenceFilterChange,
+                doctorEntryPreference, onDoctorEntryPreferenceChange,
+            )
+        }
+
+        item {
+            TerrainSection(soilType, wateringSystem, hasShelterWeeksGain, rotationYears, onAgronomyChange)
+        }
+
         // Section Philosophie & Mentions légales Pilmil Studio
         item {
             SillonCard(
@@ -914,5 +951,7 @@ private fun LightSource.labelRes(): StringResource = when (this) {
 private fun LocalWeather.labelRes(): StringResource = when (this) {
     LocalWeather.NORMAL -> Res.string.weather_normal
     LocalWeather.DRY_HOT -> Res.string.weather_dry_hot
+    LocalWeather.HEATWAVE -> Res.string.weather_heatwave
     LocalWeather.RAINY -> Res.string.weather_rainy
 }
+

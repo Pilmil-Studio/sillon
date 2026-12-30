@@ -1,5 +1,8 @@
 package fr.pilmil.sillon
 
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.ExperienceMode
 import fr.pilmil.sillon.data.FrenchFrostCatalog
 import fr.pilmil.sillon.data.SillonPrefs
 import fr.pilmil.sillon.engine.CompanionEngine
@@ -125,6 +128,12 @@ class EnginesAndCatalogEdgeCasesTest {
             override var sowingReminders = false
             override var smartViewfinderEnabled = false
             override var dashboardVisits = 0
+            override var experienceMode = ExperienceMode.ESSENTIAL
+            override var companionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE
+            override var doctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST
+            override var enableSeedlingTrays = false
+            override var enableHarvestLog = false
+            override var enableStaggeredSowing = false
         }
         assertNull(prefs.department)
         assertEquals(Climate.TEMPERATE, prefs.climate)

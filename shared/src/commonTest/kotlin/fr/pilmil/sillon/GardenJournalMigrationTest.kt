@@ -60,8 +60,8 @@ class GardenJournalMigrationTest {
     """.trimIndent()
 
     @Test
-    fun schemaVersionIsFour() {
-        assertEquals(4, GardenCodec.SCHEMA_VERSION)
+    fun schemaVersionIsFive() {
+        assertEquals(5, GardenCodec.SCHEMA_VERSION)
     }
 
     @Test
@@ -106,7 +106,7 @@ class GardenJournalMigrationTest {
     @Test
     fun theJournalSurvivesAWriteAndReadAndIsWrittenInCurrentVersion() {
         val written = GardenCodec.encode(garden(listOf(entry)))
-        assertTrue(written.contains("\"schemaVersion\": 4"))
+        assertTrue(written.contains("\"schemaVersion\": ${GardenCodec.SCHEMA_VERSION}"))
         assertEquals(listOf(entry), GardenCodec.decodeAndValidate(written, now).diagnosticJournal)
     }
 

@@ -1,9 +1,11 @@
 package fr.pilmil.sillon.engine
 
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.model.CompanionBenefitType
 import fr.pilmil.sillon.model.CompanionRelation
 import fr.pilmil.sillon.model.CompanionRiskType
+import fr.pilmil.sillon.model.EvidenceLevel
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.Vegetable
@@ -65,21 +67,28 @@ class CompanionEngine(
     /**
      * Évalue l'interaction agronomique entre deux légumes.
      */
-    fun evaluatePair(veg1: Vegetable, veg2: Vegetable): PairEvaluation {
+    fun evaluatePair(
+        veg1: Vegetable,
+        veg2: Vegetable,
+        evidenceFilter: CompanionEvidenceFilter = CompanionEvidenceFilter.ALL_WITH_BADGE,
+    ): PairEvaluation {
         val beneficial = mutableListOf<CompanionRelation>()
         val antagonistic = mutableListOf<CompanionRelation>()
+        val allowed: (CompanionRelation) -> Boolean = { rel ->
+            evidenceFilter != CompanionEvidenceFilter.SCIENTIFIC_ONLY || rel.evidence == EvidenceLevel.ETAYE
+        }
 
         // Relations définies de veg1 vers veg2
-        veg1.goodCompanions.filter { it.targetPlantId == veg2.id }.forEach { beneficial.add(it) }
-        veg1.badCompanions.filter { it.targetPlantId == veg2.id }.forEach { antagonistic.add(it) }
+        veg1.goodCompanions.filter { it.targetPlantId == veg2.id && allowed(it) }.forEach { beneficial.add(it) }
+        veg1.badCompanions.filter { it.targetPlantId == veg2.id && allowed(it) }.forEach { antagonistic.add(it) }
 
         // Relations réciproques définies de veg2 vers veg1
-        veg2.goodCompanions.filter { it.targetPlantId == veg1.id }.forEach { rel ->
+        veg2.goodCompanions.filter { it.targetPlantId == veg1.id && allowed(it) }.forEach { rel ->
             if (beneficial.none { it.targetPlantId == rel.targetPlantId && it.rationale == rel.rationale }) {
                 beneficial.add(rel)
             }
         }
-        veg2.badCompanions.filter { it.targetPlantId == veg1.id }.forEach { rel ->
+        veg2.badCompanions.filter { it.targetPlantId == veg1.id && allowed(it) }.forEach { rel ->
             if (antagonistic.none { it.targetPlantId == rel.targetPlantId && it.rationale == rel.rationale }) {
                 antagonistic.add(rel)
             }

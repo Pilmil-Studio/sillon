@@ -3,6 +3,7 @@ package fr.pilmil.sillon.engine
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Disease
+import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.PlantOrgan
 import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
@@ -221,14 +222,32 @@ class DiagnosticEngine(
         context: DiagnosticContext?,
         organ: PlantOrgan? = null,
         catalog: List<Disease> = diseases,
+        localWeather: LocalWeather = LocalWeather.NORMAL,
     ): RankedCauses {
         val byOrgan = if (organ == null) catalog else catalog.filter { organ in it.affectedOrgans }
         if (context == null) return RankedCauses(likely = byOrgan, others = emptyList())
         val (likely, others) = byOrgan.partition { isLikelyFor(it, context) }
         return RankedCauses(
-            likely = likely.sortedBy { if (context.family in it.targetFamilies) 0 else 1 },
+            likely = likely.sortedWith(
+                compareBy<Disease>(
+                    { if (context.family in it.targetFamilies) 0 else 1 },
+                    { weatherPriority(it.id, localWeather) },
+                ),
+            ),
             others = others,
         )
+    }
+
+    private fun weatherPriority(diseaseId: String, weather: LocalWeather): Int = when (weather) {
+        LocalWeather.RAINY -> when (diseaseId) {
+            "mildiou", "botrytis", "alternariose", "limaces" -> 0
+            else -> 1
+        }
+        LocalWeather.DRY_HOT, LocalWeather.HEATWAVE -> when (diseaseId) {
+            "oidium", "tetranyques", "manque_eau", "cul_noir" -> 0
+            else -> 1
+        }
+        LocalWeather.NORMAL -> 0
     }
 
     private fun isLikelyFor(disease: Disease, context: DiagnosticContext): Boolean {

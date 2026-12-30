@@ -50,6 +50,13 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Warning
+import fr.pilmil.sillon.data.ParcelTemplate
+import fr.pilmil.sillon.data.ParcelTemplates
+import fr.pilmil.sillon.ui.components.ToggleRow
+import fr.pilmil.sillon.model.HarvestLogEntry
+import fr.pilmil.sillon.model.SeedlingStage
+import fr.pilmil.sillon.model.SeedlingTray
+import fr.pilmil.sillon.model.nowEpochMillis
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
@@ -169,6 +176,13 @@ fun GardenScreen(
     onOpenSeedBank: () -> Unit = {},
     focus: GardenFocus? = null,
     onFocusConsumed: () -> Unit = {},
+    enableSeedlingTrays: Boolean = false,
+    enableHarvestLog: Boolean = false,
+    onAddParcelFromTemplate: (Parcel) -> Unit = {},
+    onTogglePerennial: (parcelId: String, isPerennial: Boolean) -> Unit = { _, _ -> },
+    onLogHarvest: (HarvestLogEntry) -> Unit = {},
+    onAddSeedlingTray: (SeedlingTray) -> Unit = {},
+    onUpdateSeedlingStage: (trayId: String, stage: SeedlingStage) -> Unit = { _, _ -> },
 ) {
     var localParcelIndex by rememberSaveable { mutableStateOf(0) }
     var selectedSlotCoord by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -545,6 +559,26 @@ fun GardenScreen(
             }
 
             item { NeighborhoodCard(activeParcel, vegetables) }
+
+            if (!activeParcel.type.isContainerBased) {
+                item {
+                    ToggleRow(stringResource(Res.string.season_perennial), activeParcel.isPerennial) {
+                        onTogglePerennial(activeParcel.id, it)
+                    }
+                }
+            }
+
+            if (enableSeedlingTrays) {
+                item {
+                    SeedlingTraysSection(garden.seedlingTrays, vegetables, today, onAddSeedlingTray, onUpdateSeedlingStage)
+                }
+            }
+
+            if (enableHarvestLog) {
+                item {
+                    HarvestSection(garden.harvestLog, activeParcel, vegetables, today, onLogHarvest)
+                }
+            }
         } else {
             item {
                 Text(
@@ -760,8 +794,24 @@ fun GardenScreen(
                 }
 
                 items(vegetables) { veg ->
-                    val rotationIssues = remember(veg.id, slotHistory, today.year, garden.diagnosticJournal) {
-                        rotationEngine.checkRotation(veg, activeParcel.id, row, col, today.year, slotHistory, garden.diagnosticJournal)
+                    val rotationIssues = remember(
+                        veg.id,
+                        slotHistory,
+                        today.year,
+                        garden.diagnosticJournal,
+                        activeParcel.isPerennial,
+                        garden.rotationYears,
+                    ) {
+                        rotationEngine.checkRotation(
+                            veg,
+                            activeParcel.id,
+                            row,
+                            col,
+                            today.year,
+                            if (activeParcel.isPerennial) emptyList() else slotHistory,
+                            garden.diagnosticJournal,
+                            garden.rotationYears,
+                        )
                             .sortedBy { if (it.severity == RotationSeverity.SOIL_DISEASE) 0 else 1 }
                     }
                     Surface(
@@ -877,6 +927,33 @@ fun GardenScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(Res.string.season_templates),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(ParcelTemplates.ALL) { template ->
+                            val templateName = stringResource(template.nameRes())
+                            Surface(
+                                modifier = Modifier.minimumInteractiveComponentSize().clickable {
+                                    onAddParcelFromTemplate(template.instantiate("parcel_${nowEpochMillis()}", templateName))
+                                    showAddParcelDialog = false
+                                },
+                                shape = RoundedCornerShape(4.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
+                            ) {
+                                Text(
+                                    text = templateName,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = stringResource(Res.string.garden_new_type),
                         style = MaterialTheme.typography.labelMedium,
@@ -1743,4 +1820,12 @@ private fun JournalEntryCard(
             }
         }
     }
+}
+
+
+private fun ParcelTemplate.nameRes() = when (id) {
+    ParcelTemplates.BEGINNER_SQUARE.id -> Res.string.season_template_beginner
+    ParcelTemplates.SALAD_AND_RADISH.id -> Res.string.season_template_salad
+    ParcelTemplates.BALCONY_HERBS.id -> Res.string.season_template_balcony
+    else -> Res.string.season_template_perennial
 }

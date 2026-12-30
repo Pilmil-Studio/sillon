@@ -52,4 +52,7 @@ data class Disease(
     val soilCarryover: SoilCarryover? = null,
     /** Vrai pour un mal qui ne touche que les semis et jeunes plants (fonte des semis). */
     val seedlingStageOnly: Boolean = false,
+    val pollinatorWarning: String? = null,
+    val preHarvestIntervalDays: Int? = null,
+    val sourceRef: String? = null,
 )

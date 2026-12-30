@@ -3,6 +3,7 @@ package fr.pilmil.sillon.data
 import fr.pilmil.sillon.engine.DiagnosticJournal
 import fr.pilmil.sillon.model.FrostDate
 import fr.pilmil.sillon.model.Garden
+import fr.pilmil.sillon.model.Parcel
 import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -29,13 +30,17 @@ object GardenCodec {
      * La version 2 ajoute `customFrostDate` et `useCustomFrost` (dates de gelée saisies hors France).
      * La version 3 ajoute `diagnosticJournal` (problèmes notés sur les plantes).
      * La version 4 ajoute `seedLots` (grainothèque) et `seedBearing` sur les cases.
+     * La version 5 ajoute la personnalisation terrain (`soilType`, `wateringSystem`, `hasShelterWeeksGain`,
+     * `rotationYears`, parcelles vivaces) et les suivis de saison (`seedlingTrays`, `harvestLog`).
      */
-    const val SCHEMA_VERSION = 4
+    const val SCHEMA_VERSION = 5
     const val MAX_JOURNAL_ENTRIES = 1000
     const val MAX_SEED_LOTS = 500
     const val MAX_SEED_VARIETY_CHARS = 120
     const val MAX_SEED_QTY_CHARS = 80
     const val MAX_SEED_NOTES_CHARS = 500
+    const val MAX_SEEDLING_TRAYS = 500
+    const val MAX_HARVEST_ENTRIES = 5000
     const val MAX_PARCELS = 100
     const val MAX_SIDE = 50
     const val MAX_FILE_CHARS = 5_000_000
@@ -81,7 +86,24 @@ object GardenCodec {
         val dated = if (from < 2) JsonObject(root - setOf("customFrostDate", "useCustomFrost")) else root
         val journaled = if (from < 3) JsonObject(dated - "diagnosticJournal") else dated
         val seeded = if (from < 4) stripV4Fields(journaled) else journaled
-        return renameLegacyVegetableIds(seeded) as JsonObject
+        val personalized = if (from < 5) stripV5Fields(seeded) else seeded
+        return renameLegacyVegetableIds(personalized) as JsonObject
+    }
+
+    private fun stripV5Fields(root: JsonObject): JsonObject {
+        val stripped = root - setOf(
+            "soilType",
+            "wateringSystem",
+            "hasShelterWeeksGain",
+            "rotationYears",
+            "seedlingTrays",
+            "harvestLog",
+        )
+        val parcels = stripped["parcels"] as? JsonArray ?: return JsonObject(stripped)
+        val cleaned = JsonArray(
+            parcels.map { parcel -> (parcel as? JsonObject)?.let { JsonObject(it - setOf("isPerennial", "note")) } ?: parcel },
+        )
+        return JsonObject(stripped + ("parcels" to cleaned))
     }
 
     private fun stripV4Fields(root: JsonObject): JsonObject {
@@ -144,6 +166,7 @@ object GardenCodec {
         }
         validateJournal(garden, ::refuse)
         validateSeedLots(garden, ::refuse)
+        validateSeasonData(garden, ::refuse)
         garden.parcels.forEach { parcel ->
             if (parcel.rows !in 1..MAX_SIDE || parcel.cols !in 1..MAX_SIDE) {
                 refuse("la parcelle « ${parcel.name} » doit avoir entre 1 et $MAX_SIDE lignes et colonnes (reçu : ${parcel.rows} × ${parcel.cols}).")
@@ -182,6 +205,19 @@ object GardenCodec {
         }
     }
 
+    private fun validateSeasonData(garden: Garden, refuse: (String) -> Nothing) {
+        if (garden.rotationYears != null && garden.rotationYears !in 3..5) refuse("durée de rotation invalide (${garden.rotationYears} ans).")
+        if (garden.hasShelterWeeksGain !in 0..6) refuse("gain d'abri invalide (${garden.hasShelterWeeksGain} semaines).")
+        if (garden.seedlingTrays.size > MAX_SEEDLING_TRAYS) refuse("plus de $MAX_SEEDLING_TRAYS terrines suivies.")
+        if (garden.harvestLog.size > MAX_HARVEST_ENTRIES) refuse("plus de $MAX_HARVEST_ENTRIES récoltes notées.")
+        garden.seedlingTrays.forEach { tray ->
+            if (VegetableCatalog.getById(tray.vegetableId) == null) refuse("plante inconnue « ${tray.vegetableId} » dans les terrines.")
+        }
+        garden.harvestLog.forEach { entry ->
+            if (VegetableCatalog.getById(entry.vegetableId) == null) refuse("plante inconnue « ${entry.vegetableId} » dans les récoltes.")
+        }
+    }
+
     private fun validateSeedLots(garden: Garden, refuse: (String) -> Nothing) {
         val lots = garden.seedLots
         if (lots.size > MAX_SEED_LOTS) refuse("plus de $MAX_SEED_LOTS lots dans la grainothèque.")
@@ -196,5 +232,34 @@ object GardenCodec {
                 if (rate !in 0..100) refuse("taux de germination invalide ($rate %) dans la grainothèque.")
             }
         }
+    }
+
+    /** Exporte une seule parcelle au format `.sillon-parcel.json` pour partage pair-à-pair. */
+    fun encodeParcel(parcel: Parcel): String {
+        val fields = json.encodeToJsonElement(Parcel.serializer(), parcel).jsonObject
+        val versioned = JsonObject(mapOf("parcelSchemaVersion" to JsonPrimitive(1)) + fields)
+        return json.encodeToString(JsonElement.serializer(), versioned)
+    }
+
+    /** Lit et valide une parcelle partagée au format `.sillon-parcel.json`. */
+    fun decodeAndValidateParcel(content: String): Parcel {
+        if (content.length > MAX_FILE_CHARS) throw GardenValidationException("Ce fichier est trop volumineux.")
+        val parcel = try {
+            val root = renameLegacyVegetableIds(json.parseToJsonElement(content).jsonObject) as JsonObject
+            json.decodeFromJsonElement(Parcel.serializer(), root)
+        } catch (e: Exception) {
+            throw GardenValidationException("Ce fichier ne contient pas une parcelle Sillon valide.")
+        }
+        if (parcel.rows !in 1..MAX_SIDE || parcel.cols !in 1..MAX_SIDE) {
+            throw GardenValidationException("Parcelle refusée : dimensions invalides (${parcel.rows} × ${parcel.cols}).")
+        }
+        parcel.slots.forEach { slot ->
+            slot.vegetableId?.let { id ->
+                if (VegetableCatalog.getById(id) == null) {
+                    throw GardenValidationException("Parcelle refusée : plante inconnue « $id ».")
+                }
+            }
+        }
+        return parcel
     }
 }

@@ -55,6 +55,9 @@ object DiseaseCatalog {
             years = 3,
             source = "Cornell Vegetable Program, Late Blight : rotation hors solanacées pendant 3 ans",
         ),
+        pollinatorWarning = "En cas de traitement au cuivre, pulvériser le soir hors présence d'abeilles et éviter les fleurs ouvertes.",
+        preHarvestIntervalDays = 5,
+        sourceRef = "docs/scientific-foundations.md §4.3 & cahier des charges AB cuivre",
     )
 
     val OIDIUM = Disease(
@@ -272,6 +275,7 @@ object DiseaseCatalog {
             families = listOf(BotanicalFamily.APIACEAE),
             source = "WSU Extension / Rutgers NJAES : rotation minimale de 3 ans hors Apiacées (pupes hivernant dans le sol)",
         ),
+        sourceRef = "Rutgers NJAES & USU Extension (Psila rosae)",
     )
 
     val TEIGNE_POIREAU = Disease(
@@ -468,6 +472,9 @@ object DiseaseCatalog {
             families = listOf(BotanicalFamily.FABACEAE, BotanicalFamily.CUCURBITACEAE),
             source = "UMass Extension / East-West Seed : 2 à 3 ans hors hôtes sensibles (valeur basse retenue : 2 ans)",
         ),
+        pollinatorWarning = "Ne pas pulvériser de cuivre pendant la floraison des haricots.",
+        preHarvestIntervalDays = 5,
+        sourceRef = "Cornell & UMass Extension (Colletotrichum)",
     )
 
     val ALTERNARIOSE = Disease(
@@ -717,6 +724,7 @@ object DiseaseCatalog {
             families = listOf(BotanicalFamily.BRASSICACEAE),
             source = "Cornell Vegetable Pathology (Clubroot) : rotation minimale de 7 ans hors Brassicacées (spores de repos très persistantes)",
         ),
+        sourceRef = "Cornell & UConn Extension (Plasmodiophora brassicae)",
     )
 
     val ALL_DISEASES: List<Disease> = listOf(

@@ -199,6 +199,7 @@ fun LocalWeather.localizedLabel(languageCode: String = currentLanguageCode()): S
         LocalWeather.NORMAL -> "Normal weather"
         LocalWeather.DRY_HOT -> "Dry and hot"
         LocalWeather.RAINY -> "Rainy / humid"
+        LocalWeather.HEATWAVE -> "Heatwave"
     }
 
 fun RotationSeverity.localizedLabel(languageCode: String = currentLanguageCode()): String =
@@ -231,3 +232,11 @@ fun SeedSavingProfile.localizedExtractionMethod(languageCode: String = currentLa
 
 fun SeedSavingProfile.localizedStorageTip(languageCode: String = currentLanguageCode()): String =
     if (!usesEnglishCatalog(languageCode)) storageTip else englishText()?.storageTip ?: storageTip
+
+fun Disease.localizedPollinatorWarning(languageCode: String = currentLanguageCode()): String? =
+    if (!usesEnglishCatalog(languageCode)) pollinatorWarning else POLLINATOR_WARNING_EN[id] ?: pollinatorWarning
+
+private val POLLINATOR_WARNING_EN = mapOf(
+    "mildiou" to "If you treat with copper, spray in the evening when bees are away and avoid open flowers.",
+    "anthracnose" to "Do not spray copper while beans are in flower.",
+)

@@ -1,5 +1,8 @@
 package fr.pilmil.sillon
 
+import fr.pilmil.sillon.model.WateringSystem
+import fr.pilmil.sillon.model.SoilType
+import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.data.GardenCodec
 import fr.pilmil.sillon.data.GardenLoad
 import fr.pilmil.sillon.data.GardenStore
@@ -369,5 +372,19 @@ class GardenStoreTest {
         val updated = store.updateSlot("inexistant", 0, 0, "tomate")
         assertTrue(updated.saved)
         assertEquals(initial.parcels, updated.garden.parcels)
+    }
+
+    @Test
+    fun soilCanBeUnsetAndPerennialToggleKeepsTheNote() {
+        val store = GardenStore(FakeGardenStorage())
+        store.addParcel(Parcel(id = "essai", name = "Essai", type = ParcelType.entries.first(), rows = 1, cols = 1, note = "fabriquée"))
+        store.updateAgronomySettings(SoilType.entries.first(), WateringSystem.entries.first(), 2, 4)
+        store.updateAgronomySettings(null, WateringSystem.entries.first(), 2, null)
+        store.setParcelPerennial("essai", true)
+
+        val garden = store.ready()
+        assertNull(garden.soilType)
+        assertNull(garden.rotationYears)
+        assertEquals("fabriquée", garden.parcels.first { it.id == "essai" }.note)
     }
 }

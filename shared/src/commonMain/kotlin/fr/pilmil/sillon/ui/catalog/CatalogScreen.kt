@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import fr.pilmil.sillon.ui.components.SelectPill
 import fr.pilmil.sillon.data.SeedSavingCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.data.localizedAdvice
@@ -71,7 +72,9 @@ import fr.pilmil.sillon.data.localizedStorageTip
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.PollinationType
 import fr.pilmil.sillon.model.SeedDifficulty
+import fr.pilmil.sillon.model.ToleranceLevel
 import fr.pilmil.sillon.model.Vegetable
+import fr.pilmil.sillon.model.WaterNeed
 import fr.pilmil.sillon.model.incomingBad
 import fr.pilmil.sillon.model.incomingGood
 import fr.pilmil.sillon.shared.resources.*
@@ -93,10 +96,20 @@ fun CatalogScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedFamily by remember { mutableStateOf<BotanicalFamily?>(null) }
     var onlyIndoorSuitable by remember { mutableStateOf(false) }
+    var onlyDroughtTolerant by remember { mutableStateOf(false) }
+    var onlyHeirloom by remember { mutableStateOf(false) }
     var onlyEasySeeds by remember { mutableStateOf(false) }
     var expandedVegetableId by remember { mutableStateOf<String?>(null) }
 
-    val filteredVegetables = remember(vegetables, searchQuery, selectedFamily, onlyIndoorSuitable, onlyEasySeeds) {
+    val filteredVegetables = remember(
+        vegetables,
+        searchQuery,
+        selectedFamily,
+        onlyIndoorSuitable,
+        onlyDroughtTolerant,
+        onlyHeirloom,
+        onlyEasySeeds,
+    ) {
         vegetables.filter { plant ->
             val matchesQuery = searchQuery.isBlank() ||
                     plant.name.contains(searchQuery, ignoreCase = true) ||
@@ -104,10 +117,12 @@ fun CatalogScreen(
                     plant.latinName.contains(searchQuery, ignoreCase = true)
             val matchesFamily = selectedFamily == null || plant.family == selectedFamily
             val matchesIndoor = !onlyIndoorSuitable || plant.indoorSuitable
+            val matchesDrought = !onlyDroughtTolerant || plant.droughtTolerance == ToleranceLevel.HIGH || plant.waterNeed == WaterNeed.LOW
+            val matchesHeirloom = !onlyHeirloom || plant.heirloomVarieties.isNotEmpty()
             val matchesEasySeeds = !onlyEasySeeds || SeedSavingCatalog.forVegetable(plant).let { profile ->
                 profile.pollination != PollinationType.VEGETATIVE && profile.difficulty == SeedDifficulty.FACILE
             }
-            matchesQuery && matchesFamily && matchesIndoor && matchesEasySeeds
+            matchesQuery && matchesFamily && matchesIndoor && matchesEasySeeds && matchesDrought && matchesHeirloom
         }
     }
 
@@ -200,72 +215,27 @@ fun CatalogScreen(
                 contentPadding = PaddingValues(horizontal = 2.dp),
             ) {
                 item {
-                    Surface(
-                        modifier = Modifier.clickable { onlyIndoorSuitable = !onlyIndoorSuitable },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (onlyIndoorSuitable) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (onlyIndoorSuitable) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.catalog_filter_indoor),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (onlyIndoorSuitable) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
-                            fontWeight = if (onlyIndoorSuitable) FontWeight.Bold else FontWeight.Normal,
-                        )
+                    SelectPill(stringResource(Res.string.catalog_filter_indoor), onlyIndoorSuitable, Role.Checkbox) {
+                        onlyIndoorSuitable = !onlyIndoorSuitable
                     }
                 }
                 item {
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .selectable(
-                                selected = onlyEasySeeds,
-                                role = Role.Checkbox,
-                                onClick = { onlyEasySeeds = !onlyEasySeeds },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = if (onlyEasySeeds) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                if (onlyEasySeeds) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
-                            ),
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.catalog_filter_easy_seeds),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (onlyEasySeeds) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
-                                fontWeight = if (onlyEasySeeds) FontWeight.Bold else FontWeight.Normal,
-                            )
-                        }
+                    SelectPill(stringResource(Res.string.catalog_filter_easy_seeds), onlyEasySeeds, Role.Checkbox) {
+                        onlyEasySeeds = !onlyEasySeeds
+                    }
+                }
+                item {
+                    SelectPill(stringResource(Res.string.catalog_filter_drought), onlyDroughtTolerant, Role.Checkbox) {
+                        onlyDroughtTolerant = !onlyDroughtTolerant
+                    }
+                }
+                item {
+                    SelectPill(stringResource(Res.string.catalog_filter_heirloom), onlyHeirloom, Role.Checkbox) {
+                        onlyHeirloom = !onlyHeirloom
                     }
                 }
                 items(families) { (family, label) ->
-                    val isSelected = selectedFamily == family
-                    Surface(
-                        modifier = Modifier.clickable { selectedFamily = family },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                        ),
-                    ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        )
-                    }
+                    SelectPill(label, selectedFamily == family, Role.RadioButton) { selectedFamily = family }
                 }
             }
         }
@@ -547,3 +517,4 @@ private fun VegetableCard(
 /** Nom affiché d'une plante cible, ou son identifiant lisible si elle n'est pas au catalogue. */
 private fun companionName(id: String): String =
     VegetableCatalog.getById(id)?.localizedName() ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+

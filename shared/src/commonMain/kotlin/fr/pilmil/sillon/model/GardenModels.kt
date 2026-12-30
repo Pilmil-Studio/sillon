@@ -95,6 +95,8 @@ data class Parcel(
     val cols: Int,
     val slots: List<ParcelSlot> = emptyList(),
     val containerVolumeLiters: Int? = null,
+    val isPerennial: Boolean = false,
+    val note: String? = null,
 ) {
     fun getSlot(row: Int, col: Int): ParcelSlot? =
         slots.find { it.row == row && it.col == col }
@@ -105,7 +107,60 @@ enum class LocalWeather(val frenchLabel: String) {
     NORMAL("Temps normal"),
     DRY_HOT("Sec et chaud"),
     RAINY("Pluvieux / humide"),
+    HEATWAVE("Canicule / restriction d'eau"),
 }
+
+@Serializable
+enum class SoilType(val frenchLabel: String) {
+    SANDY("Sableux (drainant, se réchauffe vite)"),
+    LOAMY("Limoneux / équilibré"),
+    CLAY("Argileux (retient l'eau, lent à réchauffer)"),
+}
+
+@Serializable
+enum class WateringSystem(val frenchLabel: String) {
+    MANUAL("Arrosoir / jet manuel"),
+    DRIP("Goutte-à-goutte"),
+    OLLA("Oyas / poterie enterrée"),
+}
+
+@Serializable
+enum class SeedlingStage(val frenchLabel: String) {
+    SOWN("Semé"),
+    EMERGED("Levé"),
+    READY_TO_TRANSPLANT("Prêt à repiquer"),
+    PLANTED_OUT("Planté au potager"),
+}
+
+@Serializable
+data class SeedlingTray(
+    val id: String,
+    val vegetableId: String,
+    val varietyName: String? = null,
+    val sownDateEpochDay: Long,
+    val stage: SeedlingStage = SeedlingStage.SOWN,
+    val expectedTransplantEpochDay: Long? = null,
+)
+
+@Serializable
+enum class HarvestRating(val frenchLabel: String) {
+    ABUNDANT("Abondante"),
+    OK("Correcte"),
+    POOR("Décevante"),
+}
+
+@Serializable
+data class HarvestLogEntry(
+    val id: String,
+    val parcelId: String,
+    val row: Int,
+    val col: Int,
+    val vegetableId: String,
+    val year: Int,
+    val dateEpochDay: Long,
+    val rating: HarvestRating,
+    val quantityNote: String? = null,
+)
 
 @Serializable
 data class Garden(
@@ -131,6 +186,13 @@ data class Garden(
     val seedLots: List<SeedLot> = emptyList(),
     val mulched: Boolean = false,
     val localWeather: LocalWeather = LocalWeather.NORMAL,
+    val soilType: SoilType? = null,
+    val wateringSystem: WateringSystem = WateringSystem.MANUAL,
+    val hasShelterWeeksGain: Int = 0,
+    /** Pause de rotation imposée ; null : celle de la famille botanique. */
+    val rotationYears: Int? = null,
+    val seedlingTrays: List<SeedlingTray> = emptyList(),
+    val harvestLog: List<HarvestLogEntry> = emptyList(),
 ) {
     /** La date qui ancre le calendrier : celle saisie si le mode « mes dates » est actif, sinon [frostDate]. */
     val activeFrostDate: FrostDate

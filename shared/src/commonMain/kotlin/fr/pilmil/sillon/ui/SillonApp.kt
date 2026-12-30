@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.pilmil.sillon.data.CompanionEvidenceFilter
+import fr.pilmil.sillon.model.EvidenceLevel
 import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.FrenchFrostCatalog
 import fr.pilmil.sillon.data.GardenLoad
@@ -123,6 +125,12 @@ fun SillonApp(
     var departmentCode by remember { mutableStateOf(prefs.departmentCode) }
     var remindersOn by remember { mutableStateOf(prefs.sowingReminders) }
     var smartViewfinderOn by remember { mutableStateOf(prefs.smartViewfinderEnabled) }
+    var experienceMode by remember { mutableStateOf(prefs.experienceMode) }
+    var companionEvidenceFilter by remember { mutableStateOf(prefs.companionEvidenceFilter) }
+    var doctorEntryPreference by remember { mutableStateOf(prefs.doctorEntryPreference) }
+    var enableSeedlingTrays by remember { mutableStateOf(prefs.enableSeedlingTrays) }
+    var enableHarvestLog by remember { mutableStateOf(prefs.enableHarvestLog) }
+    var enableStaggeredSowing by remember { mutableStateOf(prefs.enableStaggeredSowing) }
     var discoveryDismissed by remember { mutableStateOf(prefs.discoveryDismissed) }
     var visitedCatalog by remember { mutableStateOf(prefs.visitedCatalog) }
     var visitedDoctor by remember { mutableStateOf(prefs.visitedDoctor) }
@@ -273,6 +281,13 @@ fun SillonApp(
             onEnvironment = { env ->
                 update { store.updateEnvironment(environment = env) }
             },
+            onSelectExperienceMode = { mode ->
+                prefs.applyExperienceMode(mode)
+                experienceMode = prefs.experienceMode
+                enableSeedlingTrays = prefs.enableSeedlingTrays
+                enableHarvestLog = prefs.enableHarvestLog
+                enableStaggeredSowing = prefs.enableStaggeredSowing
+            },
             onFinish = { reminders ->
                 setReminders(reminders, garden)
                 prefs.onboarded = true
@@ -322,6 +337,18 @@ fun SillonApp(
 
     val diseases = DiseaseCatalog.ALL_DISEASES
     val vegetables = VegetableCatalog.ALL_VEGETABLES
+    val gardenVegetables = remember(vegetables, companionEvidenceFilter) {
+        if (companionEvidenceFilter == CompanionEvidenceFilter.ALL_WITH_BADGE) {
+            vegetables
+        } else {
+            vegetables.map { veg ->
+                veg.copy(
+                    goodCompanions = veg.goodCompanions.filter { it.evidence == EvidenceLevel.ETAYE },
+                    badCompanions = veg.badCompanions.filter { it.evidence == EvidenceLevel.ETAYE },
+                )
+            }
+        }
+    }
 
     if (showSeedBank) {
         SeedBankModalSheet(
@@ -363,12 +390,34 @@ fun SillonApp(
                     val hint3 = stringResource(Res.string.horizon_hint_days, 3)
                     val hint7 = stringResource(Res.string.horizon_hint_days, 7)
                     val hint15 = stringResource(Res.string.horizon_hint_days, 15)
-                    val horizons = remember(garden, today, frostEngine, horizonToday) {
+                    val horizons = remember(
+                        garden,
+                        today,
+                        frostEngine,
+                        horizonToday,
+                        enableStaggeredSowing,
+                    ) {
                         listOf(
-                            ForecastHorizon(horizonToday, horizonTodayHint, DashboardPlanner.plan(garden, today, frostEngine)),
-                            ForecastHorizon(horizonNextDays, hint3, DashboardPlanner.plan(garden, today.plusDays(3), frostEngine)),
-                            ForecastHorizon(horizonNextWeek, hint7, DashboardPlanner.plan(garden, today.plusDays(7), frostEngine)),
-                            ForecastHorizon(horizonUpcoming, hint15, DashboardPlanner.plan(garden, today.plusDays(15), frostEngine)),
+                            ForecastHorizon(
+                                horizonToday,
+                                horizonTodayHint,
+                                DashboardPlanner.plan(garden, today, frostEngine, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonNextDays,
+                                hint3,
+                                DashboardPlanner.plan(garden, today.plusDays(3), frostEngine, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonNextWeek,
+                                hint7,
+                                DashboardPlanner.plan(garden, today.plusDays(7), frostEngine, enableStaggeredSowing),
+                            ),
+                            ForecastHorizon(
+                                horizonUpcoming,
+                                hint15,
+                                DashboardPlanner.plan(garden, today.plusDays(15), frostEngine, enableStaggeredSowing),
+                            ),
                         )
                     }
                     val activeCropIds = remember(garden) {
@@ -453,7 +502,7 @@ fun SillonApp(
 
                 SillonScreen.GARDEN -> GardenScreen(
                     garden = garden,
-                    vegetables = vegetables,
+                    vegetables = gardenVegetables,
                     departmentCode = departmentCode,
                     viewMode = gardenViewMode,
                     onViewModeChange = { gardenViewModeName = it.name },
@@ -498,6 +547,23 @@ fun SillonApp(
                     onOpenSeedBank = { showSeedBank = true },
                     focus = gardenFocus,
                     onFocusConsumed = { gardenFocus = null },
+                    enableSeedlingTrays = enableSeedlingTrays,
+                    enableHarvestLog = enableHarvestLog,
+                    onAddParcelFromTemplate = { parcel ->
+                        update { store.addParcel(parcel) }
+                    },
+                    onTogglePerennial = { pId, perennial ->
+                        update { store.setParcelPerennial(pId, perennial) }
+                    },
+                    onLogHarvest = { entry ->
+                        update { store.addHarvestEntry(entry) }
+                    },
+                    onAddSeedlingTray = { tray ->
+                        update { store.addSeedlingTray(tray) }
+                    },
+                    onUpdateSeedlingStage = { trayId, stage ->
+                        update { store.updateSeedlingTrayStage(trayId, stage) }
+                    },
                 )
 
                 SillonScreen.CATALOG -> CatalogScreen(
@@ -515,6 +581,8 @@ fun SillonApp(
                         update { store.setJournalFollowUp(entryId, days) }
                         if (days != null) followUpPermissionRequester()
                     },
+                    localWeather = garden.localWeather,
+                    entryPreference = doctorEntryPreference,
                 )
 
                 SillonScreen.SETTINGS -> SettingsScreen(
@@ -566,6 +634,46 @@ fun SillonApp(
                     onSmartViewfinderChange = { on ->
                         prefs.smartViewfinderEnabled = on
                         smartViewfinderOn = on
+                    },
+                    experienceMode = experienceMode,
+                    onExperienceModeChange = { mode ->
+                        prefs.applyExperienceMode(mode)
+                        experienceMode = prefs.experienceMode
+                        enableSeedlingTrays = prefs.enableSeedlingTrays
+                        enableHarvestLog = prefs.enableHarvestLog
+                        enableStaggeredSowing = prefs.enableStaggeredSowing
+                    },
+                    enableSeedlingTrays = enableSeedlingTrays,
+                    onEnableSeedlingTraysChange = { on ->
+                        prefs.enableSeedlingTrays = on
+                        enableSeedlingTrays = on
+                    },
+                    enableHarvestLog = enableHarvestLog,
+                    onEnableHarvestLogChange = { on ->
+                        prefs.enableHarvestLog = on
+                        enableHarvestLog = on
+                    },
+                    enableStaggeredSowing = enableStaggeredSowing,
+                    onEnableStaggeredSowingChange = { on ->
+                        prefs.enableStaggeredSowing = on
+                        enableStaggeredSowing = on
+                    },
+                    companionEvidenceFilter = companionEvidenceFilter,
+                    onCompanionEvidenceFilterChange = { f ->
+                        prefs.companionEvidenceFilter = f
+                        companionEvidenceFilter = f
+                    },
+                    doctorEntryPreference = doctorEntryPreference,
+                    onDoctorEntryPreferenceChange = { p ->
+                        prefs.doctorEntryPreference = p
+                        doctorEntryPreference = p
+                    },
+                    soilType = garden.soilType,
+                    wateringSystem = garden.wateringSystem,
+                    hasShelterWeeksGain = garden.hasShelterWeeksGain,
+                    rotationYears = garden.rotationYears,
+                    onAgronomyChange = { soil, watering, shelter, rot ->
+                        update { store.updateAgronomySettings(soil, watering, shelter, rot) }
                     },
                     onExportJson = { onExportJson?.invoke(garden) },
                     onImportJson = {

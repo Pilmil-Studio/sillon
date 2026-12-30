@@ -62,11 +62,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.pilmil.sillon.data.DoctorEntryPreference
+import fr.pilmil.sillon.data.localizedPollinatorWarning
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticEngine
 import fr.pilmil.sillon.engine.Season
 import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.Disease
+import fr.pilmil.sillon.model.LocalWeather
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.PlantOrgan
 import fr.pilmil.sillon.shared.resources.*
@@ -95,6 +98,8 @@ fun DoctorScreen(
     onNoteDone: (entryId: String) -> Unit = { onBackToGarden() },
     onNoteProblem: (JournalDraft) -> Unit = {},
     onFollowUp: (entryId: String, days: Int?) -> Unit = { _, _ -> },
+    localWeather: LocalWeather = LocalWeather.NORMAL,
+    entryPreference: DoctorEntryPreference = DoctorEntryPreference.PHOTO_FIRST,
 ) {
     var selectedOrgan by remember { mutableStateOf<PlantOrgan?>(null) }
     var selectedDiseaseId by remember { mutableStateOf<String?>(null) }
@@ -104,8 +109,8 @@ fun DoctorScreen(
     // Cause en cours de notation (null : aucune fenêtre ouverte).
     var noting by remember { mutableStateOf<NoteTarget?>(null) }
 
-    val ranked = remember(diseases, selectedOrgan, context) {
-        DiagnosticEngine(diseases).rankCauses(context, selectedOrgan, diseases)
+    val ranked = remember(diseases, selectedOrgan, context, localWeather) {
+        DiagnosticEngine(diseases).rankCauses(context, selectedOrgan, diseases, localWeather)
     }
     val others = if (showOthers) ranked.others else emptyList()
 
@@ -124,6 +129,13 @@ fun DoctorScreen(
     // En-tête, carte photo, sélecteur d'organe et titre : éléments qui précèdent la liste des causes.
     val keyStartIndex = contextItems + 1 + photoItems
     val listOffset = keyStartIndex + 2
+    // Préférence « clé d'abord » : on ouvre directement sur le choix de l'organe.
+    LaunchedEffect(Unit) {
+        if (entryPreference == DoctorEntryPreference.KEY_FIRST && context == null) {
+            manualKeyOpened = true
+            listState.scrollToItem(keyStartIndex)
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -548,6 +560,22 @@ private fun DiseaseCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp,
+                            )
+                        }
+                    }
+
+                    // Garde-fous sécurité & traçabilité
+                    val pollinator = disease.localizedPollinatorWarning()?.let { stringResource(Res.string.safety_pollinators, it) }
+                    val preHarvest = disease.preHarvestIntervalDays?.let { stringResource(Res.string.safety_pre_harvest, it) }
+                    val sourceLine = disease.sourceRef?.let { stringResource(Res.string.safety_source, it) }
+                    val safetyNotes = listOfNotNull(pollinator, preHarvest, sourceLine)
+                    if (safetyNotes.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        safetyNotes.forEach { note ->
+                            Text(
+                                text = note,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

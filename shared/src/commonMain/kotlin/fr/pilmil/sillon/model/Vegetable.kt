@@ -26,6 +26,13 @@ enum class SunExposure(val frenchLabel: String) {
     SHADE("Ombre"),
 }
 
+@Serializable
+enum class ToleranceLevel(val frenchLabel: String) {
+    LOW("Faible"),
+    MEDIUM("Moyenne"),
+    HIGH("Élevée"),
+}
+
 object IntRangeSerializer : KSerializer<IntRange> {
     override val descriptor: SerialDescriptor = buildClassSerialDescriptor("IntRange") {
         element<Int>("start")
@@ -87,6 +94,10 @@ data class Vegetable(
     val climates: Set<Climate> = setOf(Climate.TEMPERATE),
     val indicative: Boolean = false,
     val heirloomVarieties: List<String> = emptyList(),
+    val droughtTolerance: ToleranceLevel? = null,
+    val heatTolerance: ToleranceLevel? = null,
+    /** Intervalle de semis échelonnés en semaines (ex. 2 ou 3 semaines pour radis/laitues à couper). */
+    val staggeredSowingWeeks: Int? = null,
 ) {
     val daysToEmergeMin: Int get() = daysToEmerge.first
     val daysToEmergeMax: Int get() = daysToEmerge.last
