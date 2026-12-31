@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Winterhärtezonen und eigenes Frostdatum -->
+    <string name="hardiness_section_label">Winterhärtezone (außerhalb Frankreichs)</string>
+    <string name="hardiness_picker_button">Zone: %1$s</string>
+    <string name="hardiness_none">Keine Auswahl</string>
+    <string name="hardiness_zone_meta">Winter: %1$s · Frost: %2$s</string>
+    <string name="hardiness_manual_label">Manuelles Datum</string>
+    <string name="hardiness_apply_note">Die Zonenwahl füllt das Datum vor und bleibt taggenau anpassbar.</string>
+    <string name="hardiness_save_button">Übernehmen</string>
+
+    <!-- Wöchentlicher Gartenplan -->
+    <string name="weekly_title">Diese Woche im Garten</string>
+    <string name="weekly_section_label">WOCHENPLAN</string>
+    <string name="weekly_progress_label">%1$d / %2$d erledigt</string>
+    <string name="weekly_filter_all">Alle</string>
+    <string name="weekly_filter_sow">Aussaat</string>
+    <string name="weekly_filter_care">Pflege</string>
+    <string name="weekly_filter_harvest">Ernte</string>
+    <string name="weekly_cat_sow_indoors">Voranzucht</string>
+    <string name="weekly_cat_sow_outdoors">Direktsaat</string>
+    <string name="weekly_cat_transplant">Pflanzen</string>
+    <string name="weekly_cat_maintenance">Pflege</string>
+    <string name="weekly_cat_harvest">Ernte</string>
+    <string name="weekly_mark_done">Erledigt</string>
+    <string name="weekly_mark_undo">Zurück</string>
+    <string name="weekly_state_done">Erledigt</string>
+    <string name="weekly_state_todo">Offen</string>
+    <string name="weekly_empty_title">Diese Woche stehen keine Aufgaben an.</string>
+    <string name="weekly_empty_action">Planen</string>
+    <string name="weekly_journal_toggle">Protokoll (%1$d)</string>
+    <string name="weekly_journal_expanded">Ausgeklappt</string>
+    <string name="weekly_journal_collapsed">Eingeklappt</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
+    <string name="weekly_journal_empty">Diese Woche wurde noch nichts erledigt.</string>
+    <string name="weekly_detail_sow_indoors">Voranzucht · min %1$d °C</string>
+    <string name="weekly_detail_sow_outdoors">Direktsaat · %1$d cm</string>
+    <string name="weekly_detail_transplant">Auspflanzen · %1$d / 30×30 cm</string>
+    <string name="weekly_detail_harvest_slot">Ernte läuft · noch %1$d T.</string>
+    <string name="weekly_detail_harvest_season">Erntefenster offen</string>
+    <string name="weekly_detail_thin">Jungpflanzen vereinzeln</string>
+    <string name="weekly_detail_support">Reihe stützen oder anhäufeln</string>
+    <string name="weekly_detail_moisture_dry">Bodenfeuchte in 5 cm prüfen</string>
+    <string name="weekly_detail_moisture_rain">Wasserabzug prüfen</string>
+    <string name="weekly_detail_followup">Notiertes Problem prüfen</string>
+    <string name="weekly_detail_maintenance_label">Saisonpflege</string>
+    <string name="weekly_progress_cd">Wochenfortschritt: %1$d von %2$d Aufgaben erledigt</string>
+
+    <!-- Feldwerkzeuge auf der Startseite -->
+    <string name="dashboard_tools_label">WERKZEUGE</string>
+    <string name="dashboard_tools_planner">Planen</string>
+    <string name="dashboard_tools_seedlings">Keimlinge</string>
+
+    <!-- Fruchtfolge, Mischkultur & Abstand -->
+    <string name="placement_title">Beetfeld planen</string>
+    <string name="placement_close">Schließen</string>
+    <string name="placement_parcel_label">BEET</string>
+    <string name="placement_grid_label">FELD</string>
+    <string name="placement_cell_cd">%1$s, Reihe %2$d Spalte %3$d</string>
+    <string name="placement_cell_empty">Frei</string>
+    <string name="placement_succession_label">EMPFOHLENE FOLGEKULTUREN</string>
+    <string name="placement_succession_empty">Keine passende Kultur für dieses Feld gefunden.</string>
+    <string name="placement_succession_excluded">%1$d Kulturen ausgeschlossen (Fruchtfolge oder Boden)</string>
+    <string name="placement_reason_nitrogen">Nach Leguminose</string>
+    <string name="placement_reason_family">Gute Fruchtfolge</string>
+    <string name="placement_reason_companion">Guter Nachbar</string>
+    <string name="placement_reason_container">Für Topf geeignet</string>
+    <string name="placement_reason_rotation_clear">Pause eingehalten</string>
+    <string name="placement_preview_label">VORSCHAU BEIM SETZEN</string>
+    <string name="placement_verdict_good">Günstig</string>
+    <string name="placement_verdict_avoid">Meiden</string>
+    <string name="placement_verdict_neutral">Neutral</string>
+    <string name="placement_neighbor_good">%1$s (%2$s) · günstig</string>
+    <string name="placement_neighbor_avoid">%1$s (%2$s) · meiden</string>
+    <string name="placement_adj_ortho">direkt</string>
+    <string name="placement_adj_diag">diagonal</string>
+    <string name="placement_rotation_soil_alert">Bodenkrankheit: meiden bis %1$d</string>
+    <string name="placement_rotation_conflict">Fruchtfolgekonflikt: gleiche Familie (%1$d J. Pause)</string>
+    <string name="placement_rotation_exhaustion">Zwei Starkzehrer nacheinander</string>
+    <string name="placement_spacing_label">ABSTAND 30 × 30 CM</string>
+    <string name="placement_spacing_density">%1$d / Feld</string>
+    <string name="placement_spacing_row">Reihe: %1$d cm</string>
+    <string name="placement_spacing_between">Reihenabstand: %1$d cm</string>
+    <string name="placement_spacing_multi">%1$d benachbarte Felder vorsehen</string>
+    <string name="placement_spacing_cd">Pflanzraster %1$d Pflanzen je 30×30 cm, %2$d cm in der Reihe und %3$d cm zwischen Reihen</string>
+    <string name="placement_search_label">Katalog</string>
+    <string name="placement_action_place">Setzen</string>
+    <string name="placement_placed_notice">%1$s in %2$s gesetzt</string>
+    <string name="placement_replace_title">Kultur ersetzen</string>
+    <string name="placement_replace_body">%1$s in diesem Feld durch %2$s ersetzen?</string>
+    <string name="placement_replace_confirm">Ersetzen</string>
+    <string name="placement_save_failed">Speichern nicht möglich: Datei unverändert.</string>
+
+    <!-- Erweiterung B: Keimling oder Unkraut -->
+    <string name="doctor_mode_disease">Krankheit / Schädling</string>
+    <string name="doctor_mode_seedling">Keimling / Unkraut</string>
+    <string name="seedling_title">Keimling oder Unkraut</string>
+    <string name="seedling_kind_all">Alle</string>
+    <string name="seedling_kind_crop">Kultur</string>
+    <string name="seedling_kind_weed">Unkraut</string>
+    <string name="seedling_cotyledon_label">KEIMBLÄTTER</string>
+    <string name="seedling_true_leaf_label">ERSTE ZWEI LAUBBLÄTTER</string>
+    <string name="seedling_stem_label">STIEL ODER DUFT</string>
+    <string name="seedling_search_label">Keimling suchen</string>
+    <string name="seedling_reset">Zurücksetzen</string>
+    <string name="seedling_results_label">TREFFER (%1$d)</string>
+    <string name="seedling_empty">Kein Keimling passt zu diesen Merkmalen.</string>
+    <string name="seedling_uncertain_note">Keimblätter allein genügen nicht: erst nach den ersten zwei Laubblättern jäten.</string>
+    <string name="seedling_confusion_label">Häufige Verwechslung: %1$s</string>
+    <string name="seedling_catalog_link">Profil: %1$s · %2$d °C min · %3$d / Feld</string>
+    <string name="seedling_model_note">Offline-Bestimmung: Kein Foto und keine Daten verlassen Ihr Gerät.</string>
+    <string name="seedling_cot_rounded">Rundlich</string>
+    <string name="seedling_cot_lanceolate">Lanzettlich</string>
+    <string name="seedling_cot_kidney">Eingekerbt</string>
+    <string name="seedling_cot_heart">Herzförmig</string>
+    <string name="seedling_cot_linear">Fadenförmig</string>
+    <string name="seedling_cot_single_blade">Einzelblatt</string>
+    <string name="seedling_leaf_entire">Glatt</string>
+    <string name="seedling_leaf_serrated">Gezähnt</string>
+    <string name="seedling_leaf_lobed">Gelappt</string>
+    <string name="seedling_leaf_feathery">Gefiedert</string>
+    <string name="seedling_leaf_linear">Linealisch</string>
+    <string name="seedling_leaf_hairy">Behaart</string>
+    <string name="seedling_stem_neutral">Neutral</string>
+    <string name="seedling_stem_reddish">Rötlich</string>
+    <string name="seedling_stem_aromatic">Aromatisch</string>
+    <string name="seedling_stem_milky">Milchsaft</string>
+    <string name="seedling_stem_hairy">Behaart</string>
+    <string name="seedling_cot_diagram_cd">Keimblatt-Skizze: %1$s</string>
+    <string name="seedling_close">Schließen</string>
+
+    <!-- Lokale Vision-Brücke -->
+    <string name="vision_unavailable_label">FOTOANALYSE</string>
+    <string name="vision_unavailable_title">Fotomodell nicht verfügbar</string>
+    <string name="vision_unavailable_body">Auf diesem Gerät ist kein lokales Modell enthalten. Nutzen Sie den manuellen Schlüssel oder die Keimlingsbestimmung, 100 % offline.</string>
+    <string name="ios_vision_label">FOTOANALYSE (IOS)</string>
+    <string name="ios_vision_unavailable_title">Fotomodell unter iOS nicht enthalten</string>
+    <string name="ios_vision_unavailable_body">In dieser Version ist kein Core-ML-Modell gebündelt. Nutzen Sie den manuellen Schlüssel oder die Keimlingsbestimmung, 100 % offline.</string>
+    <string name="ios_vision_open_key">Bestimmung</string>
+</resources>

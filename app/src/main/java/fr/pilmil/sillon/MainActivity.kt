@@ -16,6 +16,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,12 +26,14 @@ import androidx.lifecycle.lifecycleScope
 import fr.pilmil.sillon.backup.BackupPolicy
 import fr.pilmil.sillon.backup.CloudBackupConsent
 import fr.pilmil.sillon.data.GardenRepository
+import fr.pilmil.sillon.data.GardenSyncBridge
 import fr.pilmil.sillon.data.GardenValidationException
-import fr.pilmil.sillon.model.Garden
 import fr.pilmil.sillon.reminders.FollowUpReminders
 import fr.pilmil.sillon.reminders.SowingReminders
 import fr.pilmil.sillon.ui.SillonApp
+import fr.pilmil.sillon.ui.doctor.DoctorModeSwitcher
 import fr.pilmil.sillon.ui.doctor.PhotoDiagnosisCard
+import fr.pilmil.sillon.ui.doctor.VisionBridgeUnavailableCard
 import fr.pilmil.sillon.ui.theme.SillonTheme
 import fr.pilmil.sillon.vision.PhotoClassifier
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,7 +46,6 @@ import java.time.LocalDate
 import java.util.concurrent.Executors
 
 class MainActivity : ComponentActivity() {
-
     private lateinit var repository: GardenRepository
     private val diskExecutor = Executors.newSingleThreadExecutor()
     private val disk: CoroutineDispatcher = diskExecutor.asCoroutineDispatcher()
@@ -112,7 +114,7 @@ class MainActivity : ComponentActivity() {
                     (getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true
                 }
                 val photoAvailable = remember { PhotoClassifier.isAvailable(this@MainActivity) }
-                var importedGarden by remember { mutableStateOf<Garden?>(null) }
+                val syncedGarden by GardenSyncBridge.externalUpdates.collectAsState()
                 var pendingPilmilPassphrase by remember { mutableStateOf<CharArray?>(null) }
 
                 val exportPilmilLauncher = rememberLauncherForActivityResult(
@@ -135,7 +137,7 @@ class MainActivity : ComponentActivity() {
                             }
                             Toast.makeText(
                                 this@MainActivity,
-                                if (written) "Coffre .pilmil exporté" else "Échec de l'export .pilmil.",
+                                getString(if (written) R.string.toast_pilmil_exported else R.string.toast_pilmil_export_failed),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -163,10 +165,10 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             result.onSuccess { imported ->
-                                importedGarden = imported
-                                Toast.makeText(this@MainActivity, "Coffre .pilmil restauré", Toast.LENGTH_SHORT).show()
+                                GardenSyncBridge.publish(imported)
+                                Toast.makeText(this@MainActivity, getString(R.string.toast_pilmil_restored), Toast.LENGTH_SHORT).show()
                             }.onFailure {
-                                Toast.makeText(this@MainActivity, "Phrase secrète incorrecte ou fichier invalide.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(this@MainActivity, getString(R.string.toast_pilmil_import_failed), Toast.LENGTH_LONG).show()
                             }
                         }
                     } else {
@@ -188,7 +190,7 @@ class MainActivity : ComponentActivity() {
                             }
                             Toast.makeText(
                                 this@MainActivity,
-                                if (written) "Sauvegarde exportée avec succès" else "La sauvegarde n'a pas pu être écrite. Réessayez en choisissant un autre dossier.",
+                                getString(if (written) R.string.toast_json_exported else R.string.toast_json_export_failed),
                                 if (written) Toast.LENGTH_SHORT else Toast.LENGTH_LONG,
                             ).show()
                         }
@@ -209,15 +211,15 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             result.onSuccess { imported ->
-                                importedGarden = imported
+                                GardenSyncBridge.publish(imported)
                                 Toast.makeText(
                                     this@MainActivity,
-                                    "Potager restauré (${imported.parcels.size} parcelles). L'ancien est gardé en copie de secours.",
+                                    getString(R.string.toast_json_restored, imported.parcels.size),
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             }.onFailure { error ->
                                 val message = (error as? GardenValidationException)?.message
-                                    ?: "Le fichier n'a pas pu être importé. Réessayez ou choisissez un autre fichier."
+                                    ?: getString(R.string.toast_json_import_failed)
                                 Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                             }
                         }
@@ -238,7 +240,7 @@ class MainActivity : ComponentActivity() {
                             }
                             Toast.makeText(
                                 this@MainActivity,
-                                if (written) "Fichier tableur CSV exporté" else "Le fichier tableur n'a pas pu être écrit. Réessayez en choisissant un autre dossier.",
+                                getString(if (written) R.string.toast_csv_exported else R.string.toast_csv_export_failed),
                                 if (written) Toast.LENGTH_SHORT else Toast.LENGTH_LONG,
                             ).show()
                         }
@@ -246,14 +248,20 @@ class MainActivity : ComponentActivity() {
                 }
 
                 SillonApp(
-                    externalGarden = importedGarden,
-                    onGardenReplaced = { importedGarden = null },
-                    photoDiagnosisContent = if (photoAvailable) {
-                        { onOpenDisease, onOpenKey, plantFamily ->
-                            PhotoDiagnosisCard(onOpenDisease = onOpenDisease, onOpenKey = onOpenKey, plantFamily = plantFamily)
-                        }
-                    } else {
-                        null
+                    externalGarden = syncedGarden,
+                    onGardenReplaced = {
+                        GardenSyncBridge.clear()
+                    },
+                    photoDiagnosisContent = { onOpenDisease, onOpenKey, plantFamily ->
+                        DoctorModeSwitcher(
+                            diseaseContent = {
+                                if (photoAvailable) {
+                                    PhotoDiagnosisCard(onOpenDisease = onOpenDisease, onOpenKey = onOpenKey, plantFamily = plantFamily)
+                                } else {
+                                    VisionBridgeUnavailableCard(onOpenKey = onOpenKey, isIos = false)
+                                }
+                            },
+                        )
                     },
                     onApplyReminders = { enabled, _ ->
                         SowingReminders.apply(this@MainActivity, enabled)

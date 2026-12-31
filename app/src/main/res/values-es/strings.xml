@@ -30,4 +30,14 @@
     <string name="followup_slot_label">Lugar: fila %1$d, cuadro %2$d</string>
     <string name="followup_exact_explanation">Permite alarmas y recordatorios para recibir las revisiones a las 9:00. De lo contrario, Android podría enviarlas más tarde.</string>
     <string name="followup_exact_settings">Abrir ajustes</string>
+    <string name="toast_pilmil_exported">Archivo .pilmil cifrado exportado.</string>
+    <string name="toast_pilmil_export_failed">Error al exportar el archivo .pilmil.</string>
+    <string name="toast_pilmil_restored">Archivo .pilmil cifrado restaurado.</string>
+    <string name="toast_pilmil_import_failed">Frase secreta incorrecta o archivo no válido.</string>
+    <string name="toast_json_exported">Copia exportada.</string>
+    <string name="toast_json_export_failed">No se pudo escribir: elige otra carpeta.</string>
+    <string name="toast_json_restored">Huerto restaurado (%1$d parcelas). El anterior se conserva como copia de seguridad.</string>
+    <string name="toast_json_import_failed">Importación fallida: revisa el archivo.</string>
+    <string name="toast_csv_exported">Archivo CSV exportado.</string>
+    <string name="toast_csv_export_failed">No se pudo escribir: elige otra carpeta.</string>
 </resources>

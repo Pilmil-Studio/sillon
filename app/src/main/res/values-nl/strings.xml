@@ -29,4 +29,14 @@
     <string name="followup_slot_label">Plek: rij %1$d, vak %2$d</string>
     <string name="followup_exact_explanation">Sta alarmen en herinneringen toe om controles om 9.00 uur te ontvangen. Anders kan Android ze later tonen.</string>
     <string name="followup_exact_settings">Instellingen openen</string>
+    <string name="toast_pilmil_exported">Versleutelde .pilmil-back-up geëxporteerd.</string>
+    <string name="toast_pilmil_export_failed">Exporteren van .pilmil-back-up mislukt.</string>
+    <string name="toast_pilmil_restored">Versleutelde .pilmil-back-up hersteld.</string>
+    <string name="toast_pilmil_import_failed">Onjuiste wachtwoordzin of ongeldig bestand.</string>
+    <string name="toast_json_exported">Back-up geëxporteerd.</string>
+    <string name="toast_json_export_failed">Schrijven mislukt: kies een andere map.</string>
+    <string name="toast_json_restored">Moestuin hersteld (%1$d percelen). De vorige blijft bewaard als reservekopie.</string>
+    <string name="toast_json_import_failed">Importeren mislukt: controleer het bestand.</string>
+    <string name="toast_csv_exported">CSV-bestand geëxporteerd.</string>
+    <string name="toast_csv_export_failed">Schrijven mislukt: kies een andere map.</string>
 </resources>

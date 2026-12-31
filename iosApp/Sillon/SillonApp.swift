@@ -22,6 +22,7 @@ final class SillonAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificati
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        IosVisionBridgeRegistry.shared.register(bridge: CoreMLVisionBridge())
         UNUserNotificationCenter.current().delegate = self
         return true
     }

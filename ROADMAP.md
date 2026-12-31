@@ -31,14 +31,23 @@
 ## 3. Aspect visuel & UX
 - Aide au cadrage photo enrichie dans `SmartCameraViewfinder` (indicateurs netteté / lumière / part de végétal + pré-localisation YOLO en direct) et fusion à deux vues dans `PhotoDiagnosisCard`.
 - Découverte progressive de l'application (`DiscoveryStep` sur l'accueil, parcours d'amorçage sur parcelle vide).
-- Tests de captures d'écran sur les fiches cultures, le plan du potager et le mode nuit.
+- **Plan hebdomadaire, successions & plantules (déc. 2026)** : section « Cette semaine au potager » (`WeeklyActionPlanner` + journal local indépendant), conseiller de succession/compagnonnage en direct filtré par climat et guide `SpacingGuideCanvas` 30×30 cm, clé visuelle hors-ligne « Semis ou adventice ? » (30 profils, 6 langues, schémas de cotylédons `Canvas`), repères de zones de rusticité hors France dans `CustomFrostDialog`. Respect des règles UI Pilmil (« Carnet de terrain × Objet-Outil ») et de `pilmil-ergonomie`.
+- **Tests de captures d'écran Paparazzi (`:screenshots`)** : fiches cultures, plan du potager (à plat et perspective), accueil hebdomadaire, conseiller de placement, clé plantules, dialogue gelée/rusticité et carte pont vision en clair, sombre / mode nuit et allemand `fontScale = 2.0`.
 
 ## 4. Qualité de code & sécurité
-- Reste à faire : ajouter `ktlint`. Detekt et Kover sont en place (voir section 1).
+- `ktlint` (`org.jlleitschuh.gradle.ktlint`, baselines héritées `:app` et `:shared`), Detekt, Kover, `:app:lintDebug`, tests JVM/KMP (dont couverture XML et catalogues 6 langues) et vérifications Paparazzi configurés dans `android.yml`.
+- Vérification automatisée dans `android.yml` de l'absence de `android.permission.INTERNET` sur le manifeste Android fusionné.
 
 ## 5. Feuille de route iOS
-- **État actuel** : catalogues, moteurs et interface sont en Kotlin / Compose Multiplatform (`:shared`) et une coque iOS existe (`iosApp/`). Elle n'a pas encore été publiée ni éprouvée sur appareil.
+- **État actuel** : catalogues, moteurs et interface sont en Kotlin / Compose Multiplatform (`:shared`), coque iOS (`iosApp/`) consolidée avec contrat de pont synchrone `PlatformVisionBridge` (`CoreMLVisionBridge.swift`, `IosVisionBridgeRegistry`) et carte UI explicite `VisionBridgeUnavailableCard` tant qu'aucun modèle Core ML n'est embarqué.
 - **Étapes** :
-  1. Valider la coque iOS sur appareil (persistance, sélecteur de photos, rappels).
-  2. Publier une v1 iOS sans diagnostic photo.
-  3. Étudier le pont Core ML / LiteRT pour y apporter le diagnostic photo.
+  1. **Éprouver sur iPhone physique** (non réalisable sur CI macOS / conteneur Linux) : persistance locale, sélecteur de photos, rappels `UNUserNotificationCenter`, VoiceOver et Dynamic Type.
+  2. Publier une v1 iOS sans diagnostic photo (soumission App Store soumise à accord explicite du mainteneur).
+  3. Embarquer un modèle `.mlmodelc` validé dans le pont `CoreMLVisionBridge.swift`.
+
+## 6. État honnête des preuves (décembre 2026)
+- **Prouvé localement** : ressources XML 6 langues (`fr`, `en`, `de`, `es`, `it`, `nl`) et catalogues multilingues (`MultilingualCatalogLocalization` + tests automatisés), localisations 6 langues actives sur l'accueil (`DashboardScreen`), le plan hebdomadaire, le conseiller de placement, la clé des plantules, `CustomFrostDialog` et les toasts Android ; moteur hebdomadaire « Cette semaine au potager » ; successions 4 ans / maladies du sol / filtre climat / compagnonnage en direct / espacement 30×30 cm ; synchronisation sécurisée `GardenSyncBridge` testée contre la perte de données concurrente ; clé visuelle hors-ligne « Semis ou adventice ? » (30 profils) ; pont vision iOS (`VisionBridgeContract` + état UI neutre/iOS) ; `ktlint`, Detekt, Kover, `:app:lintDebug`, absence d'`INTERNET` dans le manifeste fusionné, 25 captures Paparazzi clair/sombre/`fontScale = 2.0`, parcours émulateur Android clair/sombre/`fontScale = 2.0` et analyse [`docs/analyse-concurrents.md`](docs/analyse-concurrents.md).
+- **En attente de la fusion de la PR #48** : basculement des écrans hérités Catalogue, Potager, Docteur et Grainothèque de `localizedName()`/`localizedLabel()` (anglais hors FR) vers `localizedName6()`/`localizedLabel6()` (`de`, `es`, `it`, `nl`), différé pour éviter tout conflit de fichiers.
+- **Requiert des photos terrain réelles** : ré-entraînement v1.5 du classifieur `sillon_disease` (`mildiou`, `alternariose`, `rouille`, `sain`), amélioration du détecteur `sillon_detector.tflite` et entraînement d'un modèle photo dédié pour l'Extension B (« Semis ou adventice ? »).
+- **Requiert un appareil iOS physique** : validation terrain de la coque iOS (stockage, rappels, capture photo, accessibilité VoiceOver et inférence Core ML).
+- **Requiert une soumission boutique (accord explicite requis)** : publication Play Store, F-Droid et App Store.

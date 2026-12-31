@@ -31,4 +31,14 @@
     <string name="followup_slot_label">Emplacement Ligne %1$d, Carré %2$d</string>
     <string name="followup_exact_explanation">Autorisez les alarmes et rappels pour recevoir le suivi à 9 h. Sinon, Android peut le livrer plus tard.</string>
     <string name="followup_exact_settings">Ouvrir les réglages</string>
+    <string name="toast_pilmil_exported">Coffre .pilmil exporté.</string>
+    <string name="toast_pilmil_export_failed">Échec de l’export .pilmil.</string>
+    <string name="toast_pilmil_restored">Coffre .pilmil restauré.</string>
+    <string name="toast_pilmil_import_failed">Phrase secrète incorrecte ou fichier invalide.</string>
+    <string name="toast_json_exported">Sauvegarde exportée.</string>
+    <string name="toast_json_export_failed">Écriture impossible : choisissez un autre dossier.</string>
+    <string name="toast_json_restored">Potager restauré (%1$d parcelles). L’ancien est gardé en copie de secours.</string>
+    <string name="toast_json_import_failed">Import impossible : vérifiez le fichier choisi.</string>
+    <string name="toast_csv_exported">Fichier CSV exporté.</string>
+    <string name="toast_csv_export_failed">Écriture impossible : choisissez un autre dossier.</string>
 </resources>

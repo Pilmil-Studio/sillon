@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Zone di rusticità e ultima gelata -->
+    <string name="hardiness_section_label">Zona di rusticità (fuori Francia)</string>
+    <string name="hardiness_picker_button">Zona: %1$s</string>
+    <string name="hardiness_none">Nessuna selezione</string>
+    <string name="hardiness_zone_meta">Inverno: %1$s · Gelata: %2$s</string>
+    <string name="hardiness_manual_label">Data manuale</string>
+    <string name="hardiness_apply_note">Scegliere una zona precompila la data, regolabile al giorno esatto.</string>
+    <string name="hardiness_save_button">Applica</string>
+
+    <!-- Piano settimanale dell'orto -->
+    <string name="weekly_title">Questa settimana nell’orto</string>
+    <string name="weekly_section_label">PIANO SETTIMANALE</string>
+    <string name="weekly_progress_label">%1$d / %2$d fatte</string>
+    <string name="weekly_filter_all">Tutte</string>
+    <string name="weekly_filter_sow">Semine</string>
+    <string name="weekly_filter_care">Cure</string>
+    <string name="weekly_filter_harvest">Raccolti</string>
+    <string name="weekly_cat_sow_indoors">Semenzaio</string>
+    <string name="weekly_cat_sow_outdoors">Diretta</string>
+    <string name="weekly_cat_transplant">Trapianto</string>
+    <string name="weekly_cat_maintenance">Cura</string>
+    <string name="weekly_cat_harvest">Raccolto</string>
+    <string name="weekly_mark_done">Fatto</string>
+    <string name="weekly_mark_undo">Annulla</string>
+    <string name="weekly_state_done">Completata</string>
+    <string name="weekly_state_todo">Da fare</string>
+    <string name="weekly_empty_title">Nessuna azione prevista questa settimana.</string>
+    <string name="weekly_empty_action">Pianifica</string>
+    <string name="weekly_journal_toggle">Diario (%1$d)</string>
+    <string name="weekly_journal_expanded">Espanso</string>
+    <string name="weekly_journal_collapsed">Compresso</string>
+    <string name="weekly_action_button_cd">%1$s: %2$s</string>
+    <string name="weekly_journal_empty">Nessuna azione registrata questa settimana.</string>
+    <string name="weekly_detail_sow_indoors">Semenzaio protetto · min %1$d °C</string>
+    <string name="weekly_detail_sow_outdoors">Semina diretta · %1$d cm</string>
+    <string name="weekly_detail_transplant">Trapianto · %1$d / 30×30 cm</string>
+    <string name="weekly_detail_harvest_slot">Raccolto attivo · restano %1$d g</string>
+    <string name="weekly_detail_harvest_season">Finestra di raccolta aperta</string>
+    <string name="weekly_detail_thin">Diradare le piantine</string>
+    <string name="weekly_detail_support">Tutorare o rincalzare la fila</string>
+    <string name="weekly_detail_moisture_dry">Verificare umidità a 5 cm</string>
+    <string name="weekly_detail_moisture_rain">Controllare il drenaggio del suolo</string>
+    <string name="weekly_detail_followup">Ricontrollare problema annotato</string>
+    <string name="weekly_detail_maintenance_label">Cura stagionale</string>
+    <string name="weekly_progress_cd">Avanzamento settimanale: %1$d su %2$d azioni completate</string>
+
+    <!-- Strumenti in home -->
+    <string name="dashboard_tools_label">STRUMENTI</string>
+    <string name="dashboard_tools_planner">Pianifica</string>
+    <string name="dashboard_tools_seedlings">Piantine</string>
+
+    <!-- Successioni, consociazione e spaziatura -->
+    <string name="placement_title">Pianifica un riquadro</string>
+    <string name="placement_close">Chiudi</string>
+    <string name="placement_parcel_label">AIUOLA</string>
+    <string name="placement_grid_label">POSIZIONE</string>
+    <string name="placement_cell_cd">%1$s, riga %2$d colonna %3$d</string>
+    <string name="placement_cell_empty">Libero</string>
+    <string name="placement_succession_label">SUCCESSIONI CONSIGLIATE</string>
+    <string name="placement_succession_empty">Nessuna coltura compatibile trovata per questa posizione.</string>
+    <string name="placement_succession_excluded">%1$d colture escluse (rotazione o suolo)</string>
+    <string name="placement_reason_nitrogen">Dopo leguminosa</string>
+    <string name="placement_reason_family">Rotazione favorevole</string>
+    <string name="placement_reason_companion">Buon vicino</string>
+    <string name="placement_reason_container">Adatto al vaso</string>
+    <string name="placement_reason_rotation_clear">Rotazione rispettata</string>
+    <string name="placement_preview_label">ANTEPRIMA POSA</string>
+    <string name="placement_verdict_good">Favorevole</string>
+    <string name="placement_verdict_avoid">Da evitare</string>
+    <string name="placement_verdict_neutral">Neutra</string>
+    <string name="placement_neighbor_good">%1$s (%2$s) · favorevole</string>
+    <string name="placement_neighbor_avoid">%1$s (%2$s) · evitare</string>
+    <string name="placement_adj_ortho">diretto</string>
+    <string name="placement_adj_diag">diagonale</string>
+    <string name="placement_rotation_soil_alert">Malattia del suolo: evitare fino al %1$d</string>
+    <string name="placement_rotation_conflict">Conflitto di rotazione: stessa famiglia (pausa %1$d anni)</string>
+    <string name="placement_rotation_exhaustion">Due colture esigenti consecutive</string>
+    <string name="placement_spacing_label">SPAZIATURA 30 × 30 CM</string>
+    <string name="placement_spacing_density">%1$d / riquadro</string>
+    <string name="placement_spacing_row">Sulla fila: %1$d cm</string>
+    <string name="placement_spacing_between">Tra file: %1$d cm</string>
+    <string name="placement_spacing_multi">Prevedere %1$d riquadri vicini</string>
+    <string name="placement_spacing_cd">Griglia %1$d piante per riquadro 30×30 cm, %2$d cm sulla fila e %3$d cm tra file</string>
+    <string name="placement_search_label">Catalogo</string>
+    <string name="placement_action_place">Posiziona</string>
+    <string name="placement_placed_notice">%1$s posizionato in %2$s</string>
+    <string name="placement_replace_title">Sostituisci coltura</string>
+    <string name="placement_replace_body">Sostituire %1$s con %2$s in questa posizione?</string>
+    <string name="placement_replace_confirm">Sostituisci</string>
+    <string name="placement_save_failed">Impossibile salvare: file non modificato.</string>
+
+    <!-- Estensione B: Piantina o infestante -->
+    <string name="doctor_mode_disease">Malattia / parassita</string>
+    <string name="doctor_mode_seedling">Piantina / infestante</string>
+    <string name="seedling_title">Piantina o infestante</string>
+    <string name="seedling_kind_all">Tutte</string>
+    <string name="seedling_kind_crop">Coltura</string>
+    <string name="seedling_kind_weed">Infestante</string>
+    <string name="seedling_cotyledon_label">COTILEDONI</string>
+    <string name="seedling_true_leaf_label">PRIME DUE FOGLIE VERE</string>
+    <string name="seedling_stem_label">FUSTO O ODORE</string>
+    <string name="seedling_search_label">Cerca una piantina</string>
+    <string name="seedling_reset">Azzera</string>
+    <string name="seedling_results_label">RISULTATI (%1$d)</string>
+    <string name="seedling_empty">Nessuna piantina corrisponde a questi criteri.</string>
+    <string name="seedling_uncertain_note">I soli cotiledoni non bastano: attendi le prime due foglie vere prima di sarchiare.</string>
+    <string name="seedling_confusion_label">Confusione frequente: %1$s</string>
+    <string name="seedling_catalog_link">Scheda: %1$s · %2$d °C min · %3$d / riquadro</string>
+    <string name="seedling_model_note">Chiave visiva offline: nessuna foto né dato lascia il dispositivo.</string>
+    <string name="seedling_cot_rounded">Arrotondati</string>
+    <string name="seedling_cot_lanceolate">Allungati</string>
+    <string name="seedling_cot_kidney">Intaccati</string>
+    <string name="seedling_cot_heart">A cuore</string>
+    <string name="seedling_cot_linear">Filiformi</string>
+    <string name="seedling_cot_single_blade">Foglia unica</string>
+    <string name="seedling_leaf_entire">Lisci</string>
+    <string name="seedling_leaf_serrated">Seghettati</string>
+    <string name="seedling_leaf_lobed">Lobati</string>
+    <string name="seedling_leaf_feathery">Piumosi</string>
+    <string name="seedling_leaf_linear">Lineari</string>
+    <string name="seedling_leaf_hairy">Pelosi</string>
+    <string name="seedling_stem_neutral">Neutro</string>
+    <string name="seedling_stem_reddish">Rossastro</string>
+    <string name="seedling_stem_aromatic">Aromatico</string>
+    <string name="seedling_stem_milky">Latice bianco</string>
+    <string name="seedling_stem_hairy">Peloso</string>
+    <string name="seedling_cot_diagram_cd">Schema cotiledoni %1$s</string>
+    <string name="seedling_close">Chiudi</string>
+
+    <!-- Ponte vision locale -->
+    <string name="vision_unavailable_label">ANALISI FOTO</string>
+    <string name="vision_unavailable_title">Modello foto non disponibile</string>
+    <string name="vision_unavailable_body">Nessun modello locale è integrato su questo dispositivo. Usa la chiave manuale o la guida piantine, 100 % offline.</string>
+    <string name="ios_vision_label">ANALISI FOTO (IOS)</string>
+    <string name="ios_vision_unavailable_title">Modello foto assente su iOS</string>
+    <string name="ios_vision_unavailable_body">Nessun modello Core ML è incluso in questa versione. Usa la chiave manuale o la guida piantine, 100 % offline.</string>
+    <string name="ios_vision_open_key">Chiave manuale</string>
+</resources>
