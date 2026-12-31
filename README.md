@@ -15,3 +15,7 @@ No account, no ads, no trackers and no Internet permission.
 - **License:** [MPL-2.0](LICENSE)
 
 Build & test: `./gradlew testDebugUnitTest :app:lintDebug`.
+
+## Guides
+
+[Mode d’emploi](https://sillon.pilmil.org/guides.html) · [User guides](https://sillon.pilmil.org/en/guides.html)
