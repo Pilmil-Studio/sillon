@@ -40,7 +40,6 @@ import fr.pilmil.sillon.data.DepartmentFrost
 import fr.pilmil.sillon.data.ExperienceMode
 import fr.pilmil.sillon.data.FrenchFrostCatalog
 import fr.pilmil.sillon.data.InternationalFrostCatalog
-import fr.pilmil.sillon.engine.DiagnosticEngine
 import fr.pilmil.sillon.model.GrowingEnvironment
 import fr.pilmil.sillon.ui.formatDayMonth
 import fr.pilmil.sillon.shared.resources.*
@@ -159,8 +158,11 @@ fun OnboardingScreen(
             1 -> {
                 Title(
                     stringResource(
-                        if (chosenEnvironment == GrowingEnvironment.BALCONY) Res.string.onboarding_place_title_balcony
-                        else Res.string.onboarding_place_title_garden
+                        if (chosenEnvironment == GrowingEnvironment.BALCONY) {
+                            Res.string.onboarding_place_title_balcony
+                        } else {
+                            Res.string.onboarding_place_title_garden
+                        }
                     )
                 )
                 Text(
@@ -264,8 +266,11 @@ fun DepartmentSearch(
     var query by rememberSaveable { mutableStateOf("") }
     val results = remember(query) {
         val q = query.trim().fold()
-        if (q.isEmpty()) FrenchFrostCatalog.DEPARTMENTS
-        else FrenchFrostCatalog.DEPARTMENTS.filter { it.code.lowercase().startsWith(q) || it.name.fold().contains(q) }
+        if (q.isEmpty()) {
+            FrenchFrostCatalog.DEPARTMENTS
+        } else {
+            FrenchFrostCatalog.DEPARTMENTS.filter { it.code.lowercase().startsWith(q) || it.name.fold().contains(q) }
+        }
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(

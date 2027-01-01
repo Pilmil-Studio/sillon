@@ -1,6 +1,5 @@
 package fr.pilmil.sillon
 
-import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.AdjacencyType
 import fr.pilmil.sillon.engine.CompanionEngine
 import fr.pilmil.sillon.model.CompanionBenefitType
@@ -16,7 +15,6 @@ import org.junit.Before
 import org.junit.Test
 
 class CompanionEngineTest {
-
     private lateinit var engine: CompanionEngine
 
     @Before

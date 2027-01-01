@@ -11,7 +11,6 @@ import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -23,7 +22,6 @@ import kotlin.test.assertTrue
 
 /** Schéma 3 : le journal des problèmes s'ajoute sans rien retirer aux potagers existants. */
 class GardenJournalMigrationTest {
-
     private val now = 1_790_000_000_000L
 
     private val entry = DiagnosticJournalEntry(

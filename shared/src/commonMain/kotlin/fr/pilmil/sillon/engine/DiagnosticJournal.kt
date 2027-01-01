@@ -18,7 +18,6 @@ import kotlinx.datetime.LocalDate
  * Toutes les fonctions rendent de nouvelles listes ou un nouveau potager.
  */
 object DiagnosticJournal {
-
     const val MAX_ACTION_CHARS = 200
     const val MAX_ENTRIES = 1000
 

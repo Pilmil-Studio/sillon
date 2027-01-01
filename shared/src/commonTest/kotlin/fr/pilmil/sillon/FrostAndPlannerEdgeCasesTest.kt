@@ -27,7 +27,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FrostAndPlannerEdgeCasesTest {
-
     private val frost = FrostDate(5, 15)
 
     @Test
@@ -79,8 +78,10 @@ class FrostAndPlannerEdgeCasesTest {
                     slots = listOf(
                         ParcelSlot(0, 0, "radis", plantedMillis),
                         ParcelSlot(0, 1, "laitue", plantedMillis),
-                        ParcelSlot(1, 0, "tomate", null), // sans date -> ignoré
-                        ParcelSlot(1, 1, "inexistant", plantedMillis), // inconnu -> ignoré
+                        // sans date -> ignoré
+                        ParcelSlot(1, 0, "tomate", null),
+                        // inconnu -> ignoré
+                        ParcelSlot(1, 1, "inexistant", plantedMillis),
                     ),
                 ),
             ),
@@ -115,7 +116,8 @@ class FrostAndPlannerEdgeCasesTest {
             id = "v_transplant",
             name = "Zucchetto",
             transplantWeeksAfterFrost = 1,
-            sowOutdoorsWeeksAfterFrost = 10, // ignoré car transplantWeeksAfterFrost est prioritaire
+            // ignoré car transplantWeeksAfterFrost est prioritaire
+            sowOutdoorsWeeksAfterFrost = 10,
             daysToHarvest = 20..30,
             harvestDurationWeeks = 2,
         )

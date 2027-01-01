@@ -19,7 +19,6 @@ data class DepartmentFrost(
 }
 
 object FrenchFrostCatalog {
-
     val DEPARTMENTS: List<DepartmentFrost> = listOf(
         DepartmentFrost("01", "Ain", FrostDate(4, 25), "Auvergne-Rhône-Alpes"),
         DepartmentFrost("02", "Aisne", FrostDate(5, 1), "Hauts-de-France"),
@@ -119,17 +118,24 @@ object FrenchFrostCatalog {
         DepartmentFrost("95", "Val-d'Oise", FrostDate(4, 20), "Île-de-France"),
         // DOM : pas de gelée. La date est le début de la saison de plantation, une convention de conception
         // (les sources varient de 1 à 2 mois, voir docs/scientific-foundations.md) que l'utilisateur peut corriger.
-        DepartmentFrost("971", "Guadeloupe", FrostDate(6, 1), "Guadeloupe", Climate.TROPICAL), // début de l'hivernage
+        // début de l'hivernage
+        DepartmentFrost("971", "Guadeloupe", FrostDate(6, 1), "Guadeloupe", Climate.TROPICAL),
         DepartmentFrost("972", "Martinique", FrostDate(6, 1), "Martinique", Climate.TROPICAL), // début de l'hivernage
-        DepartmentFrost("973", "Guyane", FrostDate(8, 15), "Guyane", Climate.TROPICAL), // entrée en grande saison sèche
-        DepartmentFrost("974", "La Réunion", FrostDate(11, 1), "La Réunion", Climate.TROPICAL), // début de la saison chaude
-        DepartmentFrost("976", "Mayotte", FrostDate(4, 1), "Mayotte", Climate.TROPICAL), // fin des pluies, début du maraîchage
+        // entrée en grande saison sèche
+        DepartmentFrost("973", "Guyane", FrostDate(8, 15), "Guyane", Climate.TROPICAL),
+        // début de la saison chaude
+        DepartmentFrost("974", "La Réunion", FrostDate(11, 1), "La Réunion", Climate.TROPICAL),
+        // fin des pluies, début du maraîchage
+        DepartmentFrost("976", "Mayotte", FrostDate(4, 1), "Mayotte", Climate.TROPICAL),
         // Collectivités d'outre-mer : mêmes estimations modifiables (sources : docs/scientific-foundations.md, section 3.4).
         // Non couverts faute de normales sourcées : Saint-Pierre-et-Miquelon (975, date médiane de dernière gelée
         // introuvable), Nouvelle-Calédonie (988) et Wallis-et-Futuna (986) (aucun calendrier de plantation local).
-        DepartmentFrost("977", "Saint-Martin", FrostDate(6, 1), "Saint-Martin", Climate.TROPICAL), // début de l'hivernage (Météo-France)
-        DepartmentFrost("978", "Saint-Barthélemy", FrostDate(6, 1), "Saint-Barthélemy", Climate.TROPICAL), // idem, aligné sur les Antilles
-        DepartmentFrost("987", "Polynésie française", FrostDate(11, 1), "Polynésie française", Climate.TROPICAL), // début des pluies : taro fin octobre, banane dès novembre (DAG)
+        // début de l'hivernage (Météo-France)
+        DepartmentFrost("977", "Saint-Martin", FrostDate(6, 1), "Saint-Martin", Climate.TROPICAL),
+        // idem, aligné sur les Antilles
+        DepartmentFrost("978", "Saint-Barthélemy", FrostDate(6, 1), "Saint-Barthélemy", Climate.TROPICAL),
+        // début des pluies : taro fin octobre, banane dès novembre (DAG)
+        DepartmentFrost("987", "Polynésie française", FrostDate(11, 1), "Polynésie française", Climate.TROPICAL),
     )
 
     private val departmentMap: Map<String, DepartmentFrost> by lazy {

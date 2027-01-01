@@ -42,9 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Eco
-import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
@@ -59,7 +57,6 @@ import fr.pilmil.sillon.model.SeedlingTray
 import fr.pilmil.sillon.model.nowEpochMillis
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -71,7 +68,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,7 +81,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -133,7 +128,6 @@ import fr.pilmil.sillon.model.badRelationsWith
 import fr.pilmil.sillon.model.goodRelationsWith
 import fr.pilmil.sillon.shared.resources.*
 import fr.pilmil.sillon.ui.components.SillonBadge
-import fr.pilmil.sillon.ui.components.SillonButton
 import fr.pilmil.sillon.ui.components.SillonCard
 import fr.pilmil.sillon.ui.components.SillonStepper
 import fr.pilmil.sillon.ui.components.VegetableIcon
@@ -679,8 +673,11 @@ fun GardenScreen(
                             val haptics = LocalHapticFeedback.current
                             val isSeedBearing = currentSlot?.seedBearing == true
                             val seedBearingState = stringResource(
-                                if (isSeedBearing) Res.string.garden_slot_seed_bearing_active
-                                else Res.string.garden_slot_seed_bearing_inactive
+                                if (isSeedBearing) {
+                                    Res.string.garden_slot_seed_bearing_active
+                                } else {
+                                    Res.string.garden_slot_seed_bearing_inactive
+                                }
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1680,9 +1677,9 @@ private fun AnimatedContentTransitionScope<GardenViewKey>.gardenViewTransition(r
     val sign = if (forward) 1 else -1
     return (
         fadeIn(tween(VIEW_SWITCH_MS)) + slideInHorizontally(tween(VIEW_SWITCH_MS)) { sign * it / 10 }
-        ) togetherWith (
+    ) togetherWith (
         fadeOut(tween(VIEW_SWITCH_MS)) + slideOutHorizontally(tween(VIEW_SWITCH_MS)) { -sign * it / 10 }
-        ) using SizeTransform(clip = true)
+    ) using SizeTransform(clip = true)
 }
 
 /** Case à ouvrir ou mettre en évidence en arrivant sur le potager (depuis l'accueil, un rappel ou le diagnostic). */
@@ -1821,7 +1818,6 @@ private fun JournalEntryCard(
         }
     }
 }
-
 
 private fun ParcelTemplate.nameRes() = when (id) {
     ParcelTemplates.BEGINNER_SQUARE.id -> Res.string.season_template_beginner

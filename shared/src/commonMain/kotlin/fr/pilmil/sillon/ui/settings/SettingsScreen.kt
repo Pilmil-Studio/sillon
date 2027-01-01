@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Eco
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -53,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -72,7 +69,6 @@ import fr.pilmil.sillon.model.SoilType
 import fr.pilmil.sillon.model.WateringSystem
 import fr.pilmil.sillon.model.WindExposure
 import fr.pilmil.sillon.shared.resources.*
-import fr.pilmil.sillon.ui.components.SillonBadge
 import fr.pilmil.sillon.ui.components.SillonButton
 import fr.pilmil.sillon.ui.components.SillonCard
 import fr.pilmil.sillon.ui.components.SillonOutlinedButton
@@ -477,182 +473,182 @@ fun SettingsScreen(
 
         // Section Climat & Gelées
         if (environment != GrowingEnvironment.INDOOR) {
-        item {
-            var frostOpen by rememberSaveable { mutableStateOf(false) }
-            val monthName = monthNames.getOrElse((frostMonth - 1).coerceIn(0, 11)) { "" }
-            val frostSummary = listOfNotNull(
-                departmentLabel,
-                "$frostDay $monthName".trim(),
-                if (altitudeMeters > 0) "${altitudeMeters}m" else null,
-            ).joinToString(" · ")
-            SillonCard(
-                backgroundColor = MaterialTheme.colorScheme.surface,
-                borderColor = MaterialTheme.colorScheme.outline,
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clickable(role = Role.Button) { frostOpen = !frostOpen },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = if (climate == Climate.TROPICAL) Icons.Filled.WbSunny else Icons.Filled.AcUnit,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(if (climate == Climate.TROPICAL) Res.string.season_start else Res.string.frost_ref_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = frostSummary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.rotate(if (frostOpen) 180f else 0f),
-                        )
-                    }
-                    AnimatedVisibility(visible = frostOpen) {
+            item {
+                var frostOpen by rememberSaveable { mutableStateOf(false) }
+                val monthName = monthNames.getOrElse((frostMonth - 1).coerceIn(0, 11)) { "" }
+                val frostSummary = listOfNotNull(
+                    departmentLabel,
+                    "$frostDay $monthName".trim(),
+                    if (altitudeMeters > 0) "${altitudeMeters}m" else null,
+                ).joinToString(" · ")
+                SillonCard(
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                ) {
                     Column {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(
-                            when {
-                                customFrostActive -> Res.string.frost_ref_custom_text
-                                climate == Climate.TROPICAL -> Res.string.frost_ref_tropical_text
-                                else -> Res.string.frost_ref_temperate_text
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 20.sp,
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Dates saisies : on les change par le dialogue, qui refuse les dates impossibles.
-                    if (!customFrostActive) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { frostOpen = !frostOpen },
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            SillonStepper(
-                                value = frostDay,
-                                onValueChange = { onFrostDateChange(frostMonth, it) },
-                                min = 1,
-                                max = 31,
-                                label = stringResource(Res.string.day_of_month),
-                                modifier = Modifier.weight(1f),
+                            Icon(
+                                imageVector = if (climate == Climate.TROPICAL) Icons.Filled.WbSunny else Icons.Filled.AcUnit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp),
                             )
-                            SillonStepper(
-                                value = frostMonth,
-                                onValueChange = { onFrostDateChange(it, frostDay) },
-                                min = 1,
-                                max = 12,
-                                label = stringResource(Res.string.month_label, monthNames.getOrElse(frostMonth - 1) { "" }),
-                                modifier = Modifier.weight(1f),
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(if (climate == Climate.TROPICAL) Res.string.season_start else Res.string.frost_ref_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = frostSummary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Filled.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.rotate(if (frostOpen) 180f else 0f),
                             )
                         }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SillonOutlinedButton(
-                        text = departmentLabel?.let { stringResource(Res.string.place_label, it) } ?: stringResource(Res.string.pick_department),
-                        icon = Icons.Filled.Place,
-                        onClick = onPickDepartment,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SillonOutlinedButton(
-                        text = if (customFrostActive) {
-                            stringResource(Res.string.custom_frost_current, "$frostDay ${monthNames.getOrElse(frostMonth - 1) { "" }}")
-                        } else {
-                            stringResource(Res.string.custom_frost_choice)
-                        },
-                        icon = Icons.Filled.Place,
-                        onClick = { enteringCustomFrost = true },
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-                    SillonStepper(
-                        value = (altitudeMeters / 100).coerceIn(0, 25),
-                        onValueChange = { onAltitudeChange(it * 100) },
-                        min = 0,
-                        max = 25,
-                        label = stringResource(Res.string.altitude_label, altitudeMeters),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(
-                            if (climate == Climate.TROPICAL) Res.string.altitude_note_tropical else Res.string.altitude_note_temperate,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.mulched),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Switch(
-                            checked = mulched,
-                            onCheckedChange = { onWateringConditionsChange(it, localWeather) },
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.weather_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        LocalWeather.entries.forEach { weather ->
-                            val selected = localWeather == weather
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { onWateringConditionsChange(mulched, weather) },
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                ),
-                            ) {
+                        AnimatedVisibility(visible = frostOpen) {
+                            Column {
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = stringResource(weather.labelRes()),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    text = stringResource(
+                                        when {
+                                            customFrostActive -> Res.string.frost_ref_custom_text
+                                            climate == Climate.TROPICAL -> Res.string.frost_ref_tropical_text
+                                            else -> Res.string.frost_ref_temperate_text
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    lineHeight = 20.sp,
                                 )
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                // Dates saisies : on les change par le dialogue, qui refuse les dates impossibles.
+                                if (!customFrostActive) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        SillonStepper(
+                                            value = frostDay,
+                                            onValueChange = { onFrostDateChange(frostMonth, it) },
+                                            min = 1,
+                                            max = 31,
+                                            label = stringResource(Res.string.day_of_month),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        SillonStepper(
+                                            value = frostMonth,
+                                            onValueChange = { onFrostDateChange(it, frostDay) },
+                                            min = 1,
+                                            max = 12,
+                                            label = stringResource(Res.string.month_label, monthNames.getOrElse(frostMonth - 1) { "" }),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                SillonOutlinedButton(
+                                    text = departmentLabel?.let { stringResource(Res.string.place_label, it) } ?: stringResource(Res.string.pick_department),
+                                    icon = Icons.Filled.Place,
+                                    onClick = onPickDepartment,
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                SillonOutlinedButton(
+                                    text = if (customFrostActive) {
+                                        stringResource(Res.string.custom_frost_current, "$frostDay ${monthNames.getOrElse(frostMonth - 1) { "" }}")
+                                    } else {
+                                        stringResource(Res.string.custom_frost_choice)
+                                    },
+                                    icon = Icons.Filled.Place,
+                                    onClick = { enteringCustomFrost = true },
+                                )
+                                Spacer(modifier = Modifier.height(14.dp))
+                                SillonStepper(
+                                    value = (altitudeMeters / 100).coerceIn(0, 25),
+                                    onValueChange = { onAltitudeChange(it * 100) },
+                                    min = 0,
+                                    max = 25,
+                                    label = stringResource(Res.string.altitude_label, altitudeMeters),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(
+                                        if (climate == Climate.TROPICAL) Res.string.altitude_note_tropical else Res.string.altitude_note_temperate,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.mulched),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Switch(
+                                        checked = mulched,
+                                        onCheckedChange = { onWateringConditionsChange(it, localWeather) },
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(Res.string.weather_label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    LocalWeather.entries.forEach { weather ->
+                                        val selected = localWeather == weather
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clickable { onWateringConditionsChange(mulched, weather) },
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            ),
+                                        ) {
+                                            Text(
+                                                text = stringResource(weather.labelRes()),
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                }
             }
-        }
-        }
         }
 
         // Section Rappels de semis
@@ -778,56 +774,56 @@ fun SettingsScreen(
                         )
                     }
                     AnimatedVisibility(visible = backupOpen) {
-                    Column {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.backup_text),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 20.sp,
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Column {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(Res.string.backup_text),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 20.sp,
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                    SillonButton(
-                        text = stringResource(Res.string.backup_json),
-                        icon = Icons.Filled.FileDownload,
-                        onClick = onExportJson,
-                    )
+                            SillonButton(
+                                text = stringResource(Res.string.backup_json),
+                                icon = Icons.Filled.FileDownload,
+                                onClick = onExportJson,
+                            )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                    SillonOutlinedButton(
-                        text = stringResource(Res.string.restore_json),
-                        icon = Icons.Filled.FileUpload,
-                        onClick = onImportJson,
-                    )
+                            SillonOutlinedButton(
+                                text = stringResource(Res.string.restore_json),
+                                icon = Icons.Filled.FileUpload,
+                                onClick = onImportJson,
+                            )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                    SillonOutlinedButton(
-                        text = stringResource(Res.string.export_csv),
-                        icon = Icons.Filled.TableChart,
-                        onClick = onExportCsv,
-                    )
+                            SillonOutlinedButton(
+                                text = stringResource(Res.string.export_csv),
+                                icon = Icons.Filled.TableChart,
+                                onClick = onExportCsv,
+                            )
 
-                    if (onExportPilmil != null && onImportPilmil != null) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        SillonOutlinedButton(
-                            text = stringResource(Res.string.vault_export),
-                            icon = Icons.Filled.Lock,
-                            onClick = { pilmilDialogMode = "export" },
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        SillonOutlinedButton(
-                            text = stringResource(Res.string.vault_import),
-                            icon = Icons.Filled.FileUpload,
-                            onClick = { pilmilDialogMode = "import" },
-                        )
-                    }
+                            if (onExportPilmil != null && onImportPilmil != null) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                SillonOutlinedButton(
+                                    text = stringResource(Res.string.vault_export),
+                                    icon = Icons.Filled.Lock,
+                                    onClick = { pilmilDialogMode = "export" },
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                SillonOutlinedButton(
+                                    text = stringResource(Res.string.vault_import),
+                                    icon = Icons.Filled.FileUpload,
+                                    onClick = { pilmilDialogMode = "import" },
+                                )
+                            }
+                        }
                     }
                 }
             }
-        }
         }
 
         // Sauvegarde dans le compte Google : désactivée par défaut, choisie par la personne
@@ -954,4 +950,3 @@ private fun LocalWeather.labelRes(): StringResource = when (this) {
     LocalWeather.HEATWAVE -> Res.string.weather_heatwave
     LocalWeather.RAINY -> Res.string.weather_rainy
 }
-

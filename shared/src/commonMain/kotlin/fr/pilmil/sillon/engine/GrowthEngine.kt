@@ -56,7 +56,6 @@ data class Growth(
  * à `daysToHarvest.last` plus la durée de récolte.
  */
 object GrowthEngine {
-
     private const val SETTLING_END = 0.15f
     private const val YOUNG_END = 0.40f
     private const val GROWING_END = 0.80f

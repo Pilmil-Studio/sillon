@@ -19,7 +19,6 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -58,7 +57,9 @@ private val InkShadow = Color(0xFF16200F)
 private const val TAU = (2.0 * PI).toFloat()
 
 private fun Color.lighter(t: Float) = lerp(this, Color.White, t)
+
 private fun Color.darker(t: Float) = lerp(this, InkShadow, t)
+
 private fun deg(d: Float) = d * (PI / 180.0).toFloat()
 
 private class Rnd(seed: Int) {
@@ -152,10 +153,12 @@ private fun groupLayout(density: Int): GroupLayout = when {
     density == 3 -> GroupLayout(listOf(0f to -0.24f, -0.25f to 0.2f, 0.25f to 0.2f), 0.56f)
     density == 4 -> GroupLayout(listOf(-0.24f to -0.22f, 0.24f to -0.22f, -0.24f to 0.22f, 0.24f to 0.22f), 0.56f)
     density <= 5 -> GroupLayout(
-        listOf(-0.26f to -0.26f, 0.26f to -0.26f, 0f to 0f, -0.26f to 0.26f, 0.26f to 0.26f), 0.46f,
+        listOf(-0.26f to -0.26f, 0.26f to -0.26f, 0f to 0f, -0.26f to 0.26f, 0.26f to 0.26f),
+        0.46f,
     )
     density <= 8 -> GroupLayout(
-        listOf(-0.3f to -0.2f, 0f to -0.2f, 0.3f to -0.2f, -0.3f to 0.22f, 0f to 0.22f, 0.3f to 0.22f), 0.4f,
+        listOf(-0.3f to -0.2f, 0f to -0.2f, 0.3f to -0.2f, -0.3f to 0.22f, 0f to 0.22f, 0.3f to 0.22f),
+        0.4f,
     )
     else -> GroupLayout(
         listOf(
@@ -196,14 +199,20 @@ internal fun leafPath(o: Offset, dx: Float, dy: Float, len: Float, wid: Float): 
     return Path().apply {
         moveTo(o.x, o.y)
         cubicTo(
-            o.x + dx * len * 0.25f + nx * wid, o.y + dy * len * 0.25f + ny * wid,
-            o.x + dx * len * 0.8f + nx * wid * 0.7f, o.y + dy * len * 0.8f + ny * wid * 0.7f,
-            o.x + dx * len, o.y + dy * len,
+            o.x + dx * len * 0.25f + nx * wid,
+            o.y + dy * len * 0.25f + ny * wid,
+            o.x + dx * len * 0.8f + nx * wid * 0.7f,
+            o.y + dy * len * 0.8f + ny * wid * 0.7f,
+            o.x + dx * len,
+            o.y + dy * len,
         )
         cubicTo(
-            o.x + dx * len * 0.8f - nx * wid * 0.7f, o.y + dy * len * 0.8f - ny * wid * 0.7f,
-            o.x + dx * len * 0.25f - nx * wid, o.y + dy * len * 0.25f - ny * wid,
-            o.x, o.y,
+            o.x + dx * len * 0.8f - nx * wid * 0.7f,
+            o.y + dy * len * 0.8f - ny * wid * 0.7f,
+            o.x + dx * len * 0.25f - nx * wid,
+            o.y + dy * len * 0.25f - ny * wid,
+            o.x,
+            o.y,
         )
         close()
     }
@@ -230,6 +239,7 @@ private fun DrawScope.leaf(p: Sub, o: Offset, angle: Float, len: Float, wid: Flo
 private fun DrawScope.drawBlade(p: Sub, o: Offset, tip: Offset, wid: Float, bend: Float, color: Color) {
     val mx = (o.x + tip.x) / 2f + bend
     val my = o.y + (tip.y - o.y) * 0.55f
+
     fun body(w: Float, shift: Float) = Path().apply {
         moveTo(o.x - w / 2f + shift, o.y)
         quadraticBezierTo(mx - w / 2f + shift, my, tip.x + shift * 0.3f, tip.y)
@@ -272,9 +282,12 @@ private fun DrawScope.curl(o: Offset, dir: Float, size: Float, color: Color) {
     val path = Path().apply {
         moveTo(o.x, o.y)
         cubicTo(
-            o.x + dir * size, o.y - size * 0.4f,
-            o.x + dir * size * 1.1f, o.y - size * 1.2f,
-            o.x + dir * size * 0.3f, o.y - size * 1.1f,
+            o.x + dir * size,
+            o.y - size * 0.4f,
+            o.x + dir * size * 1.1f,
+            o.y - size * 1.2f,
+            o.x + dir * size * 0.3f,
+            o.y - size * 1.1f,
         )
     }
     drawPath(path, color, style = Stroke(width = max(1f, size * 0.09f), cap = StrokeCap.Round))
@@ -401,8 +414,14 @@ private fun DrawScope.fruitBush(
     leaf(p, stemTop, deg(-98f), k * 0.24f, k * 0.09f, leafCol.lighter(0.15f))
     val spots = when (kind) {
         Fruit.CHERRY -> listOf(
-            -0.26f to -0.62f, -0.2f to -0.54f, -0.3f to -0.5f, 0.26f to -0.6f, 0.2f to -0.5f, 0.3f to -0.44f,
-            -0.2f to -0.34f, 0.18f to -0.3f,
+            -0.26f to -0.62f,
+            -0.2f to -0.54f,
+            -0.3f to -0.5f,
+            0.26f to -0.6f,
+            0.2f to -0.5f,
+            0.3f to -0.44f,
+            -0.2f to -0.34f,
+            0.18f to -0.3f,
         )
         else -> listOf(-0.22f to -0.66f, 0.24f to -0.54f, -0.16f to -0.4f, 0.18f to -0.3f)
     }.map { Offset(it.first, it.second * height) }.sortedBy { it.y }
@@ -647,6 +666,7 @@ private fun DrawScope.climber(p: Sub, pod: Pod, leafColor: Color, podColor: Colo
 private fun DrawScope.dome(p: Sub, color: Color, n: Int, leafLen: Float, leafWid: Float, radius: Float, domeH: Float) {
     val k = p.k
     val col = p.c(color)
+
     class Spot(val dx: Float, val dy: Float, val h: Float)
     val spots = (0 until n).map {
         val a = p.rnd.next() * TAU
@@ -686,9 +706,11 @@ private fun DrawScope.lobedLeaf(p: Sub, c: Offset, r: Float, base: Color) {
         shadedOval(Offset(c.x + cos(a) * r * 0.5f, c.y + sin(a) * r * 0.4f), r * 0.42f, r * 0.34f, base, p.simple)
     }
     shadedOval(c, r * 0.5f, r * 0.4f, base.lighter(0.04f), p.simple)
-    if (!p.simple) for (i in 0 until 5) {
-        val a = TAU * i / 5f + deg(-90f)
-        line(c, Offset(c.x + cos(a) * r * 0.8f, c.y + sin(a) * r * 0.62f), r * 0.03f, base.lighter(0.4f).copy(alpha = 0.5f))
+    if (!p.simple) {
+        for (i in 0 until 5) {
+            val a = TAU * i / 5f + deg(-90f)
+            line(c, Offset(c.x + cos(a) * r * 0.8f, c.y + sin(a) * r * 0.62f), r * 0.03f, base.lighter(0.4f).copy(alpha = 0.5f))
+        }
     }
 }
 
@@ -697,7 +719,11 @@ private fun DrawScope.cucurbit(p: Sub, leafColor: Color, kind: Gourd, fruit: Col
     groundShadow(p, k * 0.5f, k * 0.17f)
     val col = p.c(leafColor)
     val placements = listOf(
-        -0.3f to -0.18f, 0.3f to -0.2f, 0f to -0.32f, -0.34f to 0.04f, 0.34f to 0.02f,
+        -0.3f to -0.18f,
+        0.3f to -0.2f,
+        0f to -0.32f,
+        -0.34f to 0.04f,
+        0.34f to 0.02f,
     ).sortedBy { it.second }
     val front = p.at(0f, 0f)
     for ((i, pl) in placements.withIndex()) {
@@ -707,7 +733,13 @@ private fun DrawScope.cucurbit(p: Sub, leafColor: Color, kind: Gourd, fruit: Col
     }
     val fc = p.c(fruit)
     val fl = p.at(0.02f, 0.07f)
-    val stage = if (p.growth < 0.6f) 0 else if (p.ripe) 2 else 1
+    val stage = if (p.growth < 0.6f) {
+        0
+    } else if (p.ripe) {
+        2
+    } else {
+        1
+    }
     if (stage == 0) {
         flowerHead(p, p.at(0.06f, -0.3f), k * 0.1f, 6, p.c(Color(0xFFF6C531)), p.c(Color(0xFFD99A18)), petalLen = 0.5f, petalWid = 0.22f)
         return
@@ -838,9 +870,11 @@ private fun DrawScope.nasturtium(p: Sub) {
         val c = p.at(pad.first, pad.second)
         val r = k * (0.16f - i * 0.004f)
         shadedOval(c, r, r * 0.78f, col.lighter(i * 0.02f), p.simple)
-        if (!p.simple) for (j in 0 until 6) {
-            val a = TAU * j / 6f
-            line(c, Offset(c.x + cos(a) * r * 0.85f, c.y + sin(a) * r * 0.66f), r * 0.04f, col.lighter(0.4f).copy(alpha = 0.5f))
+        if (!p.simple) {
+            for (j in 0 until 6) {
+                val a = TAU * j / 6f
+                line(c, Offset(c.x + cos(a) * r * 0.85f, c.y + sin(a) * r * 0.66f), r * 0.04f, col.lighter(0.4f).copy(alpha = 0.5f))
+            }
         }
     }
     val open = ((p.growth - 0.45f) / 0.35f).coerceIn(0f, 1f)
@@ -914,12 +948,14 @@ private fun DrawScope.heartLeaf(p: Sub, c: Offset, angle: Float, r: Float, base:
     val phi = angle + deg(90f)
     val cs = cos(phi)
     val sn = sin(phi)
+
     // Contour dans un repère où la pointe est en (0, -1) et l'échancrure en (0, 0,1), puis tourné et décalé.
     fun heart(o: Offset, s: Float): Path {
         fun pt(x: Float, y: Float) = Offset(o.x + (x * cs - y * sn) * s, o.y + (x * sn + y * cs) * s)
         return Path().apply {
             val a = pt(0f, 0.1f)
             moveTo(a.x, a.y)
+
             fun curve(x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) {
                 val c1 = pt(x1, y1)
                 val c2 = pt(x2, y2)
@@ -1016,6 +1052,7 @@ private fun DrawScope.papaya(p: Sub) {
     groundShadow(p, k * 0.3f, k * 0.11f)
     val h = 1.75f
     val trunk = p.c(Color(0xFFA6A070))
+
     fun trunkPath(shift: Float, widen: Float) = Path().apply {
         moveTo(p.base.x - k * 0.058f * widen + shift, p.base.y)
         lineTo(p.base.x - k * 0.036f * widen + k * 0.02f + shift, p.base.y - k * h)

@@ -16,7 +16,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GardenCodecV4Test {
-
     @Test
     fun roundTripPreservesSeedLotsAndSeedBearingSlots() {
         val garden = Garden(

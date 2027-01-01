@@ -7,8 +7,10 @@ import kotlinx.serialization.Serializable
 enum class PollinationType(val frenchLabel: String) {
     /** Fécondation dans la fleur avant ouverture : variété fidèle presque sans isolement. */
     AUTOGAME("Autogame (pollinisation fermée)"),
+
     /** Pollinisation croisée par insectes ou vent : risque d'hybridation entre variétés. */
     ALLOGAME("Allogame (pollinisation croisée)"),
+
     /** Multiplication par tubercules, caïeux, éclats de touffe ou boutures. */
     VEGETATIVE("Multiplication végétative"),
 }

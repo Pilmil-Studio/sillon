@@ -12,7 +12,6 @@ import fr.pilmil.sillon.model.Vegetable
 import fr.pilmil.sillon.model.WaterNeed
 
 object VegetableCatalog {
-
     // ---------------------------------------------------------
     // 1. SOLANACÉES (Solanaceae)
     // ---------------------------------------------------------
@@ -1220,7 +1219,8 @@ object VegetableCatalog {
         daysToEmerge = 8..14,
         daysToHarvest = 60..80,
         sowIndoorsWeeksBeforeFrost = null,
-        sowOutdoorsWeeksAfterFrost = 12, // Semis fin d'été / automne
+        // Semis fin d'été / automne
+        sowOutdoorsWeeksAfterFrost = 12,
         transplantWeeksAfterFrost = null,
         harvestDurationWeeks = 10,
         waterNeed = WaterNeed.LOW,

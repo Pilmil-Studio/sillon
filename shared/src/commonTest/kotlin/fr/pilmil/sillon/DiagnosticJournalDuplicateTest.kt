@@ -16,7 +16,6 @@ import kotlin.test.assertNull
 
 /** Deux plants fictifs identiques côte à côte : un seul rappel par plant et par problème, sans rien supprimer. */
 class DiagnosticJournalDuplicateTest {
-
     private val day1 = LocalDate(2026, 6, 1)
     private val day3 = LocalDate(2026, 6, 3)
     private val planted = 1_778_414_400_000L
@@ -27,7 +26,11 @@ class DiagnosticJournalDuplicateTest {
         frostDate = FrostDate(5, 1),
         parcels = listOf(
             Parcel(
-                "p1", "Carré", ParcelType.RAISED_BED_SQUARES, 3, 3,
+                "p1",
+                "Carré",
+                ParcelType.RAISED_BED_SQUARES,
+                3,
+                3,
                 listOf(ParcelSlot(0, 0, "tomate", planted), ParcelSlot(0, 1, "tomate", planted)),
             ),
         ),

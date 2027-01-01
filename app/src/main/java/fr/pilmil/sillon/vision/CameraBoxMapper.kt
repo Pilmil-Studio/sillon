@@ -20,7 +20,6 @@ data class MappedBox(
  * CameraX configuré en `FILL_CENTER` (recadrage centré conservant le ratio).
  */
 object CameraBoxMapper {
-
     internal fun normalizeRotationDegrees(rotationDegrees: Int): Int = ((rotationDegrees % 360) + 360) % 360
 
     /**

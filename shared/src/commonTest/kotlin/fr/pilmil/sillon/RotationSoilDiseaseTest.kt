@@ -19,7 +19,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RotationSoilDiseaseTest {
-
     private val engine = RotationEngine()
 
     private fun note(diseaseId: String?, year: Int = 2026, status: JournalStatus = JournalStatus.OPEN, row: Int = 0, col: Int = 0) =

@@ -76,7 +76,6 @@ enum class AbioticSymptomHint(val frenchLabel: String) {
 enum class ConfidenceTier { PROBABLE, POSSIBLE, UNSURE }
 
 object PhotoDiagnosis {
-
     const val HEALTHY_LABEL = "sain"
     private const val MIN_LEAD = 0.20f
 
@@ -131,6 +130,7 @@ object PhotoDiagnosis {
     fun interpret(rawProbabilities: FloatArray, spec: PhotoModelSpec, family: BotanicalFamily? = null): PhotoVerdict {
         require(rawProbabilities.size == spec.classes.size) { "le modèle et sa description ne correspondent pas" }
         val probabilities = applyHostPrior(rawProbabilities, spec, family)
+
         fun evidence(i: Int) = minOf(rawProbabilities[i], probabilities[i])
         val ranked = probabilities.indices.sortedByDescending { probabilities[it] }
         val best = ranked.first()
@@ -242,7 +242,6 @@ enum class TriageAnswer { YES, NO, UNKNOWN }
  * (voir [target], qui s'appuie sur [DiagnosticEngine]).
  */
 object LeafSpotTriage {
-
     const val MILDIOU = "mildiou"
     const val ALTERNARIOSE = "alternariose"
 

@@ -15,7 +15,6 @@ import fr.pilmil.sillon.model.Vegetable
  * Distances d'isolement indicatives pour jardin amateur : Seed Savers Exchange / SEMAE (GNIS).
  */
 object SeedSavingCatalog {
-
     private const val SOURCE_EXTENSION_SSE = "Iowa State / Colorado State Extension & Seed Savers Exchange"
     private const val SOURCE_VEGETATIVE = "Multiplication végétative (tubercules, caïeux, éclats ou boutures) — ITAB / INRAE"
     private const val SOURCE_FAMILY_DEFAULT = "Repère général par famille botanique"
@@ -82,7 +81,6 @@ object SeedSavingCatalog {
             storageTip = "Pouvoir germinatif optimal pendant 2 ans (bocal hermétique au frais).",
             source = SOURCE_EXTENSION_SSE,
         ),
-
         // Fabacées (autogames très faciles, base de l'autonomie protéique)
         SeedSavingProfile(
             vegetableId = "haricot_nain",
@@ -132,7 +130,6 @@ object SeedSavingCatalog {
             storageTip = "Bocal étanche au sec (3 ans).",
             source = SOURCE_EXTENSION_SSE,
         ),
-
         // Astéracées (laitue : autogame très facile)
         SeedSavingProfile(
             vegetableId = "laitue",
@@ -146,7 +143,6 @@ object SeedSavingCatalog {
             storageTip = "Très bonne conservation au sec et au frais (5 ans).",
             source = SOURCE_EXTENSION_SSE,
         ),
-
         // Cucurbitacées (allogames, pollinisation manuelle possible)
         SeedSavingProfile(
             vegetableId = "courgette",
@@ -196,7 +192,6 @@ object SeedSavingCatalog {
             storageTip = "Excellente conservation : jusqu'à 5 ans au sec.",
             source = SOURCE_EXTENSION_SSE,
         ),
-
         // Brassicacées annuelles vs bisannuelles
         SeedSavingProfile(
             vegetableId = "radis",

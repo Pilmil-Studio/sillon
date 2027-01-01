@@ -1,6 +1,5 @@
 package fr.pilmil.sillon
 
-import fr.pilmil.sillon.data.DiseaseCatalog
 import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.AmbientLightCategory
 import fr.pilmil.sillon.engine.DiagnosticEngine
@@ -15,7 +14,6 @@ import org.junit.Before
 import org.junit.Test
 
 class DiagnosticEngineTest {
-
     private lateinit var engine: DiagnosticEngine
 
     @Before
@@ -90,7 +88,8 @@ class DiagnosticEngineTest {
         val slugResults = engine.diagnose(
             organ = PlantOrgan.LEAF,
             symptoms = listOf("bave argentée séchée", "feuilles déchiquetées nuit"),
-            family = BotanicalFamily.ASTERACEAE, // Salade
+            // Salade
+            family = BotanicalFamily.ASTERACEAE,
         )
 
         assertFalse(slugResults.isEmpty())

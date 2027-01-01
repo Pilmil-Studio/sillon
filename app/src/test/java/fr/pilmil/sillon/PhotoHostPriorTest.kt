@@ -11,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhotoHostPriorTest {
-
     private fun cls(label: String, id: String? = label, group: List<String>? = null) =
         PhotoModelSpec.ModelClass(label, id, group)
 
@@ -20,8 +19,14 @@ class PhotoHostPriorTest {
         format = 1,
         input = PhotoModelSpec.Input(224, 224),
         classes = listOf(
-            cls("sain", null), cls("mildiou"), cls("oidium"), cls("autre", null),
-            cls("pucerons"), cls("pieride_chou"), cls("doryphore"), cls("hors_sujet", null),
+            cls("sain", null),
+            cls("mildiou"),
+            cls("oidium"),
+            cls("autre", null),
+            cls("pucerons"),
+            cls("pieride_chou"),
+            cls("doryphore"),
+            cls("hors_sujet", null),
         ),
         threshold = 0.65f,
     )
@@ -122,7 +127,8 @@ class PhotoHostPriorTest {
     @Test
     fun mergedLeafSpotClassOffersBothSheetsTogether() {
         val merged = PhotoModelSpec(
-            1, PhotoModelSpec.Input(224, 224),
+            1,
+            PhotoModelSpec.Input(224, 224),
             listOf(cls("sain", null), cls("tache_feuille", null, listOf("mildiou", "alternariose")), cls("autre", null)),
             0.65f,
         )

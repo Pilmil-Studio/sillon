@@ -11,8 +11,10 @@ import kotlin.math.abs
 enum class FrameQualityStatus {
     /** Optimal : nette, bien éclairée, feuille bien présente dans le cadre. */
     OPTIMAL,
+
     /** Avertissement : acceptable mais conditions sous-optimales (légèrement sombre, un peu loin). */
     WARNING,
+
     /** Inexploitable : floue, trop sombre, éblouissement ou absence de végétation. */
     UNUSABLE,
 }
@@ -37,7 +39,6 @@ class FrameQualityAnalyzer(
     private val tipText: (FrameTip) -> String = ::defaultTipText,
     private val onQualityEvaluated: (FrameQuality) -> Unit,
 ) : ImageAnalysis.Analyzer {
-
     override fun analyze(image: ImageProxy) {
         val yPlane = image.planes.getOrNull(0)
         val uPlane = image.planes.getOrNull(1)
@@ -88,7 +89,6 @@ class FrameQualityAnalyzer(
         vRowStride: Int,
         vPixelStride: Int,
     ): FrameQuality {
-
         // Zone centrale : tiers central (33% à 66%)
         val startX = width / 4
         val endX = (width * 3) / 4

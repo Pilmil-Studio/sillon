@@ -13,7 +13,6 @@ import java.io.File
  *   Sillon ne laisse alors rien partir.
  */
 object BackupPolicy {
-
     /** Valeurs de BackupAgent.FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED et FLAG_DEVICE_TO_DEVICE_TRANSFER. */
     const val FLAG_CLIENT_SIDE_ENCRYPTION = 1
     const val FLAG_DEVICE_TO_DEVICE = 2
@@ -37,7 +36,6 @@ object BackupPolicy {
  * sur un autre téléphone, où la personne décide de nouveau.
  */
 class CloudBackupConsent(private val noBackupDir: File) {
-
     private val marker: File
         get() = File(noBackupDir, MARKER_NAME)
 

@@ -34,7 +34,6 @@ data class DetectedBox(
 class LeafDetector private constructor(
     private val interpreter: Interpreter,
 ) : AutoCloseable {
-
     private val lock = Any()
     private var closed = false
 

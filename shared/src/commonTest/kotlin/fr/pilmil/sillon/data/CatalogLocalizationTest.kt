@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CatalogLocalizationTest {
-
     @Test
     fun allVegetablesHaveEnglishNameAndAdvice() {
         val missing = mutableListOf<String>()

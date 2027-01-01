@@ -13,7 +13,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogTest {
-
     @Test
     fun testCatalogSizeAndDiversity() {
         val all = VegetableCatalog.ALL_VEGETABLES
@@ -128,19 +127,29 @@ class CatalogTest {
     @Test
     fun traditionAndPlausibleRelationsAreNotWordedAsFacts() {
         val tradition = CompanionRelation(
-            "carotte", "Bloque les nodosités", fr.pilmil.sillon.model.CompanionRiskType.ALLELOPATHY, EvidenceLevel.TRADITION,
+            "carotte",
+            "Bloque les nodosités",
+            fr.pilmil.sillon.model.CompanionRiskType.ALLELOPATHY,
+            EvidenceLevel.TRADITION,
         )
         val note = tradition.noteFor("Carotte")
         assertTrue(note, note.contains("tradition", ignoreCase = true))
         assertTrue(note, note.endsWith(EvidenceLevel.TRADITION.frenchLabel))
         val etaye = CompanionRelation(
-            "tomate", "Moins d'aleurodes", fr.pilmil.sillon.model.CompanionBenefitType.PEST_REPELLENT, EvidenceLevel.ETAYE, "Auteur 2016",
+            "tomate",
+            "Moins d'aleurodes",
+            fr.pilmil.sillon.model.CompanionBenefitType.PEST_REPELLENT,
+            EvidenceLevel.ETAYE,
+            "Auteur 2016",
         )
         assertTrue(etaye.noteFor("Tomate").endsWith("Étayé par essais (Auteur 2016)"))
         for (v in VegetableCatalog.ALL_VEGETABLES) {
-            assertFalse("Un texte « éprouvé » ou « puissant » sans essai : ${v.id}", (v.goodCompanions + v.badCompanions).any {
-                it.rationale.contains("éprouvé") || it.rationale.contains("puissant")
-            })
+            assertFalse(
+                "Un texte « éprouvé » ou « puissant » sans essai : ${v.id}",
+                (v.goodCompanions + v.badCompanions).any {
+                    it.rationale.contains("éprouvé") || it.rationale.contains("puissant")
+                }
+            )
         }
     }
 

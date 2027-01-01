@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class PlatformNeutralSourceTest {
-
     private val forbiddenTokens = listOf(
         "import java.",
         "System.currentTimeMillis",

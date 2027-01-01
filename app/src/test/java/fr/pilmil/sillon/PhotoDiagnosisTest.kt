@@ -14,7 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhotoDiagnosisTest {
-
     // Même forme que le JSON produit par tools/ml/train_sillon.py.
     private val spec = PhotoModelSpec.parse(
         """

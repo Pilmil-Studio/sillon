@@ -19,7 +19,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DiagnosticContextTest {
-
     private val engine = DiagnosticEngine()
     private val planted = 1_778_414_400_000L // 10 mai 2026, midi UTC
 

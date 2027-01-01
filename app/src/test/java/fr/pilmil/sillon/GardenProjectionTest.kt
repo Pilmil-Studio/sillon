@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GardenProjectionTest {
-
     private val width = 1080f
     private val height = 1242f
     private val proj = GardenProjection.forScene(width, height)

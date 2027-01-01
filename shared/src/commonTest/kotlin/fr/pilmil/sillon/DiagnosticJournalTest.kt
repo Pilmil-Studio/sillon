@@ -27,7 +27,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DiagnosticJournalTest {
-
     private val today = LocalDate(2026, 6, 1)
     private val planted = 1_778_414_400_000L
 
@@ -235,9 +234,17 @@ class DiagnosticJournalTest {
 
     private class MemoryStorage(var content: String? = null) : PlatformGardenStorage {
         override fun exists() = content != null
+
         override fun readText() = content
-        override fun writeTextAtomic(content: String): Boolean { this.content = content; return true }
-        override fun quarantineCorrupt() { content = null }
+
+        override fun writeTextAtomic(content: String): Boolean {
+            this.content = content
+            return true
+        }
+
+        override fun quarantineCorrupt() {
+            content = null
+        }
     }
 
     private fun storeWith(garden: Garden): GardenStore {

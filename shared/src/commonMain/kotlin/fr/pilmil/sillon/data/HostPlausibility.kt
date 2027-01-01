@@ -12,7 +12,6 @@ import fr.pilmil.sillon.model.BotanicalFamily
  * mal renseignée dans le potager.
  */
 object HostPlausibility {
-
     /** Plancher du coefficient, jamais zéro. */
     const val FLOOR = 0.05f
 

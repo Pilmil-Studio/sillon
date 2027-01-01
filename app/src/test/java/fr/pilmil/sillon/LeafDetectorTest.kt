@@ -11,7 +11,6 @@ import org.junit.Test
 import org.tensorflow.lite.DataType
 
 class LeafDetectorTest {
-
     @Test
     fun detectorInputMatchesBothRgbTensorLayouts() {
         val pixels = intArrayOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt())

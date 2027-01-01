@@ -7,7 +7,6 @@ import fr.pilmil.sillon.model.Garden
  * et le contexte complet d'un rappel de suivi (plante, maladie éventuelle, repère).
  */
 object DiagnosticJournalLocation {
-
     fun formatLocation(parcelName: String?, slotLabel: String): String {
         val cleanParcel = parcelName?.trim()?.takeIf { it.isNotEmpty() }
         val cleanSlot = slotLabel.trim()

@@ -15,7 +15,6 @@ import fr.pilmil.sillon.model.Parcel
 import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.ParcelType
 import fr.pilmil.sillon.model.daysBetween
-import fr.pilmil.sillon.model.formatDayMonth
 import fr.pilmil.sillon.model.minusDays
 import fr.pilmil.sillon.model.minusWeeks
 import fr.pilmil.sillon.model.plusDays
@@ -27,7 +26,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EnginesAndCatalogEdgeCasesTest {
-
     @Test
     fun companionEngineReturnsNullForUnknownIdsAndScoresOrthogonalVsDiagonal() {
         val engine = CompanionEngine()

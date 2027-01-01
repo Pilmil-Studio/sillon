@@ -23,7 +23,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GardenListModelTest {
-
     private val catalog = VegetableCatalog.ALL_VEGETABLES
     private val today = LocalDate(2026, 6, 15)
 

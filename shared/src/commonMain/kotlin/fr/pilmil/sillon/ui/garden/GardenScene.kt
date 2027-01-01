@@ -103,12 +103,14 @@ private class Look(val sky: SkyState, isDark: Boolean) {
     fun mix(dayValue: Float, nightValue: Float) = dayValue + (nightValue - dayValue) * k
 
     val fogColor = tone(Color(0xFFEAE6CF), Color(0xFF2A4452))
+
     fun fog(c: Color, t: Float) = if (t > 0f) lerp(c, fogColor, t) else c
 
     private val colors = skyColorsFor(sky)
     val skyTop = colors.top
     val skyMid = colors.mid
     val skyHorizon = colors.horizon
+
     fun skyAt(t: Float) = colors.at(t)
 
     val hillFar = tone(Color(0xFFA6CBA8), Color(0xFF1E3A44))
@@ -399,6 +401,7 @@ private fun DrawScope.drawBackdrop(layout: SceneLayout, look: Look) {
         size = Size(w, hz + 8f),
     )
     drawCelestial(w, hz, look)
+
     // Deux bandes de collines, la lointaine plus proche de la brume (perspective atmosphérique).
     fun hill(baseY: Float, amp: Float, freq: Float, phase: Float, color: Color) {
         val path = Path().apply {
@@ -441,8 +444,11 @@ private fun DrawScope.drawGround(layout: SceneLayout, look: Look) {
     clipRect(top = hz) {
         drawRect(
             Brush.verticalGradient(
-                0f to look.lawnFar, 0.45f to look.lawnMid, 1f to look.lawnNear,
-                startY = hz, endY = size.height,
+                0f to look.lawnFar,
+                0.45f to look.lawnMid,
+                1f to look.lawnNear,
+                startY = hz,
+                endY = size.height,
             ),
             topLeft = Offset(0f, hz),
             size = Size(size.width, size.height - hz),
@@ -469,9 +475,14 @@ private fun DrawScope.drawGround(layout: SceneLayout, look: Look) {
         )
         // Allée de terre battue devant le carré.
         val pathPoly = polygon(
-            proj.project(-2.4f, 0f, -1.7f), proj.project(-1.2f, 0f, -0.55f), proj.project(-0.95f, 0f, -0.24f),
-            proj.project(-0.7f, 0f, -0.16f), proj.project(0.7f, 0f, -0.16f), proj.project(0.95f, 0f, -0.24f),
-            proj.project(1.2f, 0f, -0.55f), proj.project(2.4f, 0f, -1.7f),
+            proj.project(-2.4f, 0f, -1.7f),
+            proj.project(-1.2f, 0f, -0.55f),
+            proj.project(-0.95f, 0f, -0.24f),
+            proj.project(-0.7f, 0f, -0.16f),
+            proj.project(0.7f, 0f, -0.16f),
+            proj.project(0.95f, 0f, -0.24f),
+            proj.project(1.2f, 0f, -0.55f),
+            proj.project(2.4f, 0f, -1.7f),
         )
         drawPath(pathPoly, look.pathEdge.copy(alpha = 0.5f), style = Stroke(width = proj.scaleAt(-0.3f) * 0.07f, join = StrokeJoin.Round))
         drawPath(pathPoly, look.pathLight)
@@ -526,7 +537,9 @@ private fun DrawScope.drawParcel(
     val fp = pl.fp
     val s = pl.scale
     val fogAmount = pl.fogAmount
+
     fun P(x: Float, y: Float, z: Float) = proj.project(x, y, z)
+
     fun wood(c: Color, night: Float = 0.45f) = look.fog(look.g(c, night), fogAmount)
     val lineW = max(1.2f, proj.scaleAt(fp.z0) * 0.008f * s)
 
@@ -535,8 +548,10 @@ private fun DrawScope.drawParcel(
         val e = grow * s
         drawPath(
             polygon(
-                P(fp.x0 - e + 0.12f * s, 0f, fp.z0 - e - 0.05f * s), P(fp.x1 + e + 0.12f * s, 0f, fp.z0 - e - 0.05f * s),
-                P(fp.x1 + e + 0.1f * s, 0f, fp.z1 + e - 0.04f * s), P(fp.x0 - e + 0.1f * s, 0f, fp.z1 + e - 0.04f * s),
+                P(fp.x0 - e + 0.12f * s, 0f, fp.z0 - e - 0.05f * s),
+                P(fp.x1 + e + 0.12f * s, 0f, fp.z0 - e - 0.05f * s),
+                P(fp.x1 + e + 0.1f * s, 0f, fp.z1 + e - 0.04f * s),
+                P(fp.x0 - e + 0.1f * s, 0f, fp.z1 + e - 0.04f * s),
             ),
             Color.Black.copy(alpha = alpha * look.mix(1f, 1.4f)),
         )
@@ -544,13 +559,21 @@ private fun DrawScope.drawParcel(
 
     // Une face verticale en deux planches, avec joint, reflet de joint et veinage discret.
     fun face(
-        pt: (Float, Float) -> Offset, // (position le long de la face, hauteur) -> écran
-        a: Float, b: Float, topColor: Color, botColor: Color, seed: Int,
+        // (position le long de la face, hauteur) -> écran
+        pt: (Float, Float) -> Offset,
+        a: Float,
+        b: Float,
+        topColor: Color,
+        botColor: Color,
+        seed: Int,
     ) {
         for (i in 0..1) {
             val y0 = pl.frameH * i / 2f
             val y1 = pl.frameH * (i + 1) / 2f
-            val p00 = pt(a, y0); val p10 = pt(b, y0); val p11 = pt(b, y1); val p01 = pt(a, y1)
+            val p00 = pt(a, y0)
+            val p10 = pt(b, y0)
+            val p11 = pt(b, y1)
+            val p01 = pt(a, y1)
             val c1 = if (i == 0) wood(botColor) else wood(topColor)
             val c0 = if (i == 0) wood(botColor).let { lerp(it, Color.Black, 0.18f) } else wood(topColor).let { lerp(it, Color.Black, 0.08f) }
             drawPath(polygon(p00, p10, p11, p01), Brush.verticalGradient(listOf(c1, c0), startY = min(p01.y, p11.y), endY = max(p00.y, p10.y)))
@@ -595,8 +618,10 @@ private fun DrawScope.drawParcel(
 
     // Terre en retrait, dégradée (plus sombre au fond), cases légèrement variées.
     val soil = polygon(
-        P(fp.innerX0, pl.soilY, fp.innerZ0), P(fp.innerX1, pl.soilY, fp.innerZ0),
-        P(fp.innerX1, pl.soilY, fp.innerZ1), P(fp.innerX0, pl.soilY, fp.innerZ1),
+        P(fp.innerX0, pl.soilY, fp.innerZ0),
+        P(fp.innerX1, pl.soilY, fp.innerZ0),
+        P(fp.innerX1, pl.soilY, fp.innerZ1),
+        P(fp.innerX0, pl.soilY, fp.innerZ1),
     )
     val soilTop = P(0f, pl.soilY, fp.innerZ1).y
     val soilBot = P(0f, pl.soilY, fp.innerZ0).y
@@ -604,7 +629,8 @@ private fun DrawScope.drawParcel(
         soil,
         Brush.verticalGradient(
             listOf(wood(Color(0xFF55382A), 0.5f), wood(Color(0xFF6E4C36), 0.5f), wood(Color(0xFF7A563B), 0.5f)),
-            startY = soilTop, endY = soilBot,
+            startY = soilTop,
+            endY = soilBot,
         ),
     )
     for (r in 0 until fp.rows) {
@@ -667,6 +693,7 @@ private fun DrawScope.drawParcel(
     // Rebord supérieur, plus clair, avec arête vive.
     val rim = wood(Color(0xFFD9AC74), 0.4f)
     val rimBack = wood(Color(0xFFC89B64), 0.4f)
+
     fun strip(x0: Float, z0: Float, x1: Float, z1: Float, c: Color) =
         drawPath(polygon(P(x0, pl.frameH, z0), P(x1, pl.frameH, z0), P(x1, pl.frameH, z1), P(x0, pl.frameH, z1)), c)
     strip(fp.x0, fp.innerZ1, fp.x1, fp.z1, rimBack)
@@ -697,9 +724,15 @@ private fun DrawScope.drawParcel(
                 val cz = fp.cellCenterZ(r)
                 val hh = fp.cell / 2f * 0.9f
                 val ring = Path().apply {
-                    val a = P(cx - hh, pl.soilY, cz - hh); val b = P(cx + hh, pl.soilY, cz - hh)
-                    val d = P(cx + hh, pl.soilY, cz + hh); val e = P(cx - hh, pl.soilY, cz + hh)
-                    moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(d.x, d.y); lineTo(e.x, e.y); close()
+                    val a = P(cx - hh, pl.soilY, cz - hh)
+                    val b = P(cx + hh, pl.soilY, cz - hh)
+                    val d = P(cx + hh, pl.soilY, cz + hh)
+                    val e = P(cx - hh, pl.soilY, cz + hh)
+                    moveTo(a.x, a.y)
+                    lineTo(b.x, b.y)
+                    lineTo(d.x, d.y)
+                    lineTo(e.x, e.y)
+                    close()
                 }
                 val w = max(1.5f, proj.scaleAt(cz, pl.soilY) * (if (isSel) 0.014f else 0.006f))
                 if (isSel) drawPath(ring, color.copy(alpha = 0.16f))
@@ -810,6 +843,7 @@ private fun DrawScope.drawSign(proj: GardenProjection, look: Look, pl: Placement
     val ground = proj.project(0f, 0f, z)
     val sc = proj.scaleAt(z)
     val maxTextW = sc * 1.0f
+
     fun measure(px: Float) = measurer.measure(
         pl.parcel.name,
         style = TextStyle(

@@ -1,6 +1,5 @@
 package fr.pilmil.sillon
 
-import fr.pilmil.sillon.data.VegetableCatalog
 import fr.pilmil.sillon.engine.FrostEngine
 import fr.pilmil.sillon.engine.GardeningAction
 import fr.pilmil.sillon.model.FrostDate
@@ -19,8 +18,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 
 class FrostEngineTest {
-
     private lateinit var engine: FrostEngine
+
     // Référence : Dernière gelée médiane au 15 mai (Saintes Glaces)
     private val frostDate = FrostDate(5, 15)
 

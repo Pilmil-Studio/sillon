@@ -12,10 +12,13 @@ import fr.pilmil.sillon.model.SeedSavingProfile
 enum class SeedViabilityStatus {
     /** Dans la fenêtre optimale : il reste au moins 2 ans de durée germinative attendue. */
     FRESH,
+
     /** Dernière année optimale : à ressemer de préférence cette saison. */
     USE_SOON,
+
     /** À la limite de la durée moyenne : faire un test de germination (10 graines sur papier humide). */
     TEST_GERMINATION,
+
     /** Durée moyenne dépassée : tester impérativement avant semis et semer plus dru. */
     EXPIRED,
 }
@@ -39,7 +42,6 @@ data class GardenSeedAutonomy(
 )
 
 object SeedAutonomyEngine {
-
     fun evaluateViability(lot: SeedLot, currentYear: Int): SeedViabilityAssessment {
         val veg = VegetableCatalog.getById(lot.vegetableId)
         val profile = veg?.let(SeedSavingCatalog::forVegetable)

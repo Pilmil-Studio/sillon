@@ -13,7 +13,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CustomFrostEngineTest {
-
     private val today = LocalDate(2026, 4, 1)
 
     private fun gardenOf(code: String) =

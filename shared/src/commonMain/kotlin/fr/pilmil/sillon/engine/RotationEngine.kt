@@ -47,7 +47,6 @@ data class RotationCheckResult(
 class RotationEngine(
     private val catalogMap: Map<String, Vegetable> = VegetableCatalog.BY_ID,
 ) {
-
     /**
      * Vérifie la conformité de la rotation pour un légume candidat sur un emplacement précis.
      */

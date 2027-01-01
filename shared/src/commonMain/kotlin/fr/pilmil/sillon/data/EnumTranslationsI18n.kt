@@ -440,21 +440,25 @@ internal fun localWeatherLabelI18n(value: LocalWeather, locale: SupportedLocale)
     SupportedLocale.DE -> when (value) {
         LocalWeather.NORMAL -> "Normal"
         LocalWeather.DRY_HOT -> "Trocken und heiß"
+        LocalWeather.HEATWAVE -> "Hitzewelle"
         LocalWeather.RAINY -> "Regnerisch / feucht"
     }
     SupportedLocale.ES -> when (value) {
         LocalWeather.NORMAL -> "Tiempo normal"
         LocalWeather.DRY_HOT -> "Seco y caluroso"
+        LocalWeather.HEATWAVE -> "Ola de calor"
         LocalWeather.RAINY -> "Lluvioso / húmedo"
     }
     SupportedLocale.IT -> when (value) {
         LocalWeather.NORMAL -> "Tempo normale"
         LocalWeather.DRY_HOT -> "Secco e caldo"
+        LocalWeather.HEATWAVE -> "Ondata di calore"
         LocalWeather.RAINY -> "Piovoso / umido"
     }
     SupportedLocale.NL -> when (value) {
         LocalWeather.NORMAL -> "Normaal weer"
         LocalWeather.DRY_HOT -> "Droog en warm"
+        LocalWeather.HEATWAVE -> "Hittegolf"
         LocalWeather.RAINY -> "Regenachtig / vochtig"
     }
 }

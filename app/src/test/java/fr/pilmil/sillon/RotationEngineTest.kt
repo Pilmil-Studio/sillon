@@ -15,7 +15,6 @@ import org.junit.Before
 import org.junit.Test
 
 class RotationEngineTest {
-
     private lateinit var engine: RotationEngine
 
     @Before
@@ -141,8 +140,10 @@ class RotationEngineTest {
             rows = 1,
             cols = 2,
             slots = listOf(
-                ParcelSlot(row = 0, col = 0, vegetableId = "pomme_de_terre"), // Solanaceae sur Solanaceae (2026 - 2024 = 2 ans < 4)
-                ParcelSlot(row = 0, col = 1, vegetableId = "carotte"),        // Apiaceae sur Fabaceae (légitime)
+                // Solanaceae sur Solanaceae (2026 - 2024 = 2 ans < 4)
+                ParcelSlot(row = 0, col = 0, vegetableId = "pomme_de_terre"),
+                // Apiaceae sur Fabaceae (légitime)
+                ParcelSlot(row = 0, col = 1, vegetableId = "carotte"),
             )
         )
 

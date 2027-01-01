@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,17 +32,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Yard
-import androidx.compose.material.icons.filled.Biotech
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Healing
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PestControl
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,7 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -147,8 +138,10 @@ fun DoctorScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Contexte de la plante quand on arrive du potager
-        if (context != null) item {
-            ContextCard(context = context, onBack = onBackToGarden)
+        if (context != null) {
+            item {
+                ContextCard(context = context, onBack = onBackToGarden)
+            }
         }
 
         // En-tête
@@ -171,35 +164,37 @@ fun DoctorScreen(
         }
 
         // Diagnostic photo sur le téléphone, seulement si un modèle est embarqué.
-        if (photoDiagnosisContent != null) item {
-            photoDiagnosisContent(
-                { id ->
-                    // Ouvre la fiche dans la liste complète, puis y fait défiler l'écran.
-                    selectedOrgan = null
-                    selectedDiseaseId = id
-                    val full = DiagnosticEngine(diseases).rankCauses(context, null, diseases)
-                    val inLikely = full.likely.indexOfFirst { it.id == id }
-                    val inOthers = full.others.indexOfFirst { it.id == id }
-                    val index = when {
-                        inLikely >= 0 -> listOffset + inLikely
-                        inOthers >= 0 -> {
-                            showOthers = true
-                            // Les autres causes viennent après les probables et leur titre.
-                            listOffset + full.likely.size + 1 + inOthers
+        if (photoDiagnosisContent != null) {
+            item {
+                photoDiagnosisContent(
+                    { id ->
+                        // Ouvre la fiche dans la liste complète, puis y fait défiler l'écran.
+                        selectedOrgan = null
+                        selectedDiseaseId = id
+                        val full = DiagnosticEngine(diseases).rankCauses(context, null, diseases)
+                        val inLikely = full.likely.indexOfFirst { it.id == id }
+                        val inOthers = full.others.indexOfFirst { it.id == id }
+                        val index = when {
+                            inLikely >= 0 -> listOffset + inLikely
+                            inOthers >= 0 -> {
+                                showOthers = true
+                                // Les autres causes viennent après les probables et leur titre.
+                                listOffset + full.likely.size + 1 + inOthers
+                            }
+                            else -> -1
                         }
-                        else -> -1
-                    }
-                    if (index >= 0) {
+                        if (index >= 0) {
+                            manualKeyOpened = true
+                            scrollTarget = DoctorScrollRequest(index)
+                        }
+                    },
+                    {
                         manualKeyOpened = true
-                        scrollTarget = DoctorScrollRequest(index)
-                    }
-                },
-                {
-                    manualKeyOpened = true
-                    scrollTarget = DoctorScrollRequest(keyStartIndex)
-                },
-                context?.family,
-            )
+                        scrollTarget = DoctorScrollRequest(keyStartIndex)
+                    },
+                    context?.family,
+                )
+            }
         }
 
         // Sélecteur d'organe touché
@@ -259,17 +254,19 @@ fun DoctorScreen(
         }
 
         // Titre liste affections
-        if (showKey) item {
-            Text(
-                text = if (context != null) {
-                    stringResource(Res.string.doctor_likely_title, ranked.likely.size)
-                } else {
-                    stringResource(Res.string.doctor_step_diagnoses, ranked.likely.size)
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
-            )
+        if (showKey) {
+            item {
+                Text(
+                    text = if (context != null) {
+                        stringResource(Res.string.doctor_likely_title, ranked.likely.size)
+                    } else {
+                        stringResource(Res.string.doctor_step_diagnoses, ranked.likely.size)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
 
         // Liste des maladies identifiées
@@ -286,21 +283,23 @@ fun DoctorScreen(
         }
 
         // Autres causes : moins fréquentes sur cette plante, mais jamais cachées pour de bon.
-        if (showKey && context != null && ranked.others.isNotEmpty()) item(key = "others-header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(Res.string.doctor_others_title, ranked.others.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { showOthers = !showOthers }) {
-                    Text(stringResource(if (showOthers) Res.string.doctor_others_hide else Res.string.doctor_others_show))
+        if (showKey && context != null && ranked.others.isNotEmpty()) {
+            item(key = "others-header") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.doctor_others_title, ranked.others.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { showOthers = !showOthers }) {
+                        Text(stringResource(if (showOthers) Res.string.doctor_others_hide else Res.string.doctor_others_show))
+                    }
                 }
             }
         }
@@ -316,12 +315,14 @@ fun DoctorScreen(
             )
         }
 
-        if (context != null) item(key = "uncertain") {
-            SillonOutlinedButton(
-                text = stringResource(Res.string.doctor_note_uncertain),
-                icon = Icons.Filled.Search,
-                onClick = { noting = NoteTarget(null) },
-            )
+        if (context != null) {
+            item(key = "uncertain") {
+                SillonOutlinedButton(
+                    text = stringResource(Res.string.doctor_note_uncertain),
+                    icon = Icons.Filled.Search,
+                    onClick = { noting = NoteTarget(null) },
+                )
+            }
         }
     }
 
@@ -463,7 +464,8 @@ private fun DiseaseCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 SillonBadge(
                     text = disease.pathogenType.localizedLabel(),
-                    modifier = Modifier.widthIn(max = 132.dp), // laisse la place au nom de la maladie
+                    // laisse la place au nom de la maladie
+                    modifier = Modifier.widthIn(max = 132.dp),
                     maxLines = 1,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     textColor = MaterialTheme.colorScheme.onSurfaceVariant,

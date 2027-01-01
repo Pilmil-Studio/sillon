@@ -37,7 +37,6 @@ data class ParcelTemplate(
  * en respectant les associations de [fr.pilmil.sillon.engine.CompanionEngine].
  */
 object ParcelTemplates {
-
     val BEGINNER_SQUARE = ParcelTemplate(
         id = "beginner_square_3x3",
         name = "Carré débutant 3×3",

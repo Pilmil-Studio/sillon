@@ -7,7 +7,6 @@ import fr.pilmil.sillon.model.CompanionRelation
 import fr.pilmil.sillon.model.CompanionRiskType
 import fr.pilmil.sillon.model.EvidenceLevel
 import fr.pilmil.sillon.model.Parcel
-import fr.pilmil.sillon.model.ParcelSlot
 import fr.pilmil.sillon.model.Vegetable
 import kotlin.math.abs
 import kotlin.math.max
@@ -63,7 +62,6 @@ data class ParcelEvaluationResult(
 class CompanionEngine(
     private val catalogMap: Map<String, Vegetable> = VegetableCatalog.BY_ID,
 ) {
-
     /**
      * Évalue l'interaction agronomique entre deux légumes.
      */

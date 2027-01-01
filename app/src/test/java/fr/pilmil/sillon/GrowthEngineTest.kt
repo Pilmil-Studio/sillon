@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GrowthEngineTest {
-
     // Culture type : récolte entre 60 et 80 jours, pendant 4 semaines.
     private fun at(day: Int) = GrowthEngine.growth(day, 60..80, 4)
 

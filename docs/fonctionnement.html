@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>Comment Sillon calcule les dates de semis · Sillon</title>
+<meta name="description" content="Sillon prend la date de dernière gelée comme repère et applique les décalages de la fiche du légume.">
+<link rel="canonical" href="https://sillon.pilmil.org/fonctionnement.html">
+<link rel="alternate" hreflang="fr" href="https://sillon.pilmil.org/fonctionnement.html">
+<link rel="alternate" hreflang="en" href="https://sillon.pilmil.org/en/how-it-works.html">
+<meta property="og:title" content="Comment Sillon calcule les dates de semis · Sillon">
+<meta property="og:description" content="Sillon prend la date de dernière gelée comme repère et applique les décalages de la fiche du légume.">
+<meta property="og:url" content="https://sillon.pilmil.org/fonctionnement.html">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Comment Sillon calcule les dates de semis · Sillon", "description": "Sillon prend la date de dernière gelée comme repère et applique les décalages de la fiche du légume.", "inLanguage": "fr", "url": "https://sillon.pilmil.org/fonctionnement.html"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Sillon", "item": "https://sillon.pilmil.org/"}, {"@type": "ListItem", "position": 2, "name": "Comment Sillon calcule les dates de semis · Sillon", "item": "https://sillon.pilmil.org/fonctionnement.html"}]}]</script>
+<link rel="stylesheet" href="lecture.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header><a href="index.html">Sillon</a> <a href="en/how-it-works.html">English</a></header>
+<main id="contenu">
+<h1>Comment Sillon calcule les dates de semis</h1>
+<p>Sillon prend la date de dernière gelée comme repère et applique les décalages de la fiche du légume. Semis sous abri, semis en place et repiquage donnent ainsi des dates différentes. Pour comprendre un décalage entre deux jardins, comparez leur date de référence avant de modifier les cultures.</p>
+<svg viewBox="0 0 450 54" role="img" aria-label="Gelée → Fiche → Calendrier"><text x="75" y="32" text-anchor="middle">Gelée</text><text x="225" y="32" text-anchor="middle">Fiche</text><text x="375" y="32" text-anchor="middle">Calendrier</text><text x="142" y="32">→</text><text x="292" y="32">→</text></svg><h2>Limites</h2><p>La date de gelée est un repère climatique, pas une prévision météo. Pour une photo, la plante choisie modifie le classement des causes possibles sans exclure les autres.</p><h2>Vérifier le calcul</h2><table><thead><tr><th>Code</th><th>Tests</th></tr></thead><tbody><tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/engine/FrostEngine.kt">FrostEngine</a></td><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/app/src/test/java/fr/pilmil/sillon/FrostEngineTest.kt">FrostEngineTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/engine/CompanionEngine.kt">CompanionEngine</a></td><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/app/src/test/java/fr/pilmil/sillon/CompanionEngineTest.kt">CompanionEngineTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/engine/RotationEngine.kt">RotationEngine</a></td><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/app/src/test/java/fr/pilmil/sillon/RotationEngineTest.kt">RotationEngineTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/engine/DiagnosticEngine.kt">DiagnosticEngine</a></td><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/app/src/test/java/fr/pilmil/sillon/DiagnosticEngineTest.kt">DiagnosticEngineTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/engine/SeedAutonomyEngine.kt">SeedAutonomyEngine</a></td><td>Non référencé</td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonMain/kotlin/fr/pilmil/sillon/data/GardenCodec.kt">GardenCodec</a></td><td><a href="https://github.com/Pilmil-Studio/sillon/blob/main/shared/src/commonTest/kotlin/fr/pilmil/sillon/GardenCodecTest.kt">GardenCodecTest</a></td></tr>
+</tbody></table><section><h2><a href="compagnonnage-potager.html">Choisir des associations de plantes au potager</a></h2><p>Avant de déplacer une culture, ouvrez la fiche du légume et repérez le niveau de preuve de l’association. Une pratique traditionnelle et une relation étudiée en essai n’ont pas le même poids.</p></section>
+<section><h2><a href="rotation-cultures-familles.html">Planifier une rotation par famille botanique</a></h2><p>Une tomate suivie d’un poivron change le nom de la culture mais conserve la même famille. Retrouvez la parcelle et consultez les cultures qui l’ont occupée.</p></section>
+<section><h2><a href="diagnostic-maladies-feuilles.html">Examiner une feuille avec une photo hors ligne</a></h2><p>Choisissez la plante concernée, puis photographiez une feuille nette en lumière diffuse. Gardez une partie saine dans le cadre pour comparer la couleur et la forme des taches.</p></section>
+<section><h2><a href="recolter-ses-graines.html">Récolter ses graines et reconnaître les cotylédons</a></h2><p>Avant de garder des graines, consultez la fiche de la culture pour repérer les risques de croisement. Étiquetez chaque lot avec la variété et la date de récolte.</p></section>
+<a href="legumes.html">Fiches des légumes</a>
+</main>
+<footer><a href="index.html">Sillon</a> <a href="https://pilmil.org/guides/">Guides Pilmil Studio</a></footer>
+</body>
+</html>
