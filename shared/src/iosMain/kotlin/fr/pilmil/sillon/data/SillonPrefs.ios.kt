@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import platform.Foundation.NSUserDefaults
 
 class IosSillonPrefs : SillonPrefs {
-
     private val defaults = NSUserDefaults.standardUserDefaults
 
     override var onboarded: Boolean

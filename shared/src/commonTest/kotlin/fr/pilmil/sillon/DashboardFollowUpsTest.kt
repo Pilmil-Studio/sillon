@@ -9,7 +9,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DashboardFollowUpsTest {
-
     private fun sampleEntry(id: String, parcelId: String = "p1", row: Int = 0, col: Int = 0) =
         DiagnosticJournalEntry(
             id = id,

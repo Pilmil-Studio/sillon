@@ -28,7 +28,6 @@ import fr.pilmil.sillon.engine.FrostEngine
 import fr.pilmil.sillon.model.todayLocalDate
 import java.time.DayOfWeek
 import java.time.Duration
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
@@ -39,7 +38,6 @@ import java.util.concurrent.TimeUnit
  * cette quinzaine. Rien n'est envoyé quand il n'y a rien à faire.
  */
 object SowingReminders {
-
     private const val WORK_NAME = "rappel-semis"
     const val CHANNEL_ID = "semis"
     private val SEND_AT: LocalTime = LocalTime.of(9, 0)
@@ -72,7 +70,6 @@ object SowingReminders {
 }
 
 class SowingReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-
     @SuppressLint("MissingPermission") // Vérifiée par canNotify.
     override suspend fun doWork(): Result {
         val context = applicationContext

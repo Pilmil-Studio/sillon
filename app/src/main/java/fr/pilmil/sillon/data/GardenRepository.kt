@@ -13,7 +13,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 class GardenRepository(private val dir: File) {
-
     constructor(context: Context) : this(context.filesDir)
 
     private val gardenFile: File
@@ -122,7 +121,7 @@ class GardenRepository(private val dir: File) {
                         val slot = parcel.getSlot(r, c)
                         out.write(
                             "${parcel.name};${parcel.type.frenchLabel};${r + 1};${c + 1};" +
-                            "${slot?.vegetableId ?: "Vide"};${slot?.plantedDate ?: ""}\n"
+                                "${slot?.vegetableId ?: "Vide"};${slot?.plantedDate ?: ""}\n"
                         )
                     }
                 }

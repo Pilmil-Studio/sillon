@@ -11,7 +11,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class GardenSceneMotionTest {
-
     private fun parcels(count: Int) = (0 until count).map {
         Parcel(id = "p$it", name = "Carré $it", type = ParcelType.RAISED_BED_SQUARES, rows = 2, cols = 2)
     }

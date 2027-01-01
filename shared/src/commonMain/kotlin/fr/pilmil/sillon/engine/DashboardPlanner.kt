@@ -48,7 +48,6 @@ data class DashboardPlan(
 }
 
 object DashboardPlanner {
-
     /** Une quinzaine : +/- 7 jours autour de la date idéale. */
     const val TOLERANCE_DAYS = 7
 

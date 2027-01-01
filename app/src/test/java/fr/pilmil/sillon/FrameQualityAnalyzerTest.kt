@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FrameQualityAnalyzerTest {
-
     private val analyzer = FrameQualityAnalyzer {}
 
     private fun buildPlanes(

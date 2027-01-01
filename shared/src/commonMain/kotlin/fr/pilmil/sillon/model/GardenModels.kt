@@ -17,6 +17,7 @@ data class FrostDate(
 
     companion object {
         fun of(month: Int, day: Int): FrostDate = FrostDate(month, day)
+
         fun from(localDate: LocalDate): FrostDate = FrostDate(localDate.monthNumber, localDate.dayOfMonth)
 
         /** Nombre de jours maximal d'un mois d'une date saisie ; février compte 29 jours (année bissextile). */

@@ -12,7 +12,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 class AndroidGardenStorage(private val dir: File) : PlatformGardenStorage {
-
     private val gardenFile: File
         get() = File(dir, FILE_NAME)
 

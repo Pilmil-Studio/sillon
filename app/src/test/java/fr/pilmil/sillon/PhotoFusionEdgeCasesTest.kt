@@ -11,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhotoFusionEdgeCasesTest {
-
     private val spec = PhotoModelSpec(
         format = 1,
         input = PhotoModelSpec.Input(288, 288),

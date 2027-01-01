@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LeafSpotTriageTest {
-
     private val leads = listOf("mildiou" to 0.36f, "alternariose" to 0.32f, "autre" to 0.2f)
 
     @Test
@@ -57,20 +56,28 @@ class LeafSpotTriageTest {
         assertTrue(no.first > no.second)
         val yes = LeafSpotTriage.combine(0.3f, 0.3f, mapOf(LeafSpotQuestion.CONCENTRIC_RINGS to TriageAnswer.YES))
         assertTrue(Math.abs(yes.first - yes.second) > Math.abs(no.first - no.second))
-        val unknown = LeafSpotTriage.combine(0.36f, 0.32f, mapOf(
-            LeafSpotQuestion.WHITE_FUZZ_OR_OILY to TriageAnswer.UNKNOWN,
-            LeafSpotQuestion.CONCENTRIC_RINGS to TriageAnswer.UNKNOWN,
-        ))
+        val unknown = LeafSpotTriage.combine(
+            0.36f,
+            0.32f,
+            mapOf(
+                LeafSpotQuestion.WHITE_FUZZ_OR_OILY to TriageAnswer.UNKNOWN,
+                LeafSpotQuestion.CONCENTRIC_RINGS to TriageAnswer.UNKNOWN,
+            )
+        )
         assertEquals(0.36f, unknown.first, 1e-5f)
         assertEquals(0.32f, unknown.second, 1e-5f)
     }
 
     @Test
     fun twoAgreeingAnswersAddUp() {
-        val (m, a) = LeafSpotTriage.combine(0.3f, 0.3f, mapOf(
-            LeafSpotQuestion.WHITE_FUZZ_OR_OILY to TriageAnswer.YES,
-            LeafSpotQuestion.CONCENTRIC_RINGS to TriageAnswer.NO,
-        ))
+        val (m, a) = LeafSpotTriage.combine(
+            0.3f,
+            0.3f,
+            mapOf(
+                LeafSpotQuestion.WHITE_FUZZ_OR_OILY to TriageAnswer.YES,
+                LeafSpotQuestion.CONCENTRIC_RINGS to TriageAnswer.NO,
+            )
+        )
         assertTrue(m / (m + a) > 0.8f)
     }
 

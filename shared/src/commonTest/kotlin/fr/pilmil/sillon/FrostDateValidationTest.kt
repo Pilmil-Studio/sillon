@@ -7,7 +7,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FrostDateValidationTest {
-
     @Test
     fun leapDayIsAccepted() {
         assertTrue(FrostDate.isValid(2, 29))

@@ -470,7 +470,9 @@ fun SillonApp(
                                 onClick = { showSeedBank = true },
                             ),
                         )
-                    } else emptyList()
+                    } else {
+                        emptyList()
+                    }
                     DashboardScreen(
                         horizons = horizons,
                         placeLabel = if (customFrostActive) {

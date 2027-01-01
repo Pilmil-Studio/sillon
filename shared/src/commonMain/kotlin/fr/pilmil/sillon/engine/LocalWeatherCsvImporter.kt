@@ -19,7 +19,6 @@ data class LocalWeatherCsvSummary(
  * `date,tmin,tmax,humidity` (la colonne `humidity` est facultative).
  */
 object LocalWeatherCsvImporter {
-
     fun parse(csvContent: String): LocalWeatherCsvSummary? {
         val lines = csvContent.lineSequence()
             .map { it.trim() }

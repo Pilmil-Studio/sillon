@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 /** Le formatage reçoit motif et noms de mois (valeurs fabriquées, lues dans les ressources par l'interface). */
 class DayMonthFormatTest {
-
     private fun months(prefix: String) = (1..12).map { "$prefix$it" }
 
     @Test

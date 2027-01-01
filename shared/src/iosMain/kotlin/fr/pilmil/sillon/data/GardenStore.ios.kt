@@ -16,7 +16,6 @@ import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
 
 class IosGardenStorage : PlatformGardenStorage {
-
     private val fileManager = NSFileManager.defaultManager
 
     private val docsDir: String by lazy {

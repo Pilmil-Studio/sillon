@@ -53,7 +53,6 @@ class FrostEngine(
     private val defaultCatalog: List<Vegetable> = VegetableCatalog.ALL_VEGETABLES,
     val climate: Climate = Climate.TEMPERATE,
 ) {
-
     private val anchorName = if (climate == Climate.TROPICAL) "le début de saison" else "la dernière gelée"
 
     private fun List<Vegetable>.forClimate(): List<Vegetable> = filter { climate in it.climates }
@@ -63,13 +62,21 @@ class FrostEngine(
      * un semis de janvier se rattache à l'ancre de l'année précédente, une récolte longue à celle d'il y a deux ans.
      */
     private fun anchors(frostDate: FrostDate, currentDate: LocalDate): List<LocalDate> =
-        if (climate == Climate.TROPICAL) (-2..1).map { getLastFrostDate(frostDate, currentDate.year + it) }
-        else listOf(getLastFrostDate(frostDate, currentDate.year))
+        if (climate == Climate.TROPICAL) {
+            (-2..1).map { getLastFrostDate(frostDate, currentDate.year + it) }
+        } else {
+            listOf(getLastFrostDate(frostDate, currentDate.year))
+        }
 
     /** Position relative à l'ancre, en toutes lettres (« 3 sem. après la dernière gelée »). */
     private fun relative(weeks: Int): String =
-        if (climate == Climate.TROPICAL) "${abs(weeks)} sem. ${if (weeks >= 0) "après" else "avant"} le début de saison"
-        else if (weeks >= 0) "$weeks sem. après gelée" else "${abs(weeks)} sem. avant dernière gelée"
+        if (climate == Climate.TROPICAL) {
+            "${abs(weeks)} sem. ${if (weeks >= 0) "après" else "avant"} le début de saison"
+        } else if (weeks >= 0) {
+            "$weeks sem. après gelée"
+        } else {
+            "${abs(weeks)} sem. avant dernière gelée"
+        }
 
     /**
      * Tâches de semis en intérieur (rebord de fenêtre ou lampe horticole), possibles toute l'année

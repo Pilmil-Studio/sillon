@@ -10,7 +10,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class BackupPolicyTest {
-
     @get:Rule
     val tmp = TemporaryFolder()
 

@@ -24,7 +24,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SkyPhaseTest {
-
     private val paris = SkyPlace(48.85, 2.35)
     private val juneSolstice = LocalDate(2026, 6, 21)
     private val decemberSolstice = LocalDate(2026, 12, 21)

@@ -21,7 +21,6 @@ import org.junit.Test
 import kotlinx.datetime.LocalDate
 
 class DashboardPlannerTest {
-
     private val frost = FrostDate(5, 15)
     private val emptyGarden = Garden(id = "g", name = "Test", frostDate = frost)
 

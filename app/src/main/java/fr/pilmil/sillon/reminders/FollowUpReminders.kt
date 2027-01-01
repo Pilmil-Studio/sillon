@@ -34,7 +34,6 @@ import kotlinx.datetime.toLocalDateTime
 
 /** Une seule alarme pour toutes les entrées à revérifier le même jour. */
 object FollowUpReminders {
-
     private const val CHANNEL_ID = "suivi"
     private const val TAG = "suivi-diagnostic"
     private const val PREFS = "follow_up_alarms"

@@ -15,7 +15,6 @@ import fr.pilmil.sillon.model.SoilCarryover
  * retenue (`seedlingStageOnly = true`).
  */
 object DiseaseCatalog {
-
     val MILDIOU = Disease(
         id = "mildiou",
         name = "Mildiou",

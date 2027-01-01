@@ -23,7 +23,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SeedAutonomyAndCatalogTest {
-
     @Test
     fun everyVegetableHasCompleteSeedSavingProfile() {
         assertTrue(VegetableCatalog.ALL_VEGETABLES.isNotEmpty())
@@ -184,12 +183,16 @@ class SeedAutonomyAndCatalogTest {
     fun addSeedLotClampsTextFieldsAndCapsLotsSoExportsRemainValid() {
         val mem = object : PlatformGardenStorage {
             private var data: String? = null
+
             override fun exists(): Boolean = data != null
+
             override fun readText(): String? = data
+
             override fun writeTextAtomic(content: String): Boolean {
                 data = content
                 return true
             }
+
             override fun quarantineCorrupt() {
                 data = null
             }
@@ -231,12 +234,16 @@ class SeedAutonomyAndCatalogTest {
     fun gardenStorePersistsSeedBearingAndSeedLots() {
         val mem = object : PlatformGardenStorage {
             private var data: String? = null
+
             override fun exists(): Boolean = data != null
+
             override fun readText(): String? = data
+
             override fun writeTextAtomic(content: String): Boolean {
                 data = content
                 return true
             }
+
             override fun quarantineCorrupt() {
                 data = null
             }

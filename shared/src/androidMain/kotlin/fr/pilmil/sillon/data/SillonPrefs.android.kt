@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 class AndroidSillonPrefs(context: Context) : SillonPrefs {
-
     private val prefs = context.getSharedPreferences("sillon_prefs", Context.MODE_PRIVATE)
 
     override var onboarded: Boolean

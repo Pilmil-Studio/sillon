@@ -8,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CameraBoxMapperTest {
-
     @Test
     fun fillCenterPreservesCenterWhenAspectRatiosDiffer() {
         // Image portrait 480x640 (ratio 3:4) affichée dans un viewport 1080x1920 (ratio 9:16).

@@ -28,7 +28,6 @@ import org.junit.Test
 import java.time.ZoneId
 
 class TropicalCalendarTest {
-
     private val tropicalOnly = VegetableCatalog.ALL_VEGETABLES.filter { Climate.TEMPERATE !in it.climates }
     private val ids = tropicalOnly.map { it.id }.toSet()
 
@@ -110,6 +109,7 @@ class TropicalCalendarTest {
     fun searchFindsCollectivitiesByNameOrCode() {
         // Même règle que DepartmentSearch : préfixe du code ou nom sans accent ni casse.
         fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
+
         fun search(q: String) = FrenchFrostCatalog.DEPARTMENTS
             .filter { it.code.lowercase().startsWith(fold(q)) || fold(it.name).contains(fold(q)) }.map { it.code }
         assertEquals(listOf("987"), search("Polynésie"))

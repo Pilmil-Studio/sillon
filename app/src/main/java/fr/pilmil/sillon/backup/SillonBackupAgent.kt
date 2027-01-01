@@ -9,7 +9,6 @@ import android.os.Build
  * sans le choix de la personne, et jamais sans chiffrement de bout en bout.
  */
 class SillonBackupAgent : BackupAgentHelper() {
-
     override fun onFullBackup(data: FullBackupDataOutput) {
         val flags = if (Build.VERSION.SDK_INT >= BackupPolicy.MIN_SDK_WITH_FLAGS) data.transportFlags else 0
         val consent = CloudBackupConsent(noBackupFilesDir)

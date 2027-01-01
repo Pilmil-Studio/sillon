@@ -19,7 +19,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GardenNeighborhoodTest {
-
     private val catalog = VegetableCatalog.ALL_VEGETABLES
 
     @Test
@@ -75,7 +74,8 @@ class GardenNeighborhoodTest {
             slots = listOf(
                 ParcelSlot(0, 0, "carotte"),
                 ParcelSlot(0, 1, "poireau"),
-                ParcelSlot(1, 0, "carotte"), // même légume adjacent à (0,0) : ignoré
+                // même légume adjacent à (0,0) : ignoré
+                ParcelSlot(1, 0, "carotte"),
                 ParcelSlot(1, 1, "tomate"),
             ),
         )
@@ -119,6 +119,7 @@ class GardenNeighborhoodTest {
     fun neighborSentenceNamesTheEvidenceLevelAndDoesNotPresentTraditionAsFact() {
         val a = catalog.first { it.id == "haricot_nain" }
         val b = catalog.first { it.id == "oignon" }
+
         fun link(positive: Boolean, level: EvidenceLevel) = NeighborLink(a, b, positive, protects = false, evidence = level)
 
         assertEquals(Res.string.garden_link_tradition_clash, link(false, EvidenceLevel.TRADITION).sentenceRes())

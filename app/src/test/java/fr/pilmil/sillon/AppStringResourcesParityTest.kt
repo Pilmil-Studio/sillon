@@ -9,7 +9,6 @@ import org.w3c.dom.Element
 
 /** Les chaînes Android de l'appli (notification, navigation) existent dans les six langues, avec les mêmes marqueurs. */
 class AppStringResourcesParityTest {
-
     private val dirs = listOf("values", "values-en", "values-de", "values-es", "values-it", "values-nl")
     private val marker = Regex("%(\\d+\\$)?[sdf]")
 

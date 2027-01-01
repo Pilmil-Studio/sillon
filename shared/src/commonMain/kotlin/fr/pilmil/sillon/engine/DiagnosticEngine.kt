@@ -102,7 +102,6 @@ data class RankedCauses(val likely: List<Disease>, val others: List<Disease>)
 class DiagnosticEngine(
     private val diseases: List<Disease> = DiseaseCatalog.ALL_DISEASES,
 ) {
-
     /**
      * Arbre de diagnostic multicritère combinant l'organe atteint, les symptômes observés
      * et la famille botanique de la plante pour identifier les affections probables et leurs traitements bio.

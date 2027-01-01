@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class DiagnosticJournalLocationTest {
-
     @Test
     fun formatLocationCombinesParcelAndSlotWhenBothPresent() {
         assertEquals(

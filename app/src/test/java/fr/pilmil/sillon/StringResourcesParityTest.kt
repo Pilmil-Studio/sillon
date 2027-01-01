@@ -9,7 +9,6 @@ import org.w3c.dom.Element
 
 /** Les six fichiers de chaînes de l'interface doivent avoir les mêmes clés et les mêmes marqueurs de formatage. */
 class StringResourcesParityTest {
-
     private val dirs = listOf("values", "values-en", "values-de", "values-es", "values-it", "values-nl")
     private val marker = Regex("%(\\d+\\$)?[sdf]")
 

@@ -22,7 +22,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class GardenRepositoryTest {
-
     @get:Rule
     val tmp = TemporaryFolder()
 

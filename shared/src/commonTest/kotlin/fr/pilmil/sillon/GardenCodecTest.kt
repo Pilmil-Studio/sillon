@@ -18,7 +18,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GardenCodecTest {
-
     private val now = 1_750_000_000_000L
 
     private fun baseGarden(
@@ -222,7 +221,11 @@ class GardenCodecTest {
         val garden = baseGarden(
             parcels = listOf(
                 Parcel(
-                    "p1", "Carré", ParcelType.RAISED_BED_SQUARES, 2, 2,
+                    "p1",
+                    "Carré",
+                    ParcelType.RAISED_BED_SQUARES,
+                    2,
+                    2,
                     listOf(ParcelSlot(0, 0, "tagete", plantedDate = 1_700_000_000_000L), ParcelSlot(0, 1, "tomate")),
                 ),
             ),

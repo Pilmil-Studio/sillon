@@ -2,7 +2,6 @@ package fr.pilmil.sillon.data
 
 import androidx.compose.runtime.Composable
 import fr.pilmil.sillon.engine.DiagnosticJournal
-import fr.pilmil.sillon.model.BotanicalFamily
 import fr.pilmil.sillon.model.CropHistoryEntry
 import fr.pilmil.sillon.model.FollowUpAnswer
 import fr.pilmil.sillon.model.FrostDate
@@ -34,21 +33,28 @@ data class GardenUpdate(val garden: Garden, val saved: Boolean, val refused: Boo
 
 interface PlatformGardenStorage {
     fun exists(): Boolean
+
     /** Le texte du fichier, ou null si la lecture a échoué (le fichier existe mais n'est pas lisible). */
     fun readText(): String?
+
     fun writeTextAtomic(content: String): Boolean
+
     fun quarantineCorrupt()
 }
 
 /** Ce que contient le fichier du potager, sans rien modifier sur le disque. */
 sealed interface GardenFile {
     data class Found(val garden: Garden) : GardenFile
+
     /** Première ouverture : aucun fichier. */
     data object Missing : GardenFile
+
     /** Le fichier se lit mais son contenu n'est pas un potager. */
     data object Corrupt : GardenFile
+
     /** Erreur d'entrée-sortie : le fichier existe peut-être intact, on n'y touche pas. */
     data object Unreadable : GardenFile
+
     /** Fichier écrit par une version plus récente de l'appli. */
     data class NewerVersion(val foundVersion: Int, val supportedVersion: Int) : GardenFile
 }
@@ -57,8 +63,10 @@ sealed interface GardenFile {
 sealed interface GardenLoad {
     /** [recovered] : un fichier illisible a été mis de côté et un potager neuf créé. */
     data class Ready(val garden: Garden, val recovered: Boolean = false) : GardenLoad
+
     /** Lecture impossible pour l'instant : aucune modification possible tant qu'un nouvel essai n'a pas réussi. */
     data object ReadFailed : GardenLoad
+
     /** Le fichier vient d'une version plus récente de Sillon : il est laissé intact. */
     data class NewerVersion(val foundVersion: Int, val supportedVersion: Int) : GardenLoad
 }
@@ -69,7 +77,6 @@ sealed interface GardenLoad {
  * toute modification est refusée, de sorte qu'un potager par défaut ne remplace jamais un fichier existant.
  */
 class GardenStore(private val storage: PlatformGardenStorage) {
-
     private var recoveryNotice = false
     private var held: Garden? = null
 
@@ -196,14 +203,19 @@ class GardenStore(private val storage: PlatformGardenStorage) {
     /** Marque ou démarque un plant comme porte-graine (récolte de semences prévue). */
     fun setSlotSeedBearing(parcelId: String, row: Int, col: Int, seedBearing: Boolean): GardenUpdate = mutate { current ->
         val updatedParcels = current.parcels.map { parcel ->
-            if (parcel.id != parcelId) parcel
-            else parcel.copy(
-                slots = parcel.slots.map { slot ->
-                    if (slot.row == row && slot.col == col && slot.vegetableId != null) {
-                        slot.copy(seedBearing = seedBearing)
-                    } else slot
-                },
-            )
+            if (parcel.id != parcelId) {
+                parcel
+            } else {
+                parcel.copy(
+                    slots = parcel.slots.map { slot ->
+                        if (slot.row == row && slot.col == col && slot.vegetableId != null) {
+                            slot.copy(seedBearing = seedBearing)
+                        } else {
+                            slot
+                        }
+                    },
+                )
+            }
         }
         current.copy(parcels = updatedParcels)
     }
@@ -288,8 +300,11 @@ class GardenStore(private val storage: PlatformGardenStorage) {
      * Une date qui n'existe pas au calendrier (31 avril) est refusée sans rien modifier.
      */
     fun updateCustomFrost(month: Int, day: Int): GardenUpdate = mutate { current ->
-        if (!FrostDate.isValid(month, day)) current
-        else current.copy(customFrostDate = FrostDate(month, day), useCustomFrost = true)
+        if (!FrostDate.isValid(month, day)) {
+            current
+        } else {
+            current.copy(customFrostDate = FrostDate(month, day), useCustomFrost = true)
+        }
     }
 
     /** Revient au département (false) ou réactive les dates saisies (true, seulement s'il y en a). Rien n'est effacé. */

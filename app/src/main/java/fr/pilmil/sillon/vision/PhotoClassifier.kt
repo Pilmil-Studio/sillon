@@ -20,10 +20,13 @@ import java.nio.channels.FileChannel
 /** Issue d'une analyse : on distingue la photo illisible, le modèle en échec et l'analyse annulée. */
 sealed interface PhotoResult {
     data class Success(val verdict: PhotoVerdict) : PhotoResult
+
     /** La photo n'a pas pu être lue ou décodée. */
     data class DecodeFailed(val cause: Throwable?) : PhotoResult
+
     /** Le modèle a échoué sur une photo pourtant lue. */
     data class InferenceFailed(val cause: Throwable) : PhotoResult
+
     /** Le classifieur a été fermé (écran quitté) avant ou pendant l'analyse : rien à afficher. */
     data object Cancelled : PhotoResult
 }
@@ -37,8 +40,11 @@ data class PhotoAnalysis(
 
 sealed interface PhotoDetailedResult {
     data class Success(val analysis: PhotoAnalysis) : PhotoDetailedResult
+
     data class DecodeFailed(val cause: Throwable?) : PhotoDetailedResult
+
     data class InferenceFailed(val cause: Throwable) : PhotoDetailedResult
+
     data object Cancelled : PhotoDetailedResult
 }
 
@@ -52,7 +58,6 @@ class PhotoClassifier private constructor(
     val spec: PhotoModelSpec,
     private val leafDetector: LeafDetector? = null,
 ) : AutoCloseable {
-
     // Protège l'interpréteur : close() attend la fin d'une inférence en cours, et classify() refuse un interpréteur fermé.
     private val lock = Any()
     private var closed = false
@@ -222,8 +227,14 @@ class PhotoClassifier private constructor(
                 ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
                 ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
                 ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-                ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.postRotate(90f); matrix.postScale(-1f, 1f) }
-                ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postRotate(270f); matrix.postScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_TRANSPOSE -> {
+                    matrix.postRotate(90f)
+                    matrix.postScale(-1f, 1f)
+                }
+                ExifInterface.ORIENTATION_TRANSVERSE -> {
+                    matrix.postRotate(270f)
+                    matrix.postScale(-1f, 1f)
+                }
                 else -> return bitmap
             }
             return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)

@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class DiagnosticAndLightEdgeCasesTest {
-
     private val engine = DiagnosticEngine()
 
     @Test

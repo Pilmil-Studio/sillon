@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.pilmil.sillon.engine.DiagnosticContext
 import fr.pilmil.sillon.engine.DiagnosticJournal
-import fr.pilmil.sillon.engine.DiagnosticJournalLocation
 import fr.pilmil.sillon.model.Disease
 import fr.pilmil.sillon.model.JournalDraft
 import fr.pilmil.sillon.model.nowEpochMillis

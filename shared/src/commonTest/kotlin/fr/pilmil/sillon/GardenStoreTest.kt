@@ -51,7 +51,6 @@ private class FakeGardenStorage(
 }
 
 class GardenStoreTest {
-
     @Test
     fun loadGardenCreatesAndSavesDefaultWhenMissing() {
         val storage = FakeGardenStorage(null)
@@ -214,7 +213,10 @@ class GardenStoreTest {
             store.updateWateringConditions(true, LocalWeather.DRY_HOT),
             store.updateEnvironment(GrowingEnvironment.BALCONY),
         )
-        results.forEach { assertTrue(it.refused); assertFalse(it.saved) }
+        results.forEach {
+            assertTrue(it.refused)
+            assertFalse(it.saved)
+        }
         assertEquals(0, storage.writeCalls)
         assertEquals(0, storage.quarantineCalls)
         assertEquals(original, storage.content)
@@ -248,8 +250,11 @@ class GardenStoreTest {
     fun writeFailureKeepsInMemoryGardenAndReportsIt() {
         val failing = object : PlatformGardenStorage {
             override fun exists(): Boolean = false
+
             override fun readText(): String? = null
+
             override fun writeTextAtomic(content: String): Boolean = false
+
             override fun quarantineCorrupt() {}
         }
         // Fichier absent mais impossible à créer : pas de potager « prêt » à modifier.
@@ -351,10 +356,16 @@ class GardenStoreTest {
     @Test
     fun exportThenImportRoundTripIsUnchanged() {
         val garden = Garden(
-            id = "g", name = "Aller-retour", frostDate = FrostDate(4, 2),
+            id = "g",
+            name = "Aller-retour",
+            frostDate = FrostDate(4, 2),
             parcels = listOf(
                 fr.pilmil.sillon.model.Parcel(
-                    "p1", "Carré", ParcelType.RAISED_BED_SQUARES, 2, 2,
+                    "p1",
+                    "Carré",
+                    ParcelType.RAISED_BED_SQUARES,
+                    2,
+                    2,
                     listOf(fr.pilmil.sillon.model.ParcelSlot(0, 1, "tomate", 1_700_000_000_000L)),
                 ),
             ),
