@@ -48,7 +48,6 @@ class IosSillonPrefs : SillonPrefs {
             defaults.setObject(value.name, forKey = KEY_EXPERIENCE_MODE)
         }
 
-
     override var companionEvidenceFilter: CompanionEvidenceFilter
         get() = enumValueOrDefault(defaults.stringForKey(KEY_COMPANION_FILTER), CompanionEvidenceFilter.ALL_WITH_BADGE)
         set(value) {
@@ -60,7 +59,6 @@ class IosSillonPrefs : SillonPrefs {
         set(value) {
             defaults.setObject(value.name, forKey = KEY_DOCTOR_ENTRY)
         }
-
 
     override var enableSeedlingTrays: Boolean
         get() = defaults.boolForKey(KEY_ENABLE_SEEDLING_TRAYS)
@@ -79,7 +77,6 @@ class IosSillonPrefs : SillonPrefs {
         set(value) {
             defaults.setBool(value, forKey = KEY_ENABLE_STAGGERED_SOWING)
         }
-
 
     private inline fun <reified T : Enum<T>> enumValueOrDefault(raw: String?, fallback: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: fallback

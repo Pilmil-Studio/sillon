@@ -36,7 +36,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PersonalizationAndRetentionTest {
-
     @Test
     fun parcelTemplatesHaveValidVegetableIdsAndNoAntagonisms() {
         val companion = CompanionEngine()
