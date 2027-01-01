@@ -21,7 +21,6 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
 
 class PhotoDonationTest {
-
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 
     private fun segment(marker: Int, payload: String): ByteArray {
@@ -32,7 +31,6 @@ class PhotoDonationTest {
     private val soi = bytes(0xFF, 0xD8)
     private val eoi = bytes(0xFF, 0xD9)
     private val table = segment(0xDB, "table")
-    // Données compressées avec un octet échappé et un marqueur de reprise, à conserver tels quels.
     private val scan = segment(0xDA, "scan") + bytes(0x12, 0xFF, 0x00, 0x34, 0xFF, 0xD0, 0x56)
 
     @Test
