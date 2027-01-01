@@ -229,7 +229,7 @@ object WeeklyActionPlanner {
                         done = actionId in completedIds,
                     )
                 }
-                LocalWeather.NORMAL -> Unit
+                LocalWeather.NORMAL, LocalWeather.HEATWAVE -> Unit
             }
         }
 

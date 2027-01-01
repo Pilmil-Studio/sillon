@@ -33,7 +33,6 @@ class AndroidSillonPrefs(context: Context) : SillonPrefs {
         get() = enumValueOrDefault(prefs.getString(KEY_EXPERIENCE_MODE, null), ExperienceMode.ESSENTIAL)
         set(value) = prefs.edit().putString(KEY_EXPERIENCE_MODE, value.name).apply()
 
-
     override var companionEvidenceFilter: CompanionEvidenceFilter
         get() = enumValueOrDefault(prefs.getString(KEY_COMPANION_FILTER, null), CompanionEvidenceFilter.ALL_WITH_BADGE)
         set(value) = prefs.edit().putString(KEY_COMPANION_FILTER, value.name).apply()
@@ -41,7 +40,6 @@ class AndroidSillonPrefs(context: Context) : SillonPrefs {
     override var doctorEntryPreference: DoctorEntryPreference
         get() = enumValueOrDefault(prefs.getString(KEY_DOCTOR_ENTRY, null), DoctorEntryPreference.PHOTO_FIRST)
         set(value) = prefs.edit().putString(KEY_DOCTOR_ENTRY, value.name).apply()
-
 
     override var enableSeedlingTrays: Boolean
         get() = prefs.getBoolean(KEY_ENABLE_SEEDLING_TRAYS, false)
@@ -54,7 +52,6 @@ class AndroidSillonPrefs(context: Context) : SillonPrefs {
     override var enableStaggeredSowing: Boolean
         get() = prefs.getBoolean(KEY_ENABLE_STAGGERED_SOWING, false)
         set(value) = prefs.edit().putBoolean(KEY_ENABLE_STAGGERED_SOWING, value).apply()
-
 
     private inline fun <reified T : Enum<T>> enumValueOrDefault(raw: String?, fallback: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: fallback

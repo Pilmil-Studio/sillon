@@ -397,11 +397,13 @@ private fun VerdictText(
     val tierProbable = stringResource(Res.string.photo_tier_probable)
     val tierPossible = stringResource(Res.string.photo_tier_possible)
     val tierUnsure = stringResource(Res.string.photo_tier_unsure)
-    fun tier(score: Float) = when (PhotoDiagnosis.confidenceTier(score, threshold)) {
-        ConfidenceTier.PROBABLE -> tierProbable
-        ConfidenceTier.POSSIBLE -> tierPossible
-        ConfidenceTier.UNSURE -> tierUnsure
-    }
+
+    fun tier(score: Float) =
+        when (PhotoDiagnosis.confidenceTier(score, threshold)) {
+            ConfidenceTier.PROBABLE -> tierProbable
+            ConfidenceTier.POSSIBLE -> tierPossible
+            ConfidenceTier.UNSURE -> tierUnsure
+        }
     // Le verdict, même sûr, reste une piste : la clé de diagnostic est toujours proposée.
     val keyButton: @Composable () -> Unit = {
         TextButton(onClick = onOpenKey, shape = buttonShape) { Text(stringResource(Res.string.photo_open_key)) }
@@ -565,18 +567,26 @@ private fun VerdictText(
 }
 
 private fun SubstrateMoisture.localizedPhotoLabel(): String =
-    if (currentLanguageCode().lowercase().startsWith("fr")) frenchLabel else when (this) {
-        SubstrateMoisture.DRY -> "Dry soil"
-        SubstrateMoisture.MOIST -> "Moist soil"
-        SubstrateMoisture.WATERLOGGED -> "Waterlogged soil"
+    if (currentLanguageCode().lowercase().startsWith("fr")) {
+        frenchLabel
+    } else {
+        when (this) {
+            SubstrateMoisture.DRY -> "Dry soil"
+            SubstrateMoisture.MOIST -> "Moist soil"
+            SubstrateMoisture.WATERLOGGED -> "Waterlogged soil"
+        }
     }
 
 private fun AbioticSymptomHint.localizedPhotoLabel(): String =
-    if (currentLanguageCode().lowercase().startsWith("fr")) frenchLabel else when (this) {
-        AbioticSymptomHint.WILTED_OR_DROOPING -> "Limp / drooping leaves"
-        AbioticSymptomHint.STRETCHED_PALE_STEMS -> "Long pale stems leaning to light"
-        AbioticSymptomHint.TINY_WEBS_OR_SPECKS -> "Speckled leaves / fine webbing"
-        AbioticSymptomHint.GNATS_FROM_SOIL -> "Small black gnats on soil"
+    if (currentLanguageCode().lowercase().startsWith("fr")) {
+        frenchLabel
+    } else {
+        when (this) {
+            AbioticSymptomHint.WILTED_OR_DROOPING -> "Limp / drooping leaves"
+            AbioticSymptomHint.STRETCHED_PALE_STEMS -> "Long pale stems leaning to light"
+            AbioticSymptomHint.TINY_WEBS_OR_SPECKS -> "Speckled leaves / fine webbing"
+            AbioticSymptomHint.GNATS_FROM_SOIL -> "Small black gnats on soil"
+        }
     }
 
 /** Deux questions pour départager mildiou et alternariose, et le conseil de photographier le revers de la feuille. */
