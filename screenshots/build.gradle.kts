@@ -25,7 +25,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.compose.components:components-resources:1.7.3")
 }
