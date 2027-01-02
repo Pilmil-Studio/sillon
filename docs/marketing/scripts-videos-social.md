@@ -45,12 +45,12 @@ Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmi
 | `0–3 s` | Plan rapproché feuille + téléphone en mode avion | Ouvrir la photo de feuille dans Sillon | `Sans 4G au potager` | « Une tache sur une feuille, sans réseau au jardin ? » |
 | `3–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo à ta demande, sans envoi automatique ni fichier gardé. » |
 | `8–13 s` | Résultat affiché à l'écran | Montrer l'encart d'analyse et l'option de don | `Copie mémoire temporaire` | « Seule une copie sans métadonnées reste en mémoire à l'écran, sauf export volontaire. » |
-| `13–18 s` | Fiche maladie correspondante | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Une piste à vérifier avec vingt-deux fiches maladies et des gestes préventifs. » |
+| `13–18 s` | Fiche maladie correspondante | Appuyer sur le bouton du résultat pour ouvrir la fiche et montrer les limites | `Une piste, pas une certitude` | « Une piste à vérifier avec vingt-deux fiches maladies et des gestes préventifs. » |
 | `18–21 s` | Bascule mode sombre / fort contraste | Montrer la lisibilité au soleil | `Lisible dehors` | « Gratuit, sans abonnement et sans compte. » |
 | `21–23 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Consulte tes fiches hors ligne. » |
 
 **Légende prête à poster** :
-Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi automatique ni écriture permanente (seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, pour un éventuel export volontaire), et ouvre la fiche correspondante dans un catalogue de 22 fiches maladies. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
+Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi automatique ni écriture permanente (seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, pour un éventuel export volontaire). Si une maladie est proposée, un appui sur le bouton du résultat ouvre sa fiche parmi les 22 du catalogue. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
 
 **Premier commentaire épinglé** :
 Transparence sur les limites des fiches et du repérage photo : `sillon.pilmil.org/sources.html`.
