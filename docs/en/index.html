@@ -29,6 +29,22 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:0 1rem;list-style:none;margin:0;padding:.5rem 0;border-block:1px solid var(--pm-line)}
 .rules li{padding-block:.5rem;min-width:0}
 .rules strong{display:block}.rules span{color:var(--pm-muted);font-size:.9rem}
+.video-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (min-width:780px){.video-showcase{grid-template-columns:minmax(0,1fr) auto;gap:2.5rem}}
+.video-copy{min-width:0}
+.video-copy h2{margin:0 0 .75rem}
+.video-copy p{margin:0 0 1rem;color:var(--pm-muted);max-width:44ch}
+.video-points{list-style:none;padding:0;margin:0 0 1.25rem;border-top:1px solid var(--pm-line)}
+.video-points li{padding:.6rem 0;border-bottom:1px solid var(--pm-line);font-weight:700;font-size:.98rem}
+.video-points li::before{content:"✓ ";color:var(--pm-accent)}
+.video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
+.video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
+.video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+.video-transcript{margin-top:.75rem;border-top:1px solid var(--pm-line);padding-top:.5rem;font-size:.92rem;color:var(--pm-muted);max-width:50ch}
+.video-transcript summary{cursor:pointer;font-weight:700;color:var(--pm-fg);min-height:44px;display:flex;align-items:center}
+.video-transcript ol{margin:.25rem 0 0;padding-left:1.25rem}
+.video-transcript li{margin-bottom:.3rem}
+@media print{.video-frame{display:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sillon","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Offline vegetable garden planner and frost-based sowing calendar. Free, open source, no account and no ads.","url":"https://sillon.pilmil.org/en/","inLanguage":"en","installUrl":"https://play.google.com/store/apps/details?id=fr.pilmil.sillon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"isAccessibleForFree":true,"license":"https://www.mozilla.org/MPL/2.0/","author":{"@type":"Organization","name":"Pilmil Studio","url":"https://pilmil.org/en/"}}</script>
 </head>
@@ -67,6 +83,43 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
   </ul>
 </section>
 
+<section class="pm-wrap pm-section" id="presentation" aria-labelledby="presentation-title">
+  <div class="video-showcase">
+    <div class="video-copy">
+      <p class="kicker">Video · 18 s</p>
+      <h2 id="presentation-title">Sillon at a glance</h2>
+      <p>From your frost-based tasks to raised-bed planning and offline plant health guides, everything stays on your phone.</p>
+      <ul class="video-points">
+        <li>Free, no account, no ads, offline</li>
+        <li>73 vegetable sheets and 22 disease guides</li>
+        <li>Manual local file backup</li>
+      </ul>
+      <div class="pm-actions">
+        <a class="pm-btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon">Google Play</a>
+        <a class="pm-btn pm-ghost" href="../video/sillon-presentation.mp4" download>Download video</a>
+      </div>
+      <p class="video-meta">Vertical 9:16 · 1.5 MB · Plays on demand · Silent video with French on-screen text</p>
+      <details class="video-transcript">
+        <summary>Text description of scenes (French video, 18 s)</summary>
+        <ol>
+          <li>0–3.5 s: home screen listing tasks for the next two weeks tied to local last frost.</li>
+          <li>3.5–7.4 s: raised-bed perspective plan showing companion planting indicators.</li>
+          <li>7.4–10.8 s: offline disease and pest guide with preventive steps.</li>
+          <li>10.8–13.6 s: vegetable encyclopedia screen (capture showing “66 fiches botaniques complètes”, catalog since expanded to 73 sheets; temperatures, spacing and watering notes).</li>
+          <li>13.6–15.6 s: temperate or tropical climate settings with data kept locally.</li>
+          <li>15.6–18 s: end card “Sillon · Free on Android · sillon.pilmil.org”.</li>
+        </ol>
+      </details>
+    </div>
+    <figure class="video-frame">
+      <video controls playsinline preload="metadata" poster="../video/sillon-poster.jpg" width="720" height="1280" aria-label="Sillon overview video (18 seconds)">
+        <source src="../video/sillon-presentation.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="../video/sillon-presentation.mp4">Download the MP4 file</a>.
+      </video>
+    </figure>
+  </div>
+</section>
+
 <section class="pm-wrap pm-section" id="features">
   <h2>What Sillon does</h2>
   <div class="pm-cards">
@@ -84,7 +137,7 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
     </div>
     <div class="pm-card">
       <h3>4-year crop rotation &amp; plant health</h3>
-      <p>73 vegetables, herbs and flowers with full English sheets, plus 21 disease and pest guides with organic remedies, bed journal follow-ups and optional on-device photo screening.</p>
+      <p>73 vegetables, herbs and flowers with full English sheets, plus 22 disease and pest guides with organic remedies, bed journal follow-ups and optional on-device photo screening.</p>
     </div>
   </div>
 </section>

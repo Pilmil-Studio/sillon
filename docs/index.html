@@ -35,6 +35,22 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
 .door:hover{filter:brightness(1.08)}
 .also{padding-left:1.15em;color:var(--pm-muted);max-width:70ch;margin:0}
 .also li{margin-bottom:.5rem}.also strong{color:var(--pm-fg)}
+.video-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (min-width:780px){.video-showcase{grid-template-columns:minmax(0,1fr) auto;gap:2.5rem}}
+.video-copy{min-width:0}
+.video-copy h2{margin:0 0 .75rem}
+.video-copy p{margin:0 0 1rem;color:var(--pm-muted);max-width:44ch}
+.video-points{list-style:none;padding:0;margin:0 0 1.25rem;border-top:1px solid var(--pm-line)}
+.video-points li{padding:.6rem 0;border-bottom:1px solid var(--pm-line);font-weight:700;font-size:.98rem}
+.video-points li::before{content:"✓ ";color:var(--pm-accent)}
+.video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
+.video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
+.video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+.video-transcript{margin-top:.75rem;border-top:1px solid var(--pm-line);padding-top:.5rem;font-size:.92rem;color:var(--pm-muted);max-width:50ch}
+.video-transcript summary{cursor:pointer;font-weight:700;color:var(--pm-fg);min-height:44px;display:flex;align-items:center}
+.video-transcript ol{margin:.25rem 0 0;padding-left:1.25rem}
+.video-transcript li{margin-bottom:.3rem}
+@media print{.video-frame{display:none}}
 </style>
 <link rel="canonical" href="https://sillon.pilmil.org/">
 <link rel="alternate" hreflang="fr" href="https://sillon.pilmil.org/">
@@ -91,6 +107,43 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
   </div>
 </section>
 
+<section class="pm-wrap pm-section" id="presentation" aria-labelledby="presentation-titre">
+  <div class="video-showcase">
+    <div class="video-copy">
+      <p class="kicker">En vidéo · 18 s</p>
+      <h2 id="presentation-titre">Sillon en un coup d’œil</h2>
+      <p>Des tâches de la quinzaine au plan des carrés et à l’aide photo hors ligne, tout reste sur votre téléphone.</p>
+      <ul class="video-points">
+        <li>Gratuit, sans compte, sans publicité, hors ligne</li>
+        <li>73 fiches légumes et 22 fiches maladies</li>
+        <li>Sauvegarde manuelle en fichier local</li>
+      </ul>
+      <div class="pm-actions">
+        <a class="pm-btn" href="#installer">Installer Sillon</a>
+        <a class="pm-btn pm-ghost" href="video/sillon-presentation.mp4" download>Télécharger la vidéo</a>
+      </div>
+      <p class="video-meta">Format vertical 9:16 · 1,5 Mo · Lecture à la demande, sans son</p>
+      <details class="video-transcript">
+        <summary>Description textuelle des scènes (18 s)</summary>
+        <ol>
+          <li>0–3,5 s : accueil affichant les travaux de la quinzaine selon les dernières gelées locales.</li>
+          <li>3,5–7,4 s : plan des carrés potagers en perspective avec indicateurs de voisinage entre plantes.</li>
+          <li>7,4–10,8 s : diagnostic des maladies et ravageurs courants avec pistes préventives hors ligne.</li>
+          <li>10,8–13,6 s : encyclopédie potagère (capture affichant « 66 fiches botaniques complètes », catalogue porté depuis à 73 fiches ; températures, espacements, arrosage).</li>
+          <li>13,6–15,6 s : réglages de climat tempéré ou tropical et données conservées sur l’appareil.</li>
+          <li>15,6–18 s : écran final « Sillon · Gratuit sur Android · sillon.pilmil.org ».</li>
+        </ol>
+      </details>
+    </div>
+    <figure class="video-frame">
+      <video controls playsinline preload="metadata" poster="video/sillon-poster.jpg" width="720" height="1280" aria-label="Vidéo de présentation de Sillon (18 secondes)">
+        <source src="video/sillon-presentation.mp4" type="video/mp4">
+        Votre navigateur ne peut pas lire cette vidéo. <a href="video/sillon-presentation.mp4">Télécharger le fichier MP4</a>.
+      </video>
+    </figure>
+  </div>
+</section>
+
 <section class="pm-wrap" id="besoins">
   <span id="images"></span>
   <article class="pm-seq">
@@ -128,7 +181,7 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
       <h3>« Il y a des taches sur une feuille. Qu'est-ce que c'est ? »</h3>
       <p>Sillon vous aide à chercher la cause. Ce n'est pas un diagnostic certain : en cas de doute, demandez conseil à un jardinier, une pépinière ou un conseiller de votre région.</p>
       <ul>
-        <li><strong>Des questions simples</strong> selon l'endroit touché, parmi 21 maladies et ravageurs courants, avec des pistes de traitement doux.</li>
+        <li><strong>Des questions simples</strong> selon l'endroit touché, parmi 22 maladies et ravageurs courants, avec des pistes de traitement doux.</li>
         <li><strong>Depuis la plante concernée</strong> : le bouton « Il a un problème » met les causes les plus probables en premier, sans cacher les autres.</li>
         <li><strong>Une photo analysée sur le téléphone</strong> : elle n'est envoyée nulle part, et si l'appli n'est pas assez sûre, elle le dit.</li>
       </ul>
@@ -314,9 +367,9 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
   <h2>Questions fréquentes</h2>
   <details><summary>Les dates de semis sont-elles exactes ?</summary><p>Ce sont des repères, calculés à partir d'une date médiane de dernière gelée pour votre département. Une année donnée peut s'en écarter : vous pouvez corriger la date selon votre jardin et votre expérience.</p></details>
   <details><summary>Le diagnostic par photo est-il fiable ?</summary><p>C'est une aide, pas un avis certain. Certaines maladies se ressemblent, comme le mildiou et l'alternariose : recoupez avec les questions de l'écran, et demandez conseil à un professionnel en cas de doute.</p></details>
-  <details><summary>Ma photo est-elle conservée ?</summary><p>Non. Elle est analysée sur le téléphone et n'est pas conservée après l'analyse.</p></details>
+  <details><summary>Ma photo est-elle conservée ?</summary><p>Aucun envoi automatique et aucune écriture permanente sur le téléphone : le fichier temporaire est supprimé après l’analyse, et seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, au cas où vous choisissiez d’exporter un don volontaire.</p></details>
   <details><summary>Puis-je l'utiliser sur un balcon ou en appartement ?</summary><p>Oui. Sillon sait gérer des jardinières de balcon et des pots d'intérieur, avec une estimation de la lumière.</p></details>
-  <details><summary>En quelles langues est l'application ?</summary><p>Sillon est disponible en 6 langues : français, anglais, allemand, espagnol, italien et néerlandais. Les 73 fiches de légumes et les 21 fiches maladies disposent aussi d'une version anglaise complète.</p></details>
+  <details><summary>En quelles langues est l'application ?</summary><p>Sillon est disponible en 6 langues : français, anglais, allemand, espagnol, italien et néerlandais. Les 73 fiches de légumes et les 22 fiches maladies disposent aussi d'une version anglaise complète.</p></details>
   <details><summary>Qui est derrière Sillon ?</summary><p>Sillon est conçue par Pilmil Studio, association française loi 1901 qui publie des applications libres et hors ligne. La planification, la rotation et le compagnonnage reposent sur des règles déterministes testées ; seul le diagnostic photo optionnel embarque un modèle de reconnaissance exécuté localement sur l'appareil.</p></details>
 </section>
 </main>
