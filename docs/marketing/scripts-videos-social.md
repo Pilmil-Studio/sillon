@@ -24,7 +24,7 @@ Trois formats courts pensés pour le tournage en extérieur ou sur balcon (jardi
 | `17–20 s` | Mode avion + écran stable | Pause de lecture | `Sillon · hors ligne · gratuit` | « Gratuit, sans pub et hors ligne au jardin. » |
 
 **Légende prête à poster** :
-Finis les calendriers génériques : Sillon cale vos semis, repiquages et récoltes sur la date de dernière gelée de votre région (ou en saison tropicale). 73 fiches légumes, plan des parcelles et rotations sur 4 ans. Gratuit, hors ligne, sans pub. Lien : `sillon.pilmil.org`.
+Sillon cale vos semis, repiquages et récoltes sur la date des dernières gelées de votre région (ou en saison tropicale). 73 fiches légumes, plan des parcelles et rotations sur 4 ans. Gratuit, hors ligne, sans pub. Lien : `sillon.pilmil.org`.
 
 **Premier commentaire épinglé** :
 Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmil.org/quand-semer.html`.
@@ -45,12 +45,12 @@ Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmi
 | `0–3 s` | Plan rapproché feuille + téléphone en mode avion | Ouvrir la photo de feuille dans Sillon | `Sans 4G au potager` | « Une tache sur une feuille, sans réseau au jardin ? » |
 | `3–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo à ta demande, sans envoi automatique ni fichier gardé. » |
 | `8–13 s` | Résultat affiché à l'écran | Montrer l'encart d'analyse et l'option de don | `Copie mémoire temporaire` | « Seule une copie sans métadonnées reste en mémoire à l'écran, sauf export volontaire. » |
-| `13–18 s` | Fiche maladie correspondante | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Une piste à vérifier avec vingt et une fiches maladies et des gestes préventifs. » |
+| `13–18 s` | Fiche maladie correspondante | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Une piste à vérifier avec vingt-deux fiches maladies et des gestes préventifs. » |
 | `18–21 s` | Bascule mode sombre / fort contraste | Montrer la lisibilité au soleil | `Lisible dehors` | « Gratuit, sans abonnement et sans compte. » |
-| `21–23 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Un carnet utile dans la poche. » |
+| `21–23 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Consulte tes fiches hors ligne. » |
 
 **Légende prête à poster** :
-Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi automatique ni écriture permanente (seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, pour un éventuel export volontaire), et renvoie vers 21 fiches détaillées. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
+Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi automatique ni écriture permanente (seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, pour un éventuel export volontaire), et ouvre la fiche correspondante dans un catalogue de 22 fiches maladies. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
 
 **Premier commentaire épinglé** :
 Transparence sur les limites des fiches et du repérage photo : `sillon.pilmil.org/sources.html`.
