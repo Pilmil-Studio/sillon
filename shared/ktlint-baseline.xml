@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
-    <file name="../../sillon-guides/shared/src/androidMain/kotlin/fr/pilmil/sillon/data/GardenStore.android.kt">
+    <file name="src/androidMain/kotlin/fr/pilmil/sillon/data/GardenStore.android.kt">
         <error line="15" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
-    <file name="../../sillon-guides/shared/src/androidMain/kotlin/fr/pilmil/sillon/data/SillonPrefs.android.kt">
+    <file name="src/androidMain/kotlin/fr/pilmil/sillon/data/SillonPrefs.android.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="36" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="45" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="58" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="../../sillon-guides/shared/src/androidUnitTest/kotlin/fr/pilmil/sillon/PlatformNeutralSourceTest.kt">
+    <file name="src/androidUnitTest/kotlin/fr/pilmil/sillon/PlatformNeutralSourceTest.kt">
         <error line="8" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="src/commonMain/kotlin/fr/pilmil/sillon/data/CatalogLocalization.kt">
