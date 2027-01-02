@@ -1,0 +1,20 @@
+Plan je zaaibeurten, deel je bedden in en volg je moestuin seizoen na seizoen, zonder account of internetverbinding. Sillon is gemaakt voor hobbytuiniers, balkontuinen en combinatieteelt.
+
+GEMAAKT VOOR JOUW MOESTUIN
+
+• Zaaikalender op laatste vorstdatum: voorzaaien, direct zaaien, uitplanten en oogsten passen zich aan jouw eigen vorstdatum aan (wereldwijd instelbaar) of aan 104 Franse gebieden (inclusief tropisch klimaat).
+• Vakken-, balkon- en binnenplan: orden vierkante-meterbedden, rijen, potten en bakken in bovenaanzicht, perspectief of toegankelijke lijst. Balkon- en binnenmodus met lichtinschatting.
+• Onderbouwde combinatieteelt: zie welke buren goed samengaan of elkaar hinderen. Elke combinatie toont het bewijsniveau (ondersteund door proeven, plausibel of tuintraditie).
+• 4-jarige vruchtwisseling: voorkom dat dezelfde plantenfamilie elkaar opvolgt en krijg een melding bij eerder genoteerde hardnekkige ziekten.
+• 73 fiches voor groenten, kruiden en bloemen: plantafstanden, kiemtemperaturen, waterbehoefte, standplaats, rassen en praktische tips.
+• Hulp bij ziekten en plagen: herken veelvoorkomende problemen via symptomen of een lokaal op het toestel geanalyseerde foto (indicatief).
+
+JOUW GEGEVENS BLIJVEN LOKAAL
+
+• Gratis, zonder advertenties, zonder trackers en zonder account.
+• Geen internettoestemming: je gegevens en foto’s verlaten je telefoon nooit.
+• Lokale versleutelde back-up (.pilmil) en export naar JSON en CSV.
+• Beschikbaar in 6 talen: Nederlands, Frans, Engels, Duits, Spaans en Italiaans.
+
+Vrije software (MPL-2.0) door Pilmil Studio.
+Broncode: https://github.com/Pilmil-Studio/sillon

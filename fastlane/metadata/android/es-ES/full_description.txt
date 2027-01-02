@@ -1,0 +1,20 @@
+Planifica tus siembras, organiza tus bancales y sigue tu huerto temporada tras temporada, sin cuenta ni conexión a Internet. Sillon está pensado para huertos domésticos, balcones y bancales elevados.
+
+HECHO PARA TU HUERTO
+
+• Calendario basado en la última helada: semilleros, siembra directa, trasplantes y cosechas se ajustan a tu propia fecha de última helada (en cualquier lugar del mundo) o a 104 territorios franceses (clima tropical incluido).
+• Plano de parcelas, balcón e interior: organiza bancales, hileras, macetas y jardineras en vista cenital, perspectiva o lista accesible. Modo balcón e interior con estimación de luz.
+• Asociación de cultivos con fuentes: identifica vecinos favorables o a evitar. Cada asociación indica su nivel de evidencia (respaldado por ensayos, plausible o tradición hortícola).
+• Rotación de cultivos de 4 años: evita repetir la misma familia botánica y recibe un aviso cuando se ha anotado una enfermedad persistente en una parcela.
+• 73 fichas de hortalizas, aromáticas y flores: densidades de plantación, temperaturas de germinación, riego, exposición, variedades y consejos prácticos.
+• Ayuda al diagnóstico y cuidados naturales: identifica plagas y enfermedades comunes por síntomas o mediante foto analizada en el dispositivo (orientativo, para contrastar con la clave de síntomas).
+
+TUS DATOS SE QUEDAN CONTIGO
+
+• Gratis, sin anuncios, sin rastreadores y sin crear cuenta.
+• Sin permiso de Internet: tus datos y fotos nunca salen del teléfono.
+• Copia de seguridad local cifrada (.pilmil) y exportación JSON/CSV.
+• Disponible en 6 idiomas: español, francés, inglés, alemán, italiano y neerlandés.
+
+Software libre (MPL-2.0) de Pilmil Studio.
+Código fuente: https://github.com/Pilmil-Studio/sillon
