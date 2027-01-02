@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# https://sillon.pilmil.org/llms.txt
+
+Sitemap: https://sillon.pilmil.org/sitemap.xml

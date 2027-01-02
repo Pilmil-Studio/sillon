@@ -1,0 +1,20 @@
+Pianifica le semine, organizza le aiuole e segui il tuo orto stagione dopo stagione, senza account né connessione Internet. Sillon è pensato per orti domestici, balconi e coltivazioni consociate.
+
+PROGETTATO PER IL TUO ORTO
+
+• Calendario basato sull’ultima gelata: semine protette, semine dirette, trapianti e raccolti si adattano alla tua data dell’ultima gelata (ovunque nel mondo) oppure a 104 territori francesi (clima tropicale incluso).
+• Mappa di aiuole, balcone e interni: organizza orti rialzati, filari, vasi e fioriere in vista dall’alto, prospettiva o elenco accessibile. Modalità balcone e interni con stima della luce.
+• Consociazioni basate su fonti: individua le piante vicine favorevoli o da evitare. Ogni associazione indica il livello di prova (supportata da prove, plausibile o tradizione orticola).
+• Rotazione delle colture su 4 anni: evita di ripetere la stessa famiglia botanica e ricevi un avviso se è stata annotata una malattia persistente in un’aiuola.
+• 73 schede di ortaggi, erbe aromatiche e fiori: densità, temperature di germinazione, irrigazione, esposizione, varietà e consigli pratici.
+• Aiuto alla diagnosi e cure naturali: riconosci malattie e parassiti comuni per sintomi o tramite foto analizzata sul dispositivo (solo indicativo).
+
+I TUOI DATI RESTANO SUL TELEFONO
+
+• Gratuito, senza pubblicità, senza tracker e senza account.
+• Nessun permesso Internet: dati e foto non lasciano mai il telefono.
+• Backup locale cifrato (.pilmil) ed esportazione JSON e CSV.
+• Disponibile in 6 lingue: italiano, francese, inglese, tedesco, spagnolo e olandese.
+
+Software libero (MPL-2.0) di Pilmil Studio.
+Codice sorgente: https://github.com/Pilmil-Studio/sillon

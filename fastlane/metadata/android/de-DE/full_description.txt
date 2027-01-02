@@ -1,0 +1,20 @@
+Planen Sie Ihre Aussaat, gestalten Sie Ihre Beete und begleiten Sie Ihren Gemüsegarten Saison für Saison – ohne Konto und ohne Internetverbindung. Sillon richtet sich an Hobbygärtner, Balkongärtner und Hochbeet-Fans.
+
+FÜR IHREN GARTEN GEMACHT
+
+• Aussaatkalender nach dem letzten Frost: Voranzucht, Direktsaat, Auspflanzen und Ernte passen sich an Ihr eigenes letztes Frostdatum (weltweit frei einstellbar) oder an 104 französische Regionen (inklusive Überseegebiete) an.
+• Beet-, Balkon- und Zimmerplanung: Verwalten Sie Hochbeete, Reihenbeete, Töpfe und Blumenkästen in der Draufsicht, Perspektive oder barrierefreien Liste. Mit Lichtschätzung für Balkon und Innenräume.
+• Quellenbasierte Mischkultur: Erkennen Sie günstige und ungünstige Pflanznachbarn. Jede Kombination zeigt ihren Beleggrad (durch Versuche gestützt, plausibel oder Gartentradition).
+• 4-jährige Fruchtfolge: Vermeiden Sie die direkte Wiederholung derselben Pflanzenfamilie und erhalten Sie einen Hinweis, wenn eine hartnäckige Krankheit auf einem Beet notiert wurde.
+• 73 Pflanzensteckbriefe: Abstände, Keimtemperaturen, Bewässerung, Standort, Sorten und praktische Tipps für Gemüse, Kräuter und Blumen.
+• Hilfe bei Symptomen & lokale Fotoanalyse: Bestimmen Sie häufige Krankheiten und Schädlinge nach Symptomen oder per lokal auf dem Gerät ausgewertetem Foto (nur als Orientierungshilfe).
+
+IHRE DATEN BLEIBEN BEI IHNEN
+
+• Kostenlos, werbefrei, ohne Tracker und ohne Konto.
+• Keine Internetberechtigung: Daten und Fotos verlassen Ihr Telefon nie.
+• Lokale Sicherung (.pilmil verschlüsselt), JSON- und CSV-Export.
+• In 6 Sprachen verfügbar: Deutsch, Französisch, Englisch, Spanisch, Italienisch, Niederländisch.
+
+Freie Software (MPL-2.0) von Pilmil Studio.
+Quellcode: https://github.com/Pilmil-Studio/sillon

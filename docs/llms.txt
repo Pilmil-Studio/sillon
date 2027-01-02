@@ -1,0 +1,26 @@
+# Sillon
+
+> Offline, free, open-source (MPL-2.0) Android vegetable garden planner by Pilmil Studio. No account, no ads, no trackers, no Internet permission.
+
+- Google Play: https://play.google.com/store/apps/details?id=fr.pilmil.sillon
+- Source code & APK: https://github.com/Pilmil-Studio/sillon
+- Website: https://sillon.pilmil.org/ (FR) · https://sillon.pilmil.org/en/ (EN)
+- App languages: French, English, German, Spanish, Italian, Dutch (6 locales)
+
+## Key features
+
+- Sowing calendar calibrated to median last-frost date (104 French metropolitan and overseas territories, tropical climates included, or custom date anywhere in the world).
+- Raised-bed, row-garden, balcony, and indoor plot planner.
+- Evidence-graded companion planting (trial-supported, plausible, or gardening tradition).
+- 4-year crop rotation with reminders for persistent diseases.
+- 73 vegetable, herb, and flower sheets.
+- Symptom-based and local on-device photo diagnostic helper (indicative only).
+- Manual local backup (.pilmil encrypted, JSON, CSV). Note: the Google account backup toggle visible in published builds has no effect.
+
+## Free web tools & guides
+
+- [Sowing calendar by French department (FR)](https://sillon.pilmil.org/quand-semer.html)
+- [73 vegetable & herb sheets (FR)](https://sillon.pilmil.org/legumes.html)
+- [Sources & methodology (FR)](https://sillon.pilmil.org/sources.html)
+- [Privacy policy (FR)](https://sillon.pilmil.org/confidentialite.html)
+- [Pilmil Studio overview](https://pilmil.org/llms.txt)
