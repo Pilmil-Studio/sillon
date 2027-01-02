@@ -46,6 +46,10 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
 .video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
 .video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
 .video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+.video-transcript{margin-top:.75rem;border-top:1px solid var(--pm-line);padding-top:.5rem;font-size:.92rem;color:var(--pm-muted);max-width:50ch}
+.video-transcript summary{cursor:pointer;font-weight:700;color:var(--pm-fg);min-height:44px;display:flex;align-items:center}
+.video-transcript ol{margin:.25rem 0 0;padding-left:1.25rem}
+.video-transcript li{margin-bottom:.3rem}
 @media print{.video-frame{display:none}}
 </style>
 <link rel="canonical" href="https://sillon.pilmil.org/">
@@ -119,6 +123,17 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
         <a class="pm-btn pm-ghost" href="video/sillon-presentation.mp4" download>Télécharger la vidéo</a>
       </div>
       <p class="video-meta">Format vertical 9:16 · 1,4 Mo · Lecture à la demande, sans son</p>
+      <details class="video-transcript">
+        <summary>Description textuelle des scènes (18 s)</summary>
+        <ol>
+          <li>0–3,5 s : accueil affichant les travaux de la quinzaine selon les dernières gelées locales.</li>
+          <li>3,5–7,4 s : plan des carrés potagers en perspective avec indicateurs de voisinage entre plantes.</li>
+          <li>7,4–10,8 s : diagnostic des maladies et ravageurs courants avec pistes préventives hors ligne.</li>
+          <li>10,8–13,6 s : fiches des 73 légumes (températures, espacements, arrosage).</li>
+          <li>13,6–15,6 s : réglages de climat tempéré ou tropical et données conservées sur l’appareil.</li>
+          <li>15,6–18 s : écran final « Sillon · Gratuit sur Android · sillon.pilmil.org ».</li>
+        </ol>
+      </details>
     </div>
     <figure class="video-frame">
       <video controls playsinline preload="metadata" poster="video/sillon-poster.jpg" width="720" height="1280" aria-label="Vidéo de présentation de Sillon (18 secondes)">

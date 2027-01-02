@@ -40,6 +40,10 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
 .video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
 .video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
 .video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+.video-transcript{margin-top:.75rem;border-top:1px solid var(--pm-line);padding-top:.5rem;font-size:.92rem;color:var(--pm-muted);max-width:50ch}
+.video-transcript summary{cursor:pointer;font-weight:700;color:var(--pm-fg);min-height:44px;display:flex;align-items:center}
+.video-transcript ol{margin:.25rem 0 0;padding-left:1.25rem}
+.video-transcript li{margin-bottom:.3rem}
 @media print{.video-frame{display:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sillon","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Offline vegetable garden planner and frost-based sowing calendar. Free, open source, no account and no ads.","url":"https://sillon.pilmil.org/en/","inLanguage":"en","installUrl":"https://play.google.com/store/apps/details?id=fr.pilmil.sillon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"isAccessibleForFree":true,"license":"https://www.mozilla.org/MPL/2.0/","author":{"@type":"Organization","name":"Pilmil Studio","url":"https://pilmil.org/en/"}}</script>
@@ -94,7 +98,18 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
         <a class="pm-btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon">Google Play</a>
         <a class="pm-btn pm-ghost" href="../video/sillon-presentation.mp4" download>Download video</a>
       </div>
-      <p class="video-meta">Vertical 9:16 · 1.4 MB · Plays on demand, silent</p>
+      <p class="video-meta">Vertical 9:16 · 1.4 MB · Plays on demand · Silent video with French on-screen text</p>
+      <details class="video-transcript">
+        <summary>Text description of scenes (French video, 18 s)</summary>
+        <ol>
+          <li>0–3.5 s: home screen listing tasks for the next two weeks tied to local last frost.</li>
+          <li>3.5–7.4 s: raised-bed perspective plan showing companion planting indicators.</li>
+          <li>7.4–10.8 s: offline disease and pest guide with preventive steps.</li>
+          <li>10.8–13.6 s: catalog of 73 vegetables with temperatures, spacing and watering notes.</li>
+          <li>13.6–15.6 s: temperate or tropical climate settings with data kept locally.</li>
+          <li>15.6–18 s: end card “Sillon · Free on Android · sillon.pilmil.org”.</li>
+        </ol>
+      </details>
     </div>
     <figure class="video-frame">
       <video controls playsinline preload="metadata" poster="../video/sillon-poster.jpg" width="720" height="1280" aria-label="Sillon overview video (18 seconds)">
