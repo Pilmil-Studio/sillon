@@ -11,7 +11,8 @@
 | Périmètre / fichier | Constat | Effet / risque | Statut |
 | --- | --- | --- | --- |
 | `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/theme/Theme.kt` | `SillonShapes` en `12/16/22/28/36.dp` | Aspect arrondi décoratif contraire à la charte Carnet de terrain (`<= 4.dp`, `0.dp` sur conteneurs) | Fait (`4.dp` contrôles, `0.dp` conteneurs) |
-| `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/components/SillonComponents.kt:248,256,285` | Effet `ledge` de `5–6 dp`, bordures `2.dp` et sélecteur à `12.dp` / `8.dp` | Lourdeur visuelle et faux volume | Fait (`ledge` plat, `1.dp`, tous les coins à `4.dp`) |
+| `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/components/SillonComponents.kt:188,246,254,283` | Effet `ledge` de `5–6 dp`, bordures `2.dp`, badges à `50 %` et sélecteur à `12.dp` / `8.dp` | Lourdeur visuelle et faux volume | Fait (`ledge` plat, `1.dp`, badges et sélecteur à `4.dp`) |
+| `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/catalog/CatalogScreen.kt:187,311–314` | Champ de recherche à `14.dp` et badges alignés en `Row` (retour à la ligne lettre par lettre sur `Tomate cerise`) | Non-conformité de rayon et badge vertical illisible | Fait (champ de recherche à `4.dp` et `FlowRow` pour passer les badges à la ligne entre eux) |
 | `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/dashboard/DashboardScreen.kt` | `Brush.verticalGradient(...)` en fond d'écran | Dégradé non conforme | Fait (fond uni `MaterialTheme.colorScheme.background`) |
 | `shared/src/commonMain/kotlin/fr/pilmil/sillon/ui/SillonApp.kt:724` | `tonalElevation = 2.dp` sur `NavigationBar` | Élévation tonale non nulle | Fait (`0.dp`) |
 | `shared/src/commonMain/kotlin/fr/pilmil/sillon/data/EnumTranslationsI18n.kt:440-465` et `WeeklyActionPlanner.kt:209` | Cas `LocalWeather.HEATWAVE` absent sur `origin/main` | Compilation Kotlin cassée en CI | Fait (traductions DE/ES/IT/NL et traitement aligné sur `DRY_HOT`) |

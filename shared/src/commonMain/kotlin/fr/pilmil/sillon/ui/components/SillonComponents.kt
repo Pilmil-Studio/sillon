@@ -185,7 +185,7 @@ fun SillonBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(4.dp),
         color = containerColor,
     ) {
         Row(
