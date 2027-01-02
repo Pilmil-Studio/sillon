@@ -43,13 +43,13 @@ Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmi
 | Temps | Plan et cadrage | Geste dans l'appli | Texte à l'écran (zone sûre) | Voix parlée naturelle |
 | --- | --- | --- | --- | --- |
 | `0–2 s` | Plan rapproché feuille + téléphone en mode avion | Ouvrir la photo de feuille dans Sillon | `Sans 4G au potager` | « Pas de réseau au fond du jardin pour identifier une tache sur une feuille ? » |
-| `2–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo sur l'appareil quand tu le demandes, sans envoi et sans conservation après l'analyse. » |
+| `2–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo sur l'appareil quand tu le demandes, sans envoi automatique ni fichier gardé sur le téléphone : seule une copie sans métadonnées reste en mémoire pendant l'affichage du résultat, sauf export volontaire. » |
 | `8–14 s` | Écran de résultat / fiche maladie | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Elle propose une piste à vérifier avec 21 fiches maladies et des gestes préventifs. » |
 | `14–18 s` | Bascule mode sombre / fort contraste | Montrer la lisibilité au soleil | `Lisible dehors` | « Gratuit, sans abonnement et sans compte à créer. » |
 | `18–20 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Juste un carnet utile dans la poche. » |
 
 **Légende prête à poster** :
-Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi ni conservation après l'analyse, et renvoie vers 21 fiches détaillées. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
+Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi automatique ni écriture permanente (seule une copie sans métadonnées reste en mémoire tant que le résultat est affiché, pour un éventuel export volontaire), et renvoie vers 21 fiches détaillées. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
 
 **Premier commentaire épinglé** :
 Transparence sur les limites des fiches et du repérage photo : `sillon.pilmil.org/sources.html`.

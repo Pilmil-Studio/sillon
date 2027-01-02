@@ -10,7 +10,7 @@ Brouillons à soumettre séparément, sans envoi en masse. Ne jamais présenter 
 
 **Sillon** · Android (iOS in development) · Home & Garden / Gardening · Free · Open source (MPL-2.0)
 
-Offline vegetable garden planner and sowing calendar calibrated to your local last-frost date (or tropical seasons). Plan beds and balcony pots, check companion planting tagged by evidence level (supported, plausible or traditional), track 4-year crop rotations, browse 73 vegetable and 21 disease sheets, and screen leaf photos on demand with an embedded on-device model (never uploaded or kept after analysis). No account, no ads and no Internet permission.
+Offline vegetable garden planner and sowing calendar calibrated to your local last-frost date (or tropical seasons). Plan beds and balcony pots, check companion planting tagged by evidence level (supported, plausible or traditional), track 4-year crop rotations, browse 73 vegetable and 21 disease sheets, and screen leaf photos on demand with an embedded on-device model (no automatic upload and no permanent file saved; a metadata-stripped copy stays in memory only while the result is displayed, unless you voluntarily export a donation). No account, no ads and no Internet permission.
 
 [Website](https://sillon.pilmil.org/en/) · [Google Play](https://play.google.com/store/apps/details?id=fr.pilmil.sillon) · [Source and APK](https://github.com/Pilmil-Studio/sillon/releases/latest)
 
