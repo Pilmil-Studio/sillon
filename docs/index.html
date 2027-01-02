@@ -35,6 +35,18 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
 .door:hover{filter:brightness(1.08)}
 .also{padding-left:1.15em;color:var(--pm-muted);max-width:70ch;margin:0}
 .also li{margin-bottom:.5rem}.also strong{color:var(--pm-fg)}
+.video-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (min-width:780px){.video-showcase{grid-template-columns:minmax(0,1fr) auto;gap:2.5rem}}
+.video-copy{min-width:0}
+.video-copy h2{margin:0 0 .75rem}
+.video-copy p{margin:0 0 1rem;color:var(--pm-muted);max-width:44ch}
+.video-points{list-style:none;padding:0;margin:0 0 1.25rem;border-top:1px solid var(--pm-line)}
+.video-points li{padding:.6rem 0;border-bottom:1px solid var(--pm-line);font-weight:700;font-size:.98rem}
+.video-points li::before{content:"✓ ";color:var(--pm-accent)}
+.video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
+.video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
+.video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+@media print{.video-frame{display:none}}
 </style>
 <link rel="canonical" href="https://sillon.pilmil.org/">
 <link rel="alternate" hreflang="fr" href="https://sillon.pilmil.org/">
@@ -88,6 +100,32 @@ h1{font-size:clamp(2.3rem,1.6rem + 3.5vw,4rem);line-height:1.06;letter-spacing:-
   <div class="doors">
     <a class="door" href="quand-semer.html"><strong>Quand semer dans votre département ?</strong><span class="desc">Un calendrier calé sur la date médiane des dernières gelées de chez vous. En outre-mer, des repères indicatifs.</span><span class="go">Ouvrir le calendrier →</span></a>
     <a class="door alt" href="legumes.html"><strong>Les fiches légumes</strong><span class="desc">Semis, espacements, germination, récolte et bons voisins, avec le niveau de preuve de chaque association.</span><span class="go">Parcourir les fiches →</span></a>
+  </div>
+</section>
+
+<section class="pm-wrap pm-section" id="presentation" aria-labelledby="presentation-titre">
+  <div class="video-showcase">
+    <div class="video-copy">
+      <p class="kicker">En vidéo · 18 s</p>
+      <h2 id="presentation-titre">Sillon en un coup d’œil</h2>
+      <p>Des tâches de la quinzaine au plan des carrés et à l’aide photo hors ligne, tout reste sur votre téléphone.</p>
+      <ul class="video-points">
+        <li>Gratuit, sans compte, sans publicité, hors ligne</li>
+        <li>73 fiches légumes et 21 fiches maladies</li>
+        <li>Sauvegarde manuelle en fichier local</li>
+      </ul>
+      <div class="pm-actions">
+        <a class="pm-btn" href="#installer">Installer Sillon</a>
+        <a class="pm-btn pm-ghost" href="video/sillon-presentation.mp4" download>Télécharger la vidéo</a>
+      </div>
+      <p class="video-meta">Format vertical 9:16 · 1,4 Mo · Lecture à la demande, sans son</p>
+    </div>
+    <figure class="video-frame">
+      <video controls playsinline preload="metadata" poster="video/sillon-poster.jpg" width="720" height="1280" aria-label="Vidéo de présentation de Sillon (18 secondes)">
+        <source src="video/sillon-presentation.mp4" type="video/mp4">
+        Votre navigateur ne peut pas lire cette vidéo. <a href="video/sillon-presentation.mp4">Télécharger le fichier MP4</a>.
+      </video>
+    </figure>
   </div>
 </section>
 

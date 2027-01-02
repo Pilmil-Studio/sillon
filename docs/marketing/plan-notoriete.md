@@ -5,7 +5,7 @@ Objectif : faire connaître Sillon au printemps comme le carnet de potager hors 
 ## Diagnostic
 
 - Saisonnalité idéale : le printemps est le pic naturel des recherches « quand semer » et « organiser son potager ».
-- Atouts vérifiables : calendrier calé sur les dernières gelées locales (ou saison tropicale), plan des carrés et balcons en perspective, compagnonnage sourcé, rotation sur 4 ans, **73 fiches légumes** et **21 fiches maladies** (FR/EN complets), repérage local des feuilles par photo sur l'appareil.
+- Atouts vérifiables : calendrier calé sur les dernières gelées locales (ou saison tropicale), plan des carrés et balcons en perspective, compagnonnage avec niveau de preuve indiqué (associations étayées, plausibles ou issues de la tradition), rotation sur 4 ans, **73 fiches légumes** et **21 fiches maladies** (FR/EN complets), repérage local des feuilles par modèle embarqué à la demande (sans envoi ni conservation après analyse).
 - Zéro compte, zéro pub, zéro permission Internet, code ouvert (MPL-2.0), 6 langues (`fr, en, es, de, it, nl`).
 - Limite à rappeler sans détour : **la sauvegarde dans le compte Google n'a aucun effet dans les versions publiées** (seul l'export de fichier manuel fonctionne). Le repérage photo est une aide locale, pas un diagnostic définitif.
 

@@ -207,7 +207,7 @@ object WeeklyActionPlanner {
         // 4. Contrôle d'humidité / drainage selon météo saisie (jamais un minuteur fixe).
         if (garden.parcels.any { p -> p.slots.any { it.vegetableId != null } }) {
             when (garden.localWeather) {
-                LocalWeather.DRY_HOT -> {
+                LocalWeather.DRY_HOT, LocalWeather.HEATWAVE -> {
                     val actionId = "weather-dry:$key"
                     items += WeeklyActionItem(
                         id = actionId,

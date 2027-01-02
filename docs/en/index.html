@@ -29,6 +29,18 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:0 1rem;list-style:none;margin:0;padding:.5rem 0;border-block:1px solid var(--pm-line)}
 .rules li{padding-block:.5rem;min-width:0}
 .rules strong{display:block}.rules span{color:var(--pm-muted);font-size:.9rem}
+.video-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (min-width:780px){.video-showcase{grid-template-columns:minmax(0,1fr) auto;gap:2.5rem}}
+.video-copy{min-width:0}
+.video-copy h2{margin:0 0 .75rem}
+.video-copy p{margin:0 0 1rem;color:var(--pm-muted);max-width:44ch}
+.video-points{list-style:none;padding:0;margin:0 0 1.25rem;border-top:1px solid var(--pm-line)}
+.video-points li{padding:.6rem 0;border-bottom:1px solid var(--pm-line);font-weight:700;font-size:.98rem}
+.video-points li::before{content:"✓ ";color:var(--pm-accent)}
+.video-meta{margin:.75rem 0 0;font-size:.9rem;color:var(--pm-muted)}
+.video-frame{margin:0;justify-self:center;width:100%;max-width:300px;padding:8px;border-radius:26px;background:#141C17;box-shadow:0 22px 48px -18px rgb(0 0 0/.44),0 0 0 1px rgb(255 255 255/.14) inset}
+.video-frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:19px;background:#141C17}
+@media print{.video-frame{display:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sillon","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Offline vegetable garden planner and frost-based sowing calendar. Free, open source, no account and no ads.","url":"https://sillon.pilmil.org/en/","inLanguage":"en","installUrl":"https://play.google.com/store/apps/details?id=fr.pilmil.sillon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"isAccessibleForFree":true,"license":"https://www.mozilla.org/MPL/2.0/","author":{"@type":"Organization","name":"Pilmil Studio","url":"https://pilmil.org/en/"}}</script>
 </head>
@@ -65,6 +77,32 @@ h1{font-size:clamp(2.2rem,1.5rem + 3.2vw,3.6rem);line-height:1.06;letter-spacing
     <li><strong>No account</strong><span>Open the app and start planning.</span></li>
     <li><strong>Offline</strong><span>No Internet permission at all.</span></li>
   </ul>
+</section>
+
+<section class="pm-wrap pm-section" id="presentation" aria-labelledby="presentation-title">
+  <div class="video-showcase">
+    <div class="video-copy">
+      <p class="kicker">Video · 18 s</p>
+      <h2 id="presentation-title">Sillon at a glance</h2>
+      <p>From your frost-based tasks to raised-bed planning and offline plant health guides, everything stays on your phone.</p>
+      <ul class="video-points">
+        <li>Free, no account, no ads, offline</li>
+        <li>73 vegetable sheets and 21 disease guides</li>
+        <li>Manual local file backup</li>
+      </ul>
+      <div class="pm-actions">
+        <a class="pm-btn" href="https://play.google.com/store/apps/details?id=fr.pilmil.sillon">Google Play</a>
+        <a class="pm-btn pm-ghost" href="../video/sillon-presentation.mp4" download>Download video</a>
+      </div>
+      <p class="video-meta">Vertical 9:16 · 1.4 MB · Plays on demand, silent</p>
+    </div>
+    <figure class="video-frame">
+      <video controls playsinline preload="metadata" poster="../video/sillon-poster.jpg" width="720" height="1280" aria-label="Sillon overview video (18 seconds)">
+        <source src="../video/sillon-presentation.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="../video/sillon-presentation.mp4">Download the MP4 file</a>.
+      </video>
+    </figure>
+  </div>
 </section>
 
 <section class="pm-wrap pm-section" id="features">

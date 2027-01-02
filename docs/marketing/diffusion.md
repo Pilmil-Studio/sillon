@@ -10,7 +10,7 @@ Brouillons à soumettre séparément, sans envoi en masse. Ne jamais présenter 
 
 **Sillon** · Android (iOS in development) · Home & Garden / Gardening · Free · Open source (MPL-2.0)
 
-Offline vegetable garden planner and sowing calendar calibrated to your local last-frost date (or tropical seasons). Plan beds and balcony pots, check sourced companion planting, track 4-year crop rotations, browse 73 vegetable and 21 disease sheets, and check leaf photos locally on the device. No account, no ads and no Internet permission.
+Offline vegetable garden planner and sowing calendar calibrated to your local last-frost date (or tropical seasons). Plan beds and balcony pots, check companion planting tagged by evidence level (supported, plausible or traditional), track 4-year crop rotations, browse 73 vegetable and 21 disease sheets, and screen leaf photos on demand with an embedded on-device model (never uploaded or kept after analysis). No account, no ads and no Internet permission.
 
 [Website](https://sillon.pilmil.org/en/) · [Google Play](https://play.google.com/store/apps/details?id=fr.pilmil.sillon) · [Source and APK](https://github.com/Pilmil-Studio/sillon/releases/latest)
 
@@ -26,7 +26,7 @@ I maintain Sillon (`fr.pilmil.sillon`), a free MPL-2.0 offline vegetable garden 
 
 **I built a free, offline vegetable garden planner tied to your local last-frost date**
 
-Most garden planners either lock bed layouts behind a subscription or need an account just to check when to sow. I made Sillon (`fr.pilmil.sillon`, MPL-2.0) to work strictly offline with no account and no ads: sowing/planting/harvest windows based on your last-frost date (or tropical seasons), bed and balcony layouts, 4-year rotation tracking, and 73 vegetable sheets.
+I made Sillon (`fr.pilmil.sillon`, MPL-2.0) to work strictly offline with no account, no subscription and no ads: sowing/planting/harvest windows based on your last-frost date (or tropical seasons), bed and balcony layouts, 4-year rotation tracking, and 73 vegetable sheets.
 
 Honest limits: cloud backup is not active (manual file backup only), and local leaf photo checks are just a hint, not a lab diagnosis. Feedback on planting dates or bed ergonomics is very welcome.
 

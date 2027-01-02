@@ -43,13 +43,13 @@ Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmi
 | Temps | Plan et cadrage | Geste dans l'appli | Texte à l'écran (zone sûre) | Voix parlée naturelle |
 | --- | --- | --- | --- | --- |
 | `0–2 s` | Plan rapproché feuille + téléphone en mode avion | Ouvrir la photo de feuille dans Sillon | `Sans 4G au potager` | « Pas de réseau au fond du jardin pour identifier une tache sur une feuille ? » |
-| `2–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale | `Analyse sur le téléphone` | « L'image reste sur le téléphone : rien n'est envoyé sur un serveur. » |
+| `2–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo sur l'appareil quand tu le demandes, sans envoi et sans conservation après l'analyse. » |
 | `8–14 s` | Écran de résultat / fiche maladie | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Elle propose une piste à vérifier avec 21 fiches maladies et des gestes préventifs. » |
 | `14–18 s` | Bascule mode sombre / fort contraste | Montrer la lisibilité au soleil | `Lisible dehors` | « Gratuit, sans abonnement et sans compte à créer. » |
 | `18–20 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Juste un carnet utile dans la poche. » |
 
 **Légende prête à poster** :
-Vérifier une feuille abîmée sans abonnement ni connexion : l'analyse reste sur votre téléphone et vous renvoie vers 21 fiches détaillées. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
+Vérifier une feuille abîmée sans abonnement ni connexion : un modèle embarqué analyse la photo sur votre téléphone à votre demande, sans envoi ni conservation après l'analyse, et renvoie vers 21 fiches détaillées. C'est une aide indicative, pas une certitude de laboratoire. Gratuit, hors ligne, sans pub (`sillon.pilmil.org`).
 
 **Premier commentaire épinglé** :
 Transparence sur les limites des fiches et du repérage photo : `sillon.pilmil.org/sources.html`.
@@ -69,7 +69,7 @@ Transparence sur les limites des fiches et du repérage photo : `sillon.pilmil.o
 | --- | --- | --- | --- | --- |
 | `0–2 s` | Plan serré écran | Ouvrir le plan des parcelles | `Où étaient les tomates ?` | « Chaque année j'oublie où étaient mes tomates l'an dernier. » |
 | `2–7 s` | Geste tactile sur le carré | Glisser une plante dans une case | `Plan de carré ou balcon` | « Tu dessines tes carrés ou tes bacs et tu places tes légumes en un geste. » |
-| `7–12 s` | Détail voisinage affiché | Taper une case voisine | `Bon ou mauvais voisin` | « Sillon affiche les voisinages conseillés et d'où vient la recommandation. » |
+| `7–12 s` | Détail voisinage affiché | Taper une case voisine | `Niveau de preuve indiqué` | « Sillon distingue les associations étayées, plausibles ou issues de la tradition. » |
 | `12–16 s` | Écran rotation 4 ans / export fichier | Montrer le fichier de sauvegarde local | `Rotation sur 4 ans` | « Tu gardes la trace sur quatre saisons dans un fichier que tu possèdes vraiment. » |
 | `16–19 s` | Image stable écran Sillon | Pause de lecture | `Sillon · gratuit · sans compte` | « Gratuit, sans compte et sans publicité. » |
 
