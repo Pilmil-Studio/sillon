@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
-    <file name="../../../.t3/worktrees/sillon/goal-sillon-roadmap-con-04ef4dccfa5fa561/shared/src/androidUnitTest/kotlin/fr/pilmil/sillon/PlatformNeutralSourceTest.kt">
+    <file name="src/androidUnitTest/kotlin/fr/pilmil/sillon/PlatformNeutralSourceTest.kt">
         <error line="8" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="src/androidMain/kotlin/fr/pilmil/sillon/data/GardenStore.android.kt">
