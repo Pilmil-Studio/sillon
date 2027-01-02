@@ -45,7 +45,7 @@ Pas besoin d'installer l'appli pour vérifier votre département : `sillon.pilmi
 | `0–3 s` | Plan rapproché feuille + téléphone en mode avion | Ouvrir la photo de feuille dans Sillon | `Sans 4G au potager` | « Une tache sur une feuille, sans réseau au jardin ? » |
 | `3–8 s` | Cadre photo de feuille fictive / jardin | Lancer l'analyse locale (à la demande) | `Modèle embarqué local` | « Un modèle embarqué analyse la photo à ta demande, sans envoi automatique ni fichier gardé. » |
 | `8–13 s` | Résultat affiché à l'écran | Montrer l'encart d'analyse et l'option de don | `Copie mémoire temporaire` | « Seule une copie sans métadonnées reste en mémoire à l'écran, sauf export volontaire. » |
-| `13–18 s` | Fiche maladie correspondante | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Elle propose une piste à vérifier avec 21 fiches maladies et des gestes préventifs. » |
+| `13–18 s` | Fiche maladie correspondante | Montrer la piste proposée et les limites affichées | `Une piste, pas une certitude` | « Une piste à vérifier avec vingt et une fiches maladies et des gestes préventifs. » |
 | `18–21 s` | Bascule mode sombre / fort contraste | Montrer la lisibilité au soleil | `Lisible dehors` | « Gratuit, sans abonnement et sans compte. » |
 | `21–23 s` | Écran stable | Pause de lecture | `Sillon · code ouvert · sans pub` | « Un carnet utile dans la poche. » |
 
