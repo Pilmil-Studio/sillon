@@ -184,7 +184,7 @@ fun CatalogScreen(
                         }
                     }
                 },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(4.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -308,9 +308,9 @@ private fun VegetableCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Ligne résumée : Famille + Température + Besoins
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 SillonBadge(
                     text = vegetable.family.localizedLabel(),

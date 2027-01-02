@@ -25,17 +25,17 @@
         <error line="75" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="src/main/java/fr/pilmil/sillon/ui/doctor/PhotoDiagnosisCard.kt">
-        <error line="379" column="5" source="standard:blank-line-before-declaration" />
-        <error line="547" column="61" source="standard:multiline-if-else" />
-        <error line="547" column="61" source="standard:if-else-wrapping" />
-        <error line="547" column="73" source="standard:if-else-wrapping" />
-        <error line="547" column="78" source="standard:multiline-if-else" />
-        <error line="547" column="78" source="standard:if-else-wrapping" />
-        <error line="554" column="61" source="standard:multiline-if-else" />
-        <error line="554" column="61" source="standard:if-else-wrapping" />
-        <error line="554" column="73" source="standard:if-else-wrapping" />
-        <error line="554" column="78" source="standard:multiline-if-else" />
-        <error line="554" column="78" source="standard:if-else-wrapping" />
+        <error line="400" column="5" source="standard:blank-line-before-declaration" />
+        <error line="568" column="61" source="standard:multiline-if-else" />
+        <error line="568" column="61" source="standard:if-else-wrapping" />
+        <error line="568" column="73" source="standard:if-else-wrapping" />
+        <error line="568" column="78" source="standard:multiline-if-else" />
+        <error line="568" column="78" source="standard:if-else-wrapping" />
+        <error line="575" column="61" source="standard:multiline-if-else" />
+        <error line="575" column="61" source="standard:if-else-wrapping" />
+        <error line="575" column="73" source="standard:if-else-wrapping" />
+        <error line="575" column="78" source="standard:multiline-if-else" />
+        <error line="575" column="78" source="standard:if-else-wrapping" />
     </file>
     <file name="src/main/java/fr/pilmil/sillon/ui/doctor/SmartCameraViewfinder.kt">
         <error line="3" column="1" source="standard:no-unused-imports" />
@@ -138,6 +138,10 @@
     </file>
     <file name="src/test/java/fr/pilmil/sillon/PhotoDiagnosisTest.kt">
         <error line="17" column="1" source="standard:no-empty-first-line-in-class-body" />
+    </file>
+    <file name="src/test/java/fr/pilmil/sillon/PhotoDonationTest.kt">
+        <error line="24" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="35" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="src/test/java/fr/pilmil/sillon/PhotoFusionEdgeCasesTest.kt">
         <error line="14" column="1" source="standard:no-empty-first-line-in-class-body" />

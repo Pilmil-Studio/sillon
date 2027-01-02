@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,34 +27,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import fr.pilmil.sillon.ui.theme.SillonTheme
 
-/** Bord inférieur épais façon « tuile en relief » : purement décoratif, sans effet sur la lisibilité. */
-fun Modifier.ledge(color: Color, radius: Float = 22f, depth: Float = 5f): Modifier = this
-    .padding(bottom = depth.dp)
-    .drawBehind {
-        val d = depth.dp.toPx()
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(0f, d),
-            size = Size(size.width, size.height),
-            cornerRadius = CornerRadius(radius.dp.toPx()),
-        )
-    }
+/** Modificateur conservé pour compatibilité ; le style Carnet de terrain reste plat sans ombre ni relief. */
+@Suppress("UnusedParameter")
+fun Modifier.ledge(color: Color, radius: Float = 4f, depth: Float = 0f): Modifier = this
 
 /**
- * Carte artisanale Sillon — Fond crème, bordure franche et bord inférieur en relief.
- * Conçue pour une lisibilité optimale en plein soleil au jardin.
+ * Conteneur plat Sillon — surface continue encadrée d'un filet fin (angles 4 dp, sans ombre).
+ * Conçue pour une lisibilité nette en plein soleil au jardin.
  */
 @Composable
 fun SillonCard(
@@ -65,23 +49,22 @@ fun SillonCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val ledgeColor = SillonTheme.colors.ledge
-    val base = modifier.ledge(ledgeColor, radius = 22f)
+    val shape = RoundedCornerShape(4.dp)
     val clickableModifier = if (onClick != null) {
-        base.clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick)
+        modifier.clip(shape).clickable(onClick = onClick)
     } else {
-        base
+        modifier
     }
 
     Surface(
         modifier = clickableModifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = shape,
         color = backgroundColor,
-        border = BorderStroke(2.dp, borderColor),
+        border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
-        Box(modifier = Modifier.padding(18.dp)) {
+        Box(modifier = Modifier.padding(16.dp)) {
             content()
         }
     }
@@ -100,14 +83,19 @@ fun SillonButton(
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     enabled: Boolean = true,
 ) {
-    val shade = SillonTheme.colors.buttonShade
     Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .ledge(if (enabled) shade else Color.Transparent, radius = 18f, depth = 6f)
-            .defaultMinSize(minHeight = 56.dp),
-        shape = RoundedCornerShape(18.dp),
+            .defaultMinSize(minHeight = 52.dp),
+        shape = RoundedCornerShape(4.dp),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 0.dp,
+            hoveredElevation = 0.dp,
+            disabledElevation = 0.dp,
+        ),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -155,8 +143,8 @@ fun SillonOutlinedButton(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(2.dp, borderColor),
+        shape = RoundedCornerShape(4.dp),
+        border = BorderStroke(1.dp, borderColor),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = textColor,
         ),
@@ -197,7 +185,7 @@ fun SillonBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(4.dp),
         color = containerColor,
     ) {
         Row(
@@ -255,7 +243,7 @@ fun SillonStepper(
             modifier = Modifier
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(4.dp),
                 )
                 .padding(4.dp),
         ) {
@@ -263,7 +251,7 @@ fun SillonStepper(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(
                         if (value > min) MaterialTheme.colorScheme.surface else Color.Transparent,
                     )
@@ -292,7 +280,7 @@ fun SillonStepper(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(
                         if (value < max) MaterialTheme.colorScheme.surface else Color.Transparent,
                     )

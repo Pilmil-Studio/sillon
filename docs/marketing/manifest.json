@@ -15,8 +15,8 @@
   },
   "langs": {
     "fr": {
-      "tagline": "Potager vivant et calendrier agronomique",
-      "social_line": "Planifiez, cultivez et soignez votre potager en harmonie avec les saisons. 100% hors-ligne, sans compte.",
+      "tagline": "Semis, parcelles et rotations hors ligne",
+      "social_line": "Sachez quoi semer, où le planter et quoi surveiller selon vos gelées locales. Gratuit, sans compte, sans pub, hors ligne.",
       "chips": [
         "Sans pub",
         "Sans compte",
@@ -28,7 +28,7 @@
           "capture": "docs/captures/accueil.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "Le bon geste au bon moment",
+          "title": "Quoi semer cette quinzaine",
           "subtitle": "Semis, repiquages et récoltes calés sur la date de dernière gelée de votre région.",
           "chips": [
             "Calendrier"
@@ -39,10 +39,10 @@
           "capture": "docs/captures/parcelles_perspective.png",
           "layout": "solo",
           "tilt": 3,
-          "title": "Compagnonnage végétal vivant",
-          "subtitle": "Visualisez en 3D vos carrés et les synergies naturelles entre vos légumes.",
+          "title": "Vos carrés et voisinages",
+          "subtitle": "Placez vos légumes et vérifiez les voisinages documentés et rotations sur 4 ans.",
           "chips": [
-            "Synergies"
+            "Parcelles"
           ]
         },
         {
@@ -50,10 +50,10 @@
           "capture": "docs/captures/diagnostic.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "Diagnostic des maladies",
-          "subtitle": "Identifiez mildiou, oïdium et carences puis appliquez des remèdes naturels.",
+          "title": "Repérer une feuille abîmée",
+          "subtitle": "Aide indicative hors ligne sur le téléphone, reliée à 21 fiches maladies.",
           "chips": [
-            "Soins bio"
+            "Hors ligne"
           ]
         },
         {
@@ -61,8 +61,8 @@
           "capture": "docs/captures/plantes.png",
           "layout": "solo",
           "tilt": 3,
-          "title": "Encyclopédie potagère",
-          "subtitle": "Températures de germination, espacements, besoins en eau et conseils de culture.",
+          "title": "73 fiches légumes",
+          "subtitle": "Germination, espacement, arrosage et récolte sans connexion.",
           "chips": [
             "Fiches"
           ]
@@ -72,17 +72,17 @@
           "capture": "docs/captures/reglages.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "Adapté à votre climat",
-          "subtitle": "Gelées métropolitaines ou saisons tropicales, vos données restent chez vous.",
+          "title": "Calé sur votre climat",
+          "subtitle": "Gelées tempérées ou saisons tropicales, sauvegarde manuelle en fichier local.",
           "chips": [
-            "100% hors-ligne"
+            "Hors ligne"
           ]
         }
       ]
     },
     "en": {
-      "tagline": "Living vegetable garden and agronomic calendar",
-      "social_line": "Plan, grow and care for your vegetable garden with the seasons. 100% offline, privacy first.",
+      "tagline": "Offline sowing, beds and rotations",
+      "social_line": "See what to sow, where to plant it and what to check from your local frost date. Free, no account, no ads, offline.",
       "chips": [
         "No ads",
         "No account",
@@ -94,8 +94,8 @@
           "capture": "docs/captures/accueil.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "The right action at the right time",
-          "subtitle": "Sowing, planting and harvests calibrated on your local frost date.",
+          "title": "What to sow this fortnight",
+          "subtitle": "Sowing, planting out and harvests tied to your local last-frost date.",
           "chips": [
             "Calendar"
           ]
@@ -105,10 +105,10 @@
           "capture": "docs/captures/parcelles_perspective.png",
           "layout": "solo",
           "tilt": 3,
-          "title": "Companion planting in 3D",
-          "subtitle": "Design raised beds and instantly see natural plant synergies.",
+          "title": "Your beds and companions",
+          "subtitle": "Lay out plots and check sourced companion planting and 4-year rotations.",
           "chips": [
-            "Synergies"
+            "Plots"
           ]
         },
         {
@@ -116,10 +116,10 @@
           "capture": "docs/captures/diagnostic.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "Plant disease diagnosis",
-          "subtitle": "Spot mildew, blight and pests, and apply organic remedies.",
+          "title": "Check a damaged leaf",
+          "subtitle": "Offline hint processed on device, linked to 21 disease sheets.",
           "chips": [
-            "Organic"
+            "Offline"
           ]
         },
         {
@@ -127,10 +127,10 @@
           "capture": "docs/captures/plantes.png",
           "layout": "solo",
           "tilt": 3,
-          "title": "Vegetable encyclopedia",
-          "subtitle": "Germination temperatures, spacing, watering and sunlight needs.",
+          "title": "73 vegetable sheets",
+          "subtitle": "Germination, spacing, watering and harvest without connectivity.",
           "chips": [
-            "Species"
+            "Sheets"
           ]
         },
         {
@@ -138,10 +138,10 @@
           "capture": "docs/captures/reglages.png",
           "layout": "solo",
           "tilt": -3,
-          "title": "Tailored to your climate",
-          "subtitle": "Temperate frost dates or tropical seasons, strictly on your device.",
+          "title": "Matched to your climate",
+          "subtitle": "Temperate frost dates or tropical seasons, manual local file backup.",
           "chips": [
-            "100% offline"
+            "Offline"
           ]
         }
       ]
