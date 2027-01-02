@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,10 +32,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import fr.pilmil.sillon.ui.theme.SillonTheme
 
 /** Modificateur conservé pour compatibilité ; le style Carnet de terrain reste plat sans ombre ni relief. */
+@Suppress("UnusedParameter")
 fun Modifier.ledge(color: Color, radius: Float = 4f, depth: Float = 0f): Modifier = this
 
 /**
@@ -245,7 +243,7 @@ fun SillonStepper(
             modifier = Modifier
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(4.dp),
                 )
                 .padding(4.dp),
         ) {
@@ -253,7 +251,7 @@ fun SillonStepper(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(
                         if (value > min) MaterialTheme.colorScheme.surface else Color.Transparent,
                     )
@@ -282,7 +280,7 @@ fun SillonStepper(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(
                         if (value < max) MaterialTheme.colorScheme.surface else Color.Transparent,
                     )
